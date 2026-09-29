@@ -115,15 +115,15 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'sslcommerz_store_name',
-                    "value" => 'testfoodkp1pi',
+                    "value" => '',
                 ],
                 [
                     "option" => 'sslcommerz_store_id',
-                    "value" => 'foodk6472ed754a400',
+                    "value" => '',
                 ],
                 [
                     "option" => 'sslcommerz_store_password',
-                    "value" => 'foodk6472ed754a400@ssl',
+                    "value" => '',
                 ],
                 [
                     "option" => 'sslcommerz_mode',
@@ -159,11 +159,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'senangpay_merchant_id',
-                    "value" => '108168665310430',
+                    "value" => '',
                 ],
                 [
                     "option" => 'senangpay_secret_key',
-                    "value" => '5678-969',
+                    "value" => '',
                 ],
                 [
                     "option" => 'senangpay_mode',
@@ -181,7 +181,7 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'bkash_app_key',
-                    "value" => '4f6o0cjiki2rfm34kfdadl1eqq',
+                    "value" => '',
                 ],
                 [
                     "option" => 'bkash_app_secret',
@@ -189,11 +189,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
                 ],
                 [
                     "option" => 'bkash_username',
-                    "value" => 'sandboxTokenizedUser02'
+                    "value" => ''
                 ],
                 [
                     "option" => 'bkash_password',
-                    "value" => 'sandboxTokenizedUser02@12345'
+                    "value" => ''
                 ],
                 [
                     "option" => 'bkash_mode',
@@ -211,11 +211,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'paytm_merchant_id',
-                    "value" => 'MhjqFc42556626519745',
+                    "value" => '',
                 ],
                 [
                     "option" => 'paytm_merchant_key',
-                    "value" => '0dC_Dq!nif6e1Kie',
+                    "value" => '',
                 ],
                 [
                     "option" => 'paytm_merchant_website',
@@ -245,11 +245,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'razorpay_key',
-                    "value" => 'rzp_test_eeBR6yhSmKHB65',
+                    "value" => '',
                 ],
                 [
                     "option" => 'razorpay_secret',
-                    "value" => '3wdPy38X8rge55MDf8VDf9k0',
+                    "value" => '',
                 ],
                 [
                     "option" => 'razorpay_mode',
@@ -267,11 +267,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'mercadopago_client_id',
-                    "value" => '8223421224707412',
+                    "value" => '',
                 ],
                 [
                     "option" => 'mercadopago_client_secret',
-                    "value" => 'KBwpM55jmjgSa1hPBGtQlv4i5atxibJL',
+                    "value" => '',
                 ],
                 [
                     "option" => 'mercadopago_mode',
@@ -289,11 +289,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'cashfree_app_id',
-                    "value" => 'TEST408093487955435d9cfa4c9493390804',
+                    "value" => '',
                 ],
                 [
                     "option" => 'cashfree_secret_key',
-                    "value" => 'TESTf3be36214baf99f6e3c9b0a15ed681794eb0006',
+                    "value" => '',
                 ],
                 [
                     "option" => 'cashfree_mode',
@@ -311,15 +311,15 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'payfast_merchant_id',
-                    "value" => '10004002',
+                    "value" => '',
                 ],
                 [
                     "option" => 'payfast_merchant_key',
-                    "value" => 'q1cd2rdny4a53',
+                    "value" => '',
                 ],
                 [
                     "option" => 'payfast_passphrase',
-                    "value" => 'payfast',
+                    "value" => '',
                 ],
                 [
                     "option" => 'payfast_mode',
@@ -337,11 +337,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'skrill_merchant_email',
-                    "value" => 'demoqco@sun-fish.com',
+                    "value" => '',
                 ],
                 [
                     "option" => 'skrill_merchant_api_password',
-                    "value" => '60cede4a5aee9a3827f212ba45f88c61',
+                    "value" => '',
                 ],
                 [
                     "option" => 'skrill_mode',
@@ -359,11 +359,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'phonepe_client_id',
-                    "value" => 'PGTESTPAYUAT',
+                    "value" => '',
                 ],
                 [
                     "option" => 'phonepe_merchant_user_id',
-                    "value" => 'MUID123',
+                    "value" => '',
                 ],
                 [
                     "option" => 'phonepe_key_index',
@@ -371,7 +371,7 @@ class PaymentGatewayDataTableSeeder extends Seeder
                 ],
                 [
                     "option" => 'phonepe_secret_key',
-                    "value" => '099eb0cd-02cf-4e2a-8aca-3e6c6aff0399',
+                    "value" => '',
                 ],
                 [
                     "option" => 'phonepe_mode',
@@ -389,15 +389,15 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'pesapal_consumer_key',
-                    "value" => 'qkio1BGGYAXTu2JOfm7XSXNruoZsrqEW',
+                    "value" => '',
                 ],
                 [
                     "option" => 'pesapal_consumer_secret',
-                    "value" => 'osGQ364R49cXKeOYSpaOnT++rHs=',
+                    "value" => '',
                 ],
                 [
                     "option" => 'pesapal_ipn_id',
-                    "value" => '928cdd37-c730-488b-aa81-dd4f101d1783',
+                    "value" => '',
                 ],
                 [
                     "option" => 'pesapal_mode',
@@ -415,11 +415,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'telr_store_id',
-                    "value" => 'sandbox_store_id',
+                    "value" => '',
                 ],
                 [
                     "option" => 'telr_store_auth_key',
-                    "value" => 'sandbox_auth_key',
+                    "value" => '',
                 ],
                 [
                     "option" => 'telr_mode',
@@ -437,11 +437,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'iyzico_api_key',
-                    "value" => 'sandbox-cOLruTj9vDbsesJqlQHFmtXl0UH7V84X',
+                    "value" => '',
                 ],
                 [
                     "option" => 'iyzico_secret_key',
-                    "value" => 'sandbox-kJ8SduMLlgGVeXgzHcmvQBKE7RcNR8Gs',
+                    "value" => '',
                 ],
                 [
                     "option" => 'iyzico_mode',
@@ -459,15 +459,15 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'pesapal_consumer_key',
-                    "value" => 'qkio1BGGYAXTu2JOfm7XSXNruoZsrqEW',
+                    "value" => '',
                 ],
                 [
                     "option" => 'pesapal_consumer_secret',
-                    "value" => 'osGQ364R49cXKeOYSpaOnT++rHs=',
+                    "value" => '',
                 ],
                 [
                     "option" => 'pesapal_ipn_id',
-                    "value" => '928cdd37-c730-488b-aa81-dd4f101d1783',
+                    "value" => '',
                 ],
                 [
                     "option" => 'pesapal_mode',
@@ -485,11 +485,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'midtrans_server_key',
-                    "value" => 'SB-Mid-server-EToGodhQrotc5PtXM-FVDeuZ',
+                    "value" => '',
                 ],
                 [
                     "option" => 'midtrans_client_key',
-                    "value" => 'SB-Mid-client-atvQnnDtM4Ih31c8',
+                    "value" => '',
                 ],
                 [
                     "option" => 'midtrans_mode',
@@ -508,7 +508,7 @@ class PaymentGatewayDataTableSeeder extends Seeder
 
                 [
                     "option" => 'myfatoorah_api_key',
-                    "value"  => 'rLtt6JWvbUHDDhsZnfpAhpYk4dxYDQkbcPTyGaKp2TYqQgG7FGZ5Th_WD53Oq8Ebz6A53njUoo1w3pjU1D4vs_ZMqFiz_j0urb_BH9Oq9VZoKFoJEDAbRZepGcQanImyYrry7Kt6MnMdgfG5jn4HngWoRdKduNNyP4kzcp3mRv7x00ahkm9LAK7ZRieg7k1PDAnBIOG3EyVSJ5kK4WLMvYr7sCwHbHcu4A5WwelxYK0GMJy37bNAarSJDFQsJ2ZvJjvMDmfWwDVFEVe_5tOomfVNt6bOg9mexbGjMrnHBnKnZR1vQbBtQieDlQepzTZMuQrSuKn-t5XZM7V6fCW7oP-uXGX-sMOajeX65JOf6XVpk29DP6ro8WTAflCDANC193yof8-f5_EYY-3hXhJj7RBXmizDpneEQDSaSz5sFk0sV5qPcARJ9zGG73vuGFyenjPPmtDtXtpx35A-BVcOSBYVIWe9kndG3nclfefjKEuZ3m4jL9Gg1h2JBvmXSMYiZtp9MR5I6pvbvylU_PP5xJFSjVTIz7IQSjcVGO41npnwIxRXNRxFOdIUHn0tjQ-7LwvEcTXyPsHXcMD8WtgBh-wxR8aKX7WPSsT1O8d8reb2aR7K3rkV3K82K_0OgawImEpwSvp9MNKynEAJQS6ZHe_J_l77652xwPNxMRTMASk1ZsJL',
+                    "value"  => '',
                 ],
                 [
                     "option" => 'myfatoorah_mode',
@@ -526,20 +526,20 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option"     => 'easypaisa_store_id',
-                    "value"      => '641',
+                    "value"      => '',
                 ],
                 [
                     "option"     => 'easypaisa_hash_key',
-                    "value"      => "nLJa5GQ4PRNEFlcNgw3aRY0/vsR8zULEBCidXx9ngyYRE/mXZcgsP0bqrsek6GOlbKoe3+zpFi6+6rtFB8rLQ4uBq9DkI0nHuvkZbYRze+wBEbGM3+BojPZvn6WeFSrdUf55tmTubpTQaUiaadmGjpHx1OACa+a2NfbRLKb1Chw=",
+                    "value"      => '',
                 ],
                 [
                     "option" => 'easypaisa_username',
-                    "value"  => "pg-systems",
+                    "value"  => '',
 
                 ],
                 [
                     "option" => 'easypaisa_password',
-                    "value"  => "d28df893f1c08c6a5ce0efa896c2943e",
+                    "value"  => '',
 
                 ],
                 [
