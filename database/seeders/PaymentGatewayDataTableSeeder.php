@@ -19,15 +19,15 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'paypal_app_id',
-                    "value" => 'sb-qzxs18789565@business.example.com',
+                    "value" => '',
                 ],
                 [
                     "option" => 'paypal_client_id',
-                    "value" => 'AbcV-BG5b30hjofcp2dj41GB1OYXE8_9-egRlV8z4R7vHiA-1mgL3Fvj3pkrOJyq0dC_vHNRAh_tp74p'
+                    "value" => ''
                 ],
                 [
                     "option" => 'paypal_client_secret',
-                    "value" => 'EP6r5hEtBc6icJeEseZIiOJqSRnFvqNLI7yxjplzITaObh-t-516gGJ_EysXisLtEavaIMcjrG9aYprz'
+                    "value" => ''
                 ],
                 [
                     "option" => 'paypal_mode',
@@ -45,11 +45,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'stripe_key',
-                    "value" => 'pk_test_6rhnZv1NmRtSp5DfziBO8YFb00X65CfFwq',
+                    "value" => '',
                 ],
                 [
                     "option" => 'stripe_secret',
-                    "value" => 'sk_test_YKyuAoMHjXaUADW4SuKuXeIn0079Pu1OSD',
+                    "value" => '',
                 ],
                 [
                     "option" => 'stripe_mode',
@@ -67,11 +67,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'flutterwave_public_key',
-                    "value" => 'FLWPUBK_TEST-6902f8e874fe91b422045b09c02fff65-X',
+                    "value" => '',
                 ],
                 [
                     "option" => 'flutterwave_secret_key',
-                    "value" => 'FLWSECK_TEST-0890a04ecd60e99c0bb1c1adc1fb3422-X',
+                    "value" => '',
                 ],
                 [
                     "option" => 'flutterwave_mode',
@@ -89,11 +89,11 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'paystack_public_key',
-                    "value" => 'pk_test_370ce5565f2a937efae6314df2dccba2781bfa69',
+                    "value" => '',
                 ],
                 [
                     "option" => 'paystack_secret_key',
-                    "value" => 'sk_test_e3c7763a083c0fa457da5f105b8bdbe75312235d',
+                    "value" => '',
                 ],
                 [
                     "option" => 'paystack_payment_url',
@@ -141,7 +141,7 @@ class PaymentGatewayDataTableSeeder extends Seeder
             "options" => [
                 [
                     "option" => 'mollie_api_key',
-                    "value" => 'test_HfykwhBcTtAPeG7kc5MsRAgfMs9UgS',
+                    "value" => '',
                 ],
                 [
                     "option" => 'mollie_mode',
@@ -185,7 +185,7 @@ class PaymentGatewayDataTableSeeder extends Seeder
                 ],
                 [
                     "option" => 'bkash_app_secret',
-                    "value" => '2is7hdktrekvrbljjh44ll3d9l1dtjo4pasmjvs5vl5qr3fug4b',
+                    "value" => '',
                 ],
                 [
                     "option" => 'bkash_username',
