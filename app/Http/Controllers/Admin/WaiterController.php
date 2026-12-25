@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use Exception;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use App\Models\User;
 use App\Exports\WaiterExport;
 use App\Services\OrderService;
@@ -54,6 +56,8 @@ class WaiterController extends AdminController
     ): \Illuminate\Http\Response | WaiterResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new WaiterResource($this->waiterService->store($request));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -65,6 +69,8 @@ class WaiterController extends AdminController
     ): \Illuminate\Http\Response | WaiterResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new WaiterResource($this->waiterService->update($request, $waiter));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -76,6 +82,8 @@ class WaiterController extends AdminController
         try {
             $this->waiterService->destroy($waiter);
             return response('', 202);
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -108,6 +116,8 @@ class WaiterController extends AdminController
     ): \Illuminate\Http\Response | WaiterResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new WaiterResource($this->waiterService->changePassword($request, $waiter));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -119,6 +129,8 @@ class WaiterController extends AdminController
     ): \Illuminate\Http\Response | WaiterResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new WaiterResource($this->waiterService->changeImage($request, $waiter));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

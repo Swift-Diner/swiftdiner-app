@@ -38,7 +38,7 @@
                 <div class="flex items-center gap-4">
                     <div class="relative dropdown-group"
                         v-if="$route.path.includes('kitchen-display-system') || $route.path.includes('order-status-screen')">
-                        <router-link :to="{ path: '/admin/' + defaultMenu?.url }" @click="closeFullScreen"
+                        <router-link :to="defaultMenu?.url === 'dashboard' ? { name: 'admin.dashboard' } : '/' + defaultMenu?.url" @click="closeFullScreen"
                             class="flex items-center gap-2 h-9 px-3 rounded-lg bg-primary-light">
                             <i class="lab-font-size-17 text-primary" :class="defaultMenu?.icon"></i>
                             <span
@@ -67,13 +67,14 @@
                     <router-link
                         v-if="pos.permission && !$route.path.includes('kitchen-display-system') && !$route.path.includes('order-status-screen')"
                         class="w-9 h-9 rounded-lg flex items-center justify-center bg-[#FFEBD8]"
-                        :to="{ path: '/admin/' + pos.url }">
+                        :to="{ path: '/' + pos.url }">
                         <i class="lab lab-pos-bold lab-font-size-16 font-fill-pos"></i>
                     </router-link>
                 </div>
             </div>
             <button @click.prevent="handleSidebar"
                 v-if="!$route.path.includes('kitchen-display-system') && !$route.path.includes('order-status-screen')"
+                type="button" aria-label="Toggle sidebar" aria-controls="dashboard-sidebar"
                 class="fa-solid db-header-nav w-9 h-9 rounded-lg text-primary bg-primary/5"
                 :class="sidebar ? 'fa-align-left' : 'fa-bars'"></button>
 
@@ -143,7 +144,7 @@
                 {{ orderNotificationMessage }}
                 <span class="block">{{ $t('message.please_check_your_order_list') }}</span>
             </h3>
-            <router-link @click.prevent="closeOrderNotificationModal" :to="{ path: '/admin/' + orderNotification.url }"
+            <router-link @click.prevent="closeOrderNotificationModal" :to="{ path: '/' + orderNotification.url }"
                 class="db-btn h-[38px] shadow-[0px_6px_10px_rgba(23,_114,_255,_0.24)] bg-primary text-white">
                 {{ $t('button.let_me_check') }}
             </router-link>

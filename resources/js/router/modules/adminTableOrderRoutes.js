@@ -4,7 +4,7 @@ import TableOrderShowComponent from "../../components/admin/tableOrders/TableOrd
 
 export default [
     {
-        path: '/admin/table-orders',
+        path: '/table-orders',
         component: TableOrderComponent,
         name: 'admin.table.order',
         redirect: {name: 'admin.table.order.list'},

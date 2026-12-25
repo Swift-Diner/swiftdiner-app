@@ -172,6 +172,16 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'company_name' => 'اسم المطعم',
+        'company_email' => 'البريد الإلكتروني للمطعم',
+        'company_phone' => 'رقم هاتف المطعم',
+        'company_website' => 'الموقع الإلكتروني للمطعم',
+        'company_city' => 'المدينة',
+        'company_state' => 'الولاية',
+        'company_country_code' => 'البلد',
+        'company_zip_code' => 'الرمز البريدي',
+        'company_address' => 'عنوان المطعم',
+    ],
 
 ];

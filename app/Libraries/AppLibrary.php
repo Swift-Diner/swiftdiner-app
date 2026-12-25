@@ -4,6 +4,7 @@ namespace App\Libraries;
 
 use App\Enums\CurrencyPosition;
 use App\Models\User;
+use App\Tenancy\RestaurantContext;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\File;
@@ -249,20 +250,24 @@ class AppLibrary
 
     public static function currencyAmountFormat($amount): string
     {
-        if (env('CURRENCY_POSITION') == CurrencyPosition::LEFT) {
-            return env('CURRENCY_SYMBOL') . number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', '');
+        $context = app(RestaurantContext::class);
+        $symbol = $context->site('site_default_currency_symbol', env('CURRENCY_SYMBOL', '$'));
+        $formatted = self::flatAmountFormat($amount);
+        if ($context->site('site_currency_position', env('CURRENCY_POSITION', CurrencyPosition::LEFT)) == CurrencyPosition::LEFT) {
+            return $symbol.$formatted;
         }
-        return number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', '') . env('CURRENCY_SYMBOL');
+
+        return $formatted.$symbol;
     }
 
     public static function flatAmountFormat($amount): string
     {
-        return number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', '');
+        return number_format((float) $amount, (int) app(RestaurantContext::class)->site('site_digit_after_decimal_point', env('CURRENCY_DECIMAL_POINT', 2)), '.', '');
     }
 
     public static function convertAmountFormat($amount): float
     {
-        return (float)number_format($amount, env('CURRENCY_DECIMAL_POINT'), '.', '');
+        return (float) self::flatAmountFormat($amount);
     }
 
     public static function fcmDataBind($request)

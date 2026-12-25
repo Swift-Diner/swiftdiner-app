@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
@@ -9,6 +11,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class PaymentGateway extends Model implements HasMedia
 {
+    use BelongsToRestaurant;
+
     use InteractsWithMedia;
 
     protected $table = "payment_gateways";

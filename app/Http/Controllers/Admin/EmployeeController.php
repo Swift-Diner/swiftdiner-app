@@ -15,6 +15,8 @@ use App\Http\Resources\EmployeeResource;
 use App\Http\Requests\ChangeImageRequest;
 use Illuminate\Routing\Controllers\Middleware;
 use App\Http\Requests\UserChangePasswordRequest;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class EmployeeController extends AdminController
 {
@@ -52,6 +54,8 @@ class EmployeeController extends AdminController
     {
         try {
             return new EmployeeResource($this->employeeService->store($request));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -61,6 +65,8 @@ class EmployeeController extends AdminController
     {
         try {
             return new EmployeeResource($this->employeeService->update($request, $employee));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -98,6 +104,8 @@ class EmployeeController extends AdminController
     {
         try {
             return new EmployeeResource($this->employeeService->changePassword($request, $employee));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -107,6 +115,8 @@ class EmployeeController extends AdminController
     {
         try {
             return new EmployeeResource($this->employeeService->changeImage($request, $employee));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

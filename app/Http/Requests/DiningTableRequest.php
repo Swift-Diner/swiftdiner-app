@@ -33,10 +33,10 @@ class DiningTableRequest extends FormRequest
                 // ->where(function ($query) {
                 //     return $query->where('branch_id', $this->input('branch_id'));
                 // })
-                Rule::unique('dining_tables', 'name')->ignore($this->route('diningTable.id')),
+                Rule::unique('dining_tables', 'name')->ignore($this->route('diningTable')?->id),
             ],
             'size'      => ['required', 'numeric'],
-            'branch_id' => ['required', 'numeric'],
+            'branch_id' => ['required', 'integer', 'exists:branches,id'],
             'status'    => ['required', 'numeric', 'max:24'],
         ];
     }

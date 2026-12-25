@@ -5,9 +5,14 @@ namespace App\Models;
 
 use App\Enums\Activity;
 use App\Enums\Ask;
+use App\Enums\Role as Roles;
 use App\Enums\Status;
 use App\Models\Address;
-use App\Models\Scopes\BranchScope;
+use App\Tenancy\RestaurantContext;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\Auth;
 use App\Traits\MultiTenantModelTrait;
 use Laravel\Sanctum\HasApiTokens;
 use Spatie\MediaLibrary\HasMedia;
@@ -25,7 +30,9 @@ class User extends Authenticatable implements HasMedia
     use InteractsWithMedia;
     use HasApiTokens;
     use HasFactory;
-    use HasRoles;
+    use HasRoles {
+        scopeRole as private scopeGlobalRole;
+    }
     use MultiTenantModelTrait;
     use Notifiable;
     use SoftDeletes;
@@ -87,13 +94,74 @@ class User extends Authenticatable implements HasMedia
     protected static function boot()
     {
         parent::boot();
-        static::addGlobalScope(new BranchScope());
+        static::addGlobalScope('restaurant-users', function (Builder $query) {
+            $context = app(RestaurantContext::class);
+            if ($id = $context->id()) {
+                $query->where(function (Builder $users) use ($id) {
+                    $users->where('users.created_for_restaurant_id', $id)
+                        ->orWhereHas('restaurantMemberships', fn ($members) => $members->where('restaurant_id', $id));
+                });
+                if ($context->membership && !$context->membership->isOwner() && $context->branchId) {
+                    $branch = $context->branchId;
+                    $query->where(function (Builder $users) use ($id, $branch) {
+                        $users->where(fn (Builder $customers) => $customers->where('users.created_for_restaurant_id', $id)
+                            ->whereIn('users.branch_id', [0, $branch]))
+                            ->orWhereHas('restaurantMemberships', fn ($members) => $members->where('restaurant_id', $id)
+                                ->where(fn ($membership) => $membership->where('role_id', Roles::CUSTOMER)
+                                    ->orWhereHas('branches', fn ($assigned) => $assigned->whereKey($branch))))
+                            ->orWhere('users.id', app(RestaurantContext::class)->membership->user_id);
+                    });
+                }
+            } elseif ($context->legacyAdmin) {
+                $query->whereNull('users.created_for_restaurant_id')->where('users.workspace_registered', false);
+                if ($branch = Auth::user()?->branch_id) {
+                    $query->whereIn('users.branch_id', [0, $branch]);
+                }
+            }
+        });
+        static::creating(function (User $user) {
+            $context = app(RestaurantContext::class);
+            $user->created_for_restaurant_id ??= $context->id();
+            if ($context->membership && $context->branchId) {
+                $user->branch_id = $context->branchId;
+            }
+        });
 
         static::updating(function ($user) {
-            if ($user->id === 1) {
+            if ($user->isDirty('email')) {
+                $user->restaurant_email_verified_at = null;
+            }
+
+            if ($user->id === 1 && !$user->workspace_registered && !$user->created_for_restaurant_id) {
                 $user->status = Status::ACTIVE;
             }
         });
+    }
+
+    public function restaurantMemberships(): HasMany
+    {
+        return $this->hasMany(RestaurantMembership::class);
+    }
+
+    public function selectedRestaurantMembership(): HasOne
+    {
+        return $this->hasOne(RestaurantMembership::class)->where('restaurant_id', app(RestaurantContext::class)->id());
+    }
+
+    public function restaurants(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
+    {
+        return $this->belongsToMany(Restaurant::class, 'restaurant_memberships')->withPivot(['id', 'role_id'])->withTimestamps();
+    }
+
+    public function scopeRole(Builder $query, $roles, $guard = null, $without = false): Builder
+    {
+        $restaurantId = app(RestaurantContext::class)->id();
+        if (!$restaurantId || !is_int($roles) || $without) {
+            return $this->scopeGlobalRole($query, $roles, $guard, $without);
+        }
+
+        return $query->whereHas('restaurantMemberships', fn (Builder $members) => $members
+            ->where('restaurant_id', $restaurantId)->where('role_id', $roles));
     }
 
     public function getMyRoleAttribute()

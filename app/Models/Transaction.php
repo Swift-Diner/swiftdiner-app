@@ -2,10 +2,14 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use Illuminate\Database\Eloquent\Model;
 
 class Transaction extends Model
 {
+    use BelongsToRestaurant;
+
     protected $table = "transactions";
     protected $fillable = ['order_id', 'transaction_no', 'amount', 'payment_method', 'type', 'sign'];
     protected $casts = [

@@ -106,9 +106,9 @@
                                     <SmIconViewComponent :link="'admin.customers.show'" :id="customer.id"
                                         v-if="permissionChecker('customers_show')" />
                                     <SmIconSidebarModalEditComponent @click="edit(customer)"
-                                        v-if="permissionChecker('customers_edit')" />
+                                        v-if="customer.can_manage_membership !== false && customer.can_manage_account !== false && permissionChecker('customers_edit')" />
                                     <SmIconDeleteComponent @click="destroy(customer.id)"
-                                        v-if="customer.id !== 2 && permissionChecker('customers_delete')" />
+                                        v-if="(customer.can_manage_membership ?? customer.id !== 2) && permissionChecker('customers_delete')" />
 
                                 </div>
                             </td>
@@ -308,9 +308,11 @@ export default {
                         name: customer.name,
                         email: customer.email,
                         phone: customer.phone,
-                        password: customer.password,
+                        password: '',
+                        password_confirmation: '',
                         status: customer.status,
-                        country_code: this.country_code,
+                        country_code: customer.country_code ?? '',
+                        can_manage_account: customer.can_manage_account,
                     };
                 })
                 .catch((err) => {

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use Exception;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use App\Models\User;
 use App\Services\OrderService;
 use App\Exports\AdministratorExport;
@@ -44,7 +46,7 @@ class AdministratorController extends AdminController
     {
         try {
             return AdministratorResource::collection($this->administratorService->list($request));
-        } catch (\Exception $exception) {
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }
@@ -53,7 +55,9 @@ class AdministratorController extends AdminController
     {
         try {
             return new AdministratorResource($this->administratorService->store($request));
-        } catch (\Exception $exception) {
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }
@@ -62,7 +66,9 @@ class AdministratorController extends AdminController
     {
         try {
             return new AdministratorResource($this->administratorService->update($request, $administrator));
-        } catch (\Exception $exception) {
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }
@@ -72,7 +78,9 @@ class AdministratorController extends AdminController
         try {
             $this->administratorService->destroy($administrator);
             return response('', 202);
-        } catch (\Exception $exception) {
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }
@@ -81,7 +89,7 @@ class AdministratorController extends AdminController
     {
         try {
             return new AdministratorResource($this->administratorService->show($administrator));
-        } catch (\Exception $exception) {
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }
@@ -98,7 +106,9 @@ class AdministratorController extends AdminController
     {
         try {
             return new AdministratorResource($this->administratorService->changePassword($request, $administrator));
-        } catch (\Exception $exception) {
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }
@@ -107,7 +117,9 @@ class AdministratorController extends AdminController
     {
         try {
             return new AdministratorResource($this->administratorService->changeImage($request, $administrator));
-        } catch (\Exception $exception) {
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
+        } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
     }

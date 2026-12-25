@@ -30,7 +30,7 @@ class BranchRequest extends FormRequest
                 'required',
                 'string',
                 'max:190',
-                Rule::unique("branches", "name")->ignore($this->route('branch.id'))
+                Rule::unique('branches', 'name')->ignore($this->route('branch')?->id)
             ],
             'email'     => ['nullable', 'email', 'max:190'],
             'phone'     => ['nullable', 'string', 'max:20'],
@@ -41,6 +41,7 @@ class BranchRequest extends FormRequest
             'zip_code'  => ['required', 'string'],
             'address'   => ['required', 'string', 'max:500'],
             'status'    => ['required', 'numeric', 'max:24'],
+            'opening_hours' => ['nullable', 'string', 'max:1000'],
         ];
     }
 }

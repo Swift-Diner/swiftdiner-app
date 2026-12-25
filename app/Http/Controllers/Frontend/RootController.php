@@ -7,15 +7,18 @@ use App\Enums\Status;
 use App\Models\Analytic;
 use App\Models\ThemeSetting;
 use App\Http\Controllers\Controller;
+use App\Tenancy\RestaurantContext;
 
 class RootController extends Controller
 {
 
     public function index(): \Illuminate\Contracts\View\Factory | \Illuminate\Contracts\View\View | \Illuminate\Contracts\Foundation\Application
     {
-        $analytics =  Analytic::with('analyticSections')->where(['status' => Status::ACTIVE])->get();
+        $analytics = app(RestaurantContext::class)->id()
+            ? collect()
+            : Analytic::with('analyticSections')->where(['status' => Status::ACTIVE])->get();
         $themeFavicon = ThemeSetting::where(['key' => 'theme_favicon_logo'])->first();
-        $favIcon = $themeFavicon->faviconLogo;
+        $favIcon = $themeFavicon?->faviconLogo ?? asset('favicon.ico');
         return view('master', ['analytics' => $analytics, 'favicon' => $favIcon]);
     }
 }

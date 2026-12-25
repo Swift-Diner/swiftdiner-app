@@ -26,7 +26,8 @@ class BranchResource extends JsonResource
             "state"     => $this->state,
             "zip_code"  => $this->zip_code,
             "address"   => $this->address,
-            "status"    => $this->status
+            "status"    => $this->status,
+            "opening_hours" => $this->opening_hours ?? '',
 
         ];
     }

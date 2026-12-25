@@ -96,15 +96,17 @@ Route::match(['get', 'post'], '/login', function () {
 Route::match(['get', 'post'], '/refresh-token', [RefreshTokenController::class, 'refreshToken'])->middleware(['installed']);
 
 Route::prefix('auth')->middleware(['installed', 'apiKey', 'localization'])->name('auth.')->namespace('Auth')->group(function () {
-    Route::post('/login', [LoginController::class, 'login']);
+    Route::post('/login', [LoginController::class, 'login'])->middleware('throttle:12,1,signin');
 
     Route::prefix('forgot-password')->name('forgot-password.')->group(function () {
-        Route::post('/', [ForgotPasswordController::class, 'forgotPassword']);
-        Route::post('/verify-code', [ForgotPasswordController::class, 'verifyCode']);
-        Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword']);
+        Route::post('/', [ForgotPasswordController::class, 'forgotPassword'])->middleware('throttle:5,1,reset-email');
+        Route::post('/verify-code', [ForgotPasswordController::class, 'verifyCode'])->middleware('throttle:6,1,reset-code');
+        Route::post('/reset-password', [ForgotPasswordController::class, 'resetPassword'])->middleware('throttle:6,1,reset-password');
     });
 
     Route::prefix('signup')->name('signup.')->group(function () {
+        Route::post('/workspace', [\App\Http\Controllers\Auth\WorkspaceRegistrationController::class, 'register'])
+            ->middleware('throttle:5,1,workspace-registration');
         Route::post('/otp', [SignupController::class, 'otp']);
         Route::post('/verify', [SignupController::class, 'verify']);
         Route::post('/register', [SignupController::class, 'register']);
@@ -116,8 +118,11 @@ Route::prefix('auth')->middleware(['installed', 'apiKey', 'localization'])->name
     });
 
     Route::middleware('auth:sanctum')->group(function () {
+        Route::post('/logout', [LoginController::class, 'logout']);
+        Route::get('/email/verification', [\App\Http\Controllers\Auth\WorkspaceRegistrationController::class, 'verificationStatus']);
+        Route::post('/email/verification', [\App\Http\Controllers\Auth\WorkspaceRegistrationController::class, 'sendVerification'])
+            ->middleware('throttle:5,1,workspace-email');
         Route::middleware('verify.api')->group(function () {
-            Route::post('/logout', [LoginController::class, 'logout']);
             Route::post('/delete-account', [DeactivateController::class, 'deleteAccount']);
         });
     });
@@ -130,6 +135,20 @@ Route::prefix('auth')->middleware(['installed', 'apiKey', 'localization'])->name
     });
 });
 
+Route::prefix('restaurants')->name('restaurants.')->middleware(['installed', 'apiKey', 'auth:sanctum'])
+    ->controller(\App\Http\Controllers\RestaurantController::class)->group(function () {
+        Route::get('/', 'index');
+        Route::post('/', 'store')->middleware('throttle:12,1,restaurant-create');
+        Route::post('/invitations/{invitation}/accept', 'accept')->middleware('signed')->name('invitation.accept');
+        Route::post('/{restaurant}/context', 'context');
+        Route::get('/{restaurant}/team', 'team');
+        Route::post('/{restaurant}/invitations', 'invite')->middleware('throttle:12,1,restaurant-invite');
+        Route::delete('/{restaurant}/invitations/{invitation}', 'revokeInvitation')->whereNumber('invitation');
+        Route::patch('/{restaurant}/team/{member}', 'updateMember')->whereNumber('member');
+        Route::delete('/{restaurant}/team/{member}', 'removeMember')->whereNumber('member');
+        Route::post('/{restaurant}/team/{member}/transfer', 'transfer')->whereNumber('member')->middleware('throttle:6,1,restaurant-transfer');
+    });
+
 /* all routes must be singular word*/
 Route::prefix('profile')->name('profile.')->middleware(['installed', 'apiKey', 'auth:sanctum', 'localization'])->group(function () {
     Route::get('/', [ProfileController::class, 'profile']);
@@ -138,7 +157,7 @@ Route::prefix('profile')->name('profile.')->middleware(['installed', 'apiKey', '
     Route::post('/change-image', [ProfileController::class, 'changeImage']);
 });
 
-Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth:sanctum', 'localization'])->group(function () {
+Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth:sanctum', 'localization', \App\Http\Middleware\ResolveRestaurant::class])->group(function () {
     Route::prefix('default-access')->name('default-access.')->group(function () {
         Route::get('/', [DefaultAccessController::class, 'index']);
         Route::post('/', [DefaultAccessController::class, 'storeOrUpdate']);
@@ -555,7 +574,7 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
     });
 });
 
-Route::prefix('frontend')->name('frontend.')->middleware(['installed', 'apiKey', 'localization'])->group(function () {
+Route::prefix('frontend')->name('frontend.')->middleware(['installed', 'apiKey', 'localization', \App\Http\Middleware\ResolveRestaurant::class.':public'])->group(function () {
     Route::prefix('setting')->name('setting.')->group(function () {
         Route::get('/', [SettingController::class, 'index']);
     });
@@ -589,7 +608,7 @@ Route::prefix('frontend')->name('frontend.')->middleware(['installed', 'apiKey',
     });
 });
 
-Route::prefix('table')->name('table.')->middleware(['installed', 'apiKey', 'localization'])->group(function () {
+Route::prefix('table')->name('table.')->middleware(['installed', 'apiKey', 'localization', \App\Http\Middleware\ResolveRestaurant::class.':public'])->group(function () {
 
     Route::prefix('item-category')->name('item-category.')->group(function () {
         Route::get('/', [TableItemCategoryController::class, 'index']);

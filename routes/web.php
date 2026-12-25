@@ -33,6 +33,9 @@ Route::prefix('install')->name('installer.')->middleware(['web'])->group(functio
 });
 
 
+Route::get('/verify-workspace-email/{user}/{email}', [\App\Http\Controllers\Auth\WorkspaceRegistrationController::class, 'verify'])
+    ->whereNumber('user')->name('workspace.email.verify');
+
 Route::get('/', [RootController::class, 'index'])->middleware(['installed'])->name('home');
 Route::prefix('payment')->name('payment.')->middleware(['installed'])->group(function () {
     Route::get('/{order}/pay', [PaymentController::class, 'index'])->name('index');
@@ -43,4 +46,5 @@ Route::prefix('payment')->name('payment.')->middleware(['installed'])->group(fun
     Route::get('/successful/{order}', [PaymentController::class, 'successful'])->name('successful');
 });
 
-Route::any('/{any}', [RootController::class, 'index'])->middleware(['installed'])->where(['any' => '.*']);
+Route::any('/{any}', [RootController::class, 'index'])
+    ->middleware(['installed', \App\Http\Middleware\ResolveRestaurant::class.':public'])->where(['any' => '.*']);

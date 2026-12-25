@@ -6,7 +6,7 @@ import WaiterOrderDetailsComponent from "../../components/admin/waiters/WaiterOr
 
 export default [
     {
-        path: "/admin/waiters",
+        path: "/waiters",
         component: WaiterComponent,
         name: "admin.waiters",
         redirect: {name: "admin.waiters.list"},

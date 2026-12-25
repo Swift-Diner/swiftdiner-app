@@ -2,130 +2,82 @@
 
 namespace App\Http\Controllers\Auth;
 
+use App\Enums\Status;
 use App\Events\SendResetPassword;
 use App\Http\Controllers\Controller;
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Validator;
-use Dipokhalder\Settings\Facades\Settings;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class ForgotPasswordController extends Controller
 {
-
-    public int $pin;
-
     public function forgotPassword(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'email' => ['required', 'string', 'email', 'max:255'],
-        ]);
-
-        if ($validator->fails()) {
-            return new JsonResponse(['errors' => $validator->errors()], 422);
+        $email = $this->email($request);
+        $users = User::whereRaw('LOWER(email) = ?', [$email])->where('status', Status::ACTIVE)->limit(2)->get();
+        if ($users->count() === 1) {
+            $code = random_int(100000, 999999);
+            DB::transaction(function () use ($email, $code) {
+                DB::table('password_resets')->where('email', $email)->delete();
+                DB::table('password_resets')->insert([
+                    'email' => $email, 'token' => Hash::make((string) $code), 'created_at' => now(),
+                ]);
+            });
+            SendResetPassword::dispatch(['email' => $users->first()->email, 'pin' => $code]);
         }
 
-        $verify = User::where('email', $request->post('email'))->exists();
-
-        if ($verify) {
-            $verify = DB::table('password_resets')->where([
-                ['email', $request->post('email')]
-            ]);
-
-            if ($verify->exists()) {
-                $verify->delete();
-            }
-
-            $this->pin = rand(
-                pow(10, (int)Settings::group('otp')->get('otp_digit_limit') - 1),
-                pow(10, (int)Settings::group('otp')->get('otp_digit_limit')) - 1
-            );
-
-            $password_reset = DB::table('password_resets')->insert([
-                'email'      => $request->post('email'),
-                'token'      => $this->pin,
-                'created_at' => Carbon::now()
-            ]);
-
-            if ($password_reset) {
-                SendResetPassword::dispatch(['email' => $request->post('email'), 'pin' => $this->pin]);
-                return new JsonResponse([
-                    'message' => trans('all.message.check_your_email_for_code')
-                ], 200);
-            } else {
-                return new JsonResponse([
-                    'errors' => ['email' => [trans('all.message.token_created_fail')]]
-                ], 400);
-            }
-        } else {
-            return new JsonResponse([
-                'errors' => ['email' => [trans('all.message.email_does_not_exist')]]
-            ], 400);
-        }
+        return response()->json(['message' => 'If an account uses this email, a verification code has been sent.']);
     }
 
     public function verifyCode(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'email' => ['required', 'string', 'email', 'max:255'],
-            'code'  => ['required'],
-        ]);
+        $email = $this->email($request);
+        $code = (string) $request->validate(['code' => ['required', 'digits:6']])['code'];
+        $token = Str::random(64);
 
-        if ($validator->fails()) {
-            return new JsonResponse(['errors' => $validator->errors()], 422);
-        }
-
-        $check = DB::table('password_resets')->where([
-            ['email', $request->post('email')],
-            ['token', $request->post('code')],
-        ]);
-
-        if ($check->exists()) {
-            $difference = (int) Carbon::now()->diffInSeconds($check->first()->created_at, true);
-
-            if ($difference > (int)Settings::group('otp')->get('otp_expire_time') * 60) {
-                return new JsonResponse([
-                    'errors' => ['code' => [trans('all.message.code_is_expired')]]
-                ], 400);
+        DB::transaction(function () use ($email, $code, $token) {
+            $row = DB::table('password_resets')->where('email', $email)->lockForUpdate()->latest('created_at')->first();
+            if (!$row || $row->verified_at || now()->subMinutes(10)->gt($row->created_at)
+                || !Hash::isHashed($row->token) || !Hash::check($code, $row->token)) {
+                throw ValidationException::withMessages(['code' => 'The verification code is invalid or expired.']);
             }
+            DB::table('password_resets')->where('email', $email)->update(['token' => Hash::make($token), 'verified_at' => now()]);
+        });
 
-            $check->delete();
-
-            return new JsonResponse([
-                'message' => trans('all.message.you_can_reset_your_password')
-            ], 200);
-        } else {
-            return new JsonResponse([
-                'errors' => ['code' => [trans('all.message.code_is_invalid')]]
-            ], 400);
-        }
+        return response()->json(['message' => 'You can now reset your password.', 'reset_token' => $token]);
     }
 
     public function resetPassword(Request $request): JsonResponse
     {
-        $validator = Validator::make($request->all(), [
-            'email'                 => ['required', 'string', 'email', 'max:255'],
-            'password'              => ['required', 'string', 'min:6', 'confirmed'],
-            'password_confirmation' => ['required', 'string', 'min:6'],
+        $email = $this->email($request);
+        $data = $request->validate([
+            'reset_token' => ['required', 'string', 'size:64'],
+            'password' => ['required', 'string', 'min:6', 'max:72', 'confirmed'],
         ]);
 
-        if ($validator->fails()) {
-            return new JsonResponse(['errors' => $validator->errors()], 422);
-        }
+        DB::transaction(function () use ($email, $data) {
+            $row = DB::table('password_resets')->where('email', $email)->lockForUpdate()->latest('created_at')->first();
+            $users = User::whereRaw('LOWER(email) = ?', [$email])->where('status', Status::ACTIVE)->limit(2)->get();
+            if (!$row?->verified_at || now()->subMinutes(10)->gt($row->verified_at)
+                || !Hash::check($data['reset_token'], $row->token) || $users->count() !== 1) {
+                throw ValidationException::withMessages(['email' => 'The reset session expired. Request a new verification code.']);
+            }
 
-        $user = User::where('email', $request->post('email'));
-        $user->update([
-            'password' => Hash::make($request->post('password'))
-        ]);
+            $user = $users->first();
+            $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
+            $user->tokens()->delete();
+            DB::table('password_resets')->where('email', $email)->delete();
+        });
 
-        $this->token = $user->first()->createToken('auth_token')->plainTextToken;
+        return response()->json(['message' => 'Your password has been reset.']);
+    }
 
-        return new JsonResponse([
-            'message' => "Your password has been reset",
-            'token'   => $this->token
-        ], 200);
+    private function email(Request $request): string
+    {
+        return Str::lower($request->validate(['email' => ['required', 'email', 'max:254']])['email']);
     }
 }

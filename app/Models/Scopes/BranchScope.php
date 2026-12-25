@@ -3,6 +3,8 @@
 namespace App\Models\Scopes;
 
 use App\Traits\DefaultAccessModelTrait;
+use App\Models\User;
+use App\Tenancy\RestaurantContext;
 use Illuminate\Database\Eloquent\Scope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Builder;
@@ -15,6 +17,15 @@ class BranchScope implements Scope
 
     public function apply(Builder $builder, Model $model)
     {
+        $context = app(RestaurantContext::class);
+        if ($context->id()) {
+            if (!$model instanceof User && $context->branchId) {
+                $builder->where($model->qualifyColumn('branch_id'), $context->branchId);
+            }
+
+            return;
+        }
+
         if (!App::runningInConsole() && Auth::check()) {
             $field = sprintf('%s.%s', $builder->getQuery()->from, 'branch_id');
             $builder->where($field, '=', $this->branch())->orWhere($field, '=', 0);

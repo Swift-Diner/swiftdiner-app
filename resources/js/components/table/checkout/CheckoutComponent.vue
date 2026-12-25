@@ -29,7 +29,7 @@
                                 <label for="cash" class="db-field-label text-heading">{{ $t('label.cash_card')
                                     }}</label>
                             </li>
-                            <li class="flex items-center gap-1.5">
+                            <li v-if="!setting.restaurant_id || Number(setting.site_online_payment_gateway) === 5" class="flex items-center gap-1.5">
                                 <div class="custom-radio">
                                     <input type="radio" id="digital" v-model="paymentMethod" value="digitalPayment"
                                         class="custom-radio-field">

@@ -4,7 +4,7 @@ import ItemShowComponent from "../../components/admin/items/ItemShowComponent";
 
 export default [
     {
-        path: '/admin/items',
+        path: '/items',
         component: ItemComponent,
         name: 'admin.items',
         redirect: {name: 'admin.items.list'},

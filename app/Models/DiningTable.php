@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use App\Models\Scopes\BranchScope;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 
 class DiningTable extends Model
 {
+    use BelongsToRestaurant;
+
     use HasFactory;
     protected $table = "dining_tables";
     protected $fillable = ['name', 'slug', 'size', 'status', 'branch_id', 'qr_code'];

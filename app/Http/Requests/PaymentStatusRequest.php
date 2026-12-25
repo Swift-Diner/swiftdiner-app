@@ -2,7 +2,9 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\PaymentStatus;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PaymentStatusRequest extends FormRequest
 {
@@ -25,7 +27,7 @@ class PaymentStatusRequest extends FormRequest
     {
 
         return [
-            'payment_status' => ['required', 'numeric'],
+            'payment_status' => ['required', 'integer', Rule::in([PaymentStatus::PAID, PaymentStatus::UNPAID])],
         ];
     }
 }

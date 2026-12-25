@@ -10,6 +10,7 @@ use App\Models\Order;
 use Exception;
 use App\Services\OrderService;
 use App\Http\Resources\OrderDetailsResource;
+use App\Tenancy\RestaurantContext;
 
 
 class OrderController extends Controller
@@ -24,7 +25,13 @@ class OrderController extends Controller
     public function store(TableOrderRequest $request): \Illuminate\Http\Response|OrderDetailsResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory
     {
         try {
-            return new OrderDetailsResource($this->orderService->tableOrderStore($request));
+            $order = $this->orderService->tableOrderStore($request);
+            $resource = new OrderDetailsResource($order);
+            if (app(RestaurantContext::class)->id()) {
+                $resource->additional(['receipt_token' => $order->guest_receipt_token]);
+            }
+
+            return $resource;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -32,6 +39,11 @@ class OrderController extends Controller
 
     public function show(FrontendOrder $frontendOrder): \Illuminate\Http\Response|OrderDetailsResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory
     {
+        if ($context = app(RestaurantContext::class)->restaurant) {
+            abort_unless(app(RestaurantContext::class)->tableId === (int) $frontendOrder->dining_table_id
+                && $frontendOrder->guest_receipt_token && hash_equals($frontendOrder->guest_receipt_token, (string) request()->header('X-Receipt-Token')), 404);
+        }
+
         try {
             return new OrderDetailsResource($frontendOrder);
         } catch (Exception $exception) {

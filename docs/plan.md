@@ -2,13 +2,13 @@
 
 ## Product scope
 
-Turn the existing Laravel and Vue application into a self-service platform. A restaurant operator can register, create a restaurant workspace, configure its first branch, and publish a QR menu. Staff use the existing table-order, POS, kitchen, and reporting workflows according to their role and the restaurant's subscription. A separate platform admin manages accounts, restaurants, plans, subscriptions, and support operations.
+Turn the existing Laravel and Vue application into a self-service platform. Use the same login, dashboard, navigation, and screens for every restaurant. Creating a restaurant provisions the full current set of restaurant modules in that tenant's context, including menus, branches, orders, POS, kitchen, staff, settings, and reports. Platform staff manage accounts, restaurants, plans, subscriptions, and support through permissions in the same application.
 
-**Each workspace represents one restaurant.** A single user account can own several restaurants, belong to several through invitations, or own one and work at another. Each membership grants access and a role for one restaurant. A restaurant can have several branches under its own subscription, and its branches share that restaurant's plan limits. The restaurant switcher shows every workspace the user can access.
+**Each workspace represents one restaurant.** Every account in `users` can own several restaurants, join several through invitations, or own one and work at another. A membership grants a role in one restaurant and can restrict staff to specific branches. A restaurant can have several branches that share its subscription and plan limits. The restaurant switcher in the existing dashboard shows the restaurants the signed-in user can access.
 
 ```mermaid
 flowchart LR
-    U[User account] --> M[Restaurant memberships]
+    U[Existing users table] --> M[Restaurant memberships]
     M --> R[Restaurant workspace]
     R --> S[Subscription and plan version]
     R --> B[Branch]
@@ -16,19 +16,17 @@ flowchart LR
     R --> C[Menu, branding, and settings]
 ```
 
-The launch scope is dine-in QR ordering and restaurant operations. Keep POS, kitchen displays, and reports as paid capabilities. Offer online diner payments once an individual gateway passes reconciliation and isolation checks. Defer delivery checkout, custom domains, and usage-based billing. The existing route coverage and readiness findings are in the [codebase review](codebase.md).
+Prove that each restaurant can run the current application end to end before enabling subscription restrictions. A restaurant uses its own data, permissions, settings, and provider configuration through the shared screens. Enable online diner payment gateways after their reconciliation and isolation checks pass. The existing workflows and known gaps are in the [codebase review](codebase.md).
 
 ## 1. Registration and restaurant management
 
-1. **Register and verify.** Add a business signup flow using the existing authentication infrastructure. Verify the operator's email before allowing restaurant creation. Provision the restaurant workspace, owner membership, first branch, and its initial billing state in one retry-safe operation. Start an eligible trial or direct the owner to plan checkout. Keep diner and staff-invitation entry points distinct from business signup. [Current signup and login routes](../routes/api.php#L98)
-2. **Configure the restaurant.** Collect the restaurant name, public slug, timezone, currency, branch details, and opening hours. Start with safe settings and an empty menu. Give the owner a checklist for adding categories and items, configuring taxes, creating tables, previewing the menu, and publishing QR codes. Reuse the current item, branch, and dining-table modules. [Existing management routes](../routes/api.php#L147)
-3. **Invite staff and switch context.** Owners and restaurant admins invite staff with a restaurant role and, where applicable, assignments to specific branches. Start with owner, restaurant admin, branch manager, POS operator, waiter, and kitchen roles. Keep roles and branch assignments independent across memberships. Preserve one owner with billing authority per restaurant and provide an audited ownership-transfer flow. Show the active restaurant and branch throughout administration and POS. [Existing permission seeds](../database/seeders/RolePermissionTableSeeder.php), [branch selection pattern](../app/Services/DefaultAccessService.php)
-4. **Publish and operate.** Resolve public QR menus from a restaurant and stable table reference. Scope menu availability, checkout, and guest receipts to that restaurant and table. Use the restaurant's settings and the branch's operational data for ordering, POS, kitchen queues, receipts, and reports. [Current QR routes](../resources/js/router/modules/tableOrderRoutes.js), [order service](../app/Services/OrderService.php), [kitchen service](../app/Services/KitchenDisplaySystemOrderService.php)
-5. **Manage restaurants and branches.** From the restaurant switcher, create another restaurant workspace under the same account. Each new restaurant has its own billing setup. From a restaurant dashboard, add branches within that restaurant's plan, edit settings and staff assignments, and publish, unpublish, archive, or restore a branch. Unpublishing pauses public ordering. Require open orders to be resolved before archival and retain order history and reports for archived branches.
+Keep one account per user in `users` and add restaurant memberships for ownership and staff access. Add restaurant creation and selection to the current dashboard and use its existing modules for daily operations. See the [restaurant registration and management plan](restaurant-registration-and-management.md) for the feature inventory, provisioning, tenant scoping, migration, and acceptance checks.
 
 ## 2. Subscription plans and limits
 
-Use three proposed tiers. Each restaurant selects its own plan and receives the full allocation for its branches. The following allocations are initial product assumptions for pilot testing. Billing amounts, launch currency, and provider are launch decisions. Store a monthly and annual price for each sellable plan, and show the restaurant name, amount, currency, renewal date, and limits before checkout.
+See the [subscription and platform admin implementation plan](subscriptions-and-platform-admin.md) for the schema, enforcement points, billing workflows, platform permissions, and rollout checks.
+
+Apply the proposed tiers in the billing phase, after the full set of existing workflows is available in each tenant. Entitlements control access and usage within the shared restaurant screens. Each restaurant selects its own plan and receives the allocation for all of its branches. The following allocations are initial product assumptions for pilot testing. Billing amounts and launch currency are launch decisions. Store a monthly and annual price for each sellable plan, and show the restaurant name, amount, currency, renewal date, and limits before checkout.
 
 | Feature or limit | Starter | Growth | Pro |
 | --- | --- | --- | --- |
@@ -55,7 +53,7 @@ Offer a **14-day Growth trial** on the first eligible restaurant a verified owne
 
 ## 3. Billing and subscription lifecycle
 
-Use a dedicated billing service for recurring SwiftDinner fees. Bind each SaaS subscription, checkout, invoice, and entitlement override to a restaurant. A renewal failure or cancellation restricts that restaurant's access while the owner's other restaurants follow their own subscriptions. A restaurant's diner payments continue through its own order-payment integration. Use separate credentials, payment references, webhook routes, and records for the two flows. Keep the first release on one recurring billing provider with hosted checkout and billing management. Select the provider after deciding launch market, currency, and supported payment methods. [Existing diner payment manager](../app/Services/PaymentManagerService.php)
+Use Paystack Subscriptions through Laravel’s HTTP client for recurring SwiftDinner fees. Bind each SaaS subscription, checkout, invoice, and entitlement override to a restaurant. A renewal failure or cancellation restricts access for the affected restaurant. Keep platform billing and diner payments on separate credentials, payment references, webhook routes, and records. Use Paystack hosted checkout and subscription management links. [Paystack Subscriptions](https://paystack.com/docs/payments/subscriptions/), [existing diner payment manager](../app/Services/PaymentManagerService.php)
 
 | State or event | Product behavior |
 | --- | --- |
@@ -68,11 +66,11 @@ Use a dedicated billing service for recurring SwiftDinner fees. Bind each SaaS s
 | Expired | Allow billing recovery, owner data export, and completion of orders already placed. Restore normal access after confirmed payment. |
 | Platform suspension | Record a separate administrative status, reason, and operator. Pause new activity and surface a support contact to the owner. Continue authorized settlement of existing payment attempts. |
 
-Process verified billing events asynchronously. Store each provider event ID once, apply updates transactionally, and reconcile stale or out-of-order events against the provider's current subscription state. The checkout return page shows status from the server. Add a scheduled reconciliation job and queue alerting for stuck or failed events. Store provider IDs, invoice status, amounts, and currency, and keep card details in the provider's hosted flow.
+Process verified Paystack events asynchronously. Deduplicate deliveries and apply each billing operation once. Reconcile stale or out-of-order events against Paystack’s current subscription state. The checkout return page shows status from the server. Add a scheduled reconciliation job and queue alerting for stuck or failed events. Store Paystack references, invoice status, amounts, and currency, and keep card details in the hosted flow.
 
 ## 4. Platform admin
 
-Create a dedicated `/platform-admin` interface and API with separate permissions and multi-factor authentication for internal staff. Platform roles are granted through internal administration. Restaurant owners and staff receive their access through restaurant memberships.
+Use the shared sign-in and dashboard layout for platform administration. Show platform tools in the existing navigation for authorized internal staff and enforce platform permissions on their API actions. Require multi-factor authentication for internal staff. Restaurant owners and staff receive their restaurant permissions through memberships.
 
 | Area | Launch capabilities |
 | --- | --- |
@@ -89,21 +87,20 @@ Start with platform administrator, billing operator, and support roles. Record a
 
 | Area | Implementation |
 | --- | --- |
-| Tenancy | Use the `restaurants` table as the workspace record and require `restaurant_id` on tenant-owned data in the shared MySQL database. Add `restaurant_memberships`, unique per restaurant and user, and membership-to-branch assignments. Keep login identity global. Store roles, preferences, diner profiles, guest records, and customer credits under the relevant restaurant. Move staff branch assignments from the legacy user record to memberships. |
-| Tenant boundaries | Resolve the active restaurant from the authenticated route and membership, or from the restaurant slug on a public route. Scope model binding, queries, request validation, exports, queued jobs, caches, and storage. Use composite keys or constrained relationships to keep branches, tables, orders, and items inside the same restaurant. Update `BranchScope` and default-access logic so a user's selected branch is scoped to their active restaurant and membership. [Branch scope](../app/Models/Scopes/BranchScope.php), [user model](../app/Models/User.php) |
+| Database boundaries | Use the `restaurants` table as the tenancy root in the shared MySQL database. Require restaurant ownership on migrated tenant records and use composite keys or constrained relationships to keep branches, tables, orders, and items inside the same restaurant. Preserve existing `users.id` references on orders and transactions. |
 | Configuration | Move company, branding, gateway credentials, taxes, and notification preferences to restaurant settings. Keep branch overrides where operations require them and retain platform defaults for shared infrastructure. Use private storage or a secret store for tenant provider credentials, and keep runtime settings updates out of `.env`. [Settings service](../app/Services/SettingService.php), [company service](../app/Services/CompanyService.php) |
 | Capabilities and billing | Add `plans`, `plan_versions`, `plan_prices`, plan feature and limit records, `subscriptions`, billing event records, usage counters, expiring entitlement overrides, and an audit log. Keep one effective subscription per `restaurant_id` with history and scheduled changes. Use a shared entitlement service in API actions and jobs. |
 | Order integrity | Consolidate the existing order calculation and transition logic. Derive prices, taxes, and valid item options on the server. Give guests access to their own receipt and payment session with a scoped, expiring token and return only the fields they need. Dispatch notifications after commit. [Order service](../app/Services/OrderService.php), [table order controller](../app/Http/Controllers/Table/OrderController.php) |
-| Frontend | Extend the existing Vue SPA with onboarding, a restaurant switcher, branch selection, restaurant billing and usage pages, and a dedicated platform console. Lazy-load the console and staff modules. Key persisted carts and selections by restaurant and branch so switching context clears stale state. [Vue router](../resources/js/router/index.js), [Vuex store](../resources/js/store/index.js) |
+| Frontend | Reuse the existing Vue auth pages, dashboard, navigation, and operational screens. Add onboarding and restaurant selection within those surfaces. Use the same layouts for subsequent billing and platform administration capabilities. [Vue router](../resources/js/router/index.js), [Vuex store](../resources/js/store/index.js) |
 
 ## 6. Delivery sequence and acceptance
 
 | Phase | Work | Exit condition |
 | --- | --- | --- |
 | 1. Secure the existing foundation | Revoke and remove the tracked service-account key, remove fixed production credentials, fix unresolved routes and test fixtures, and harden order access, pricing, and payment handling. | Clean setup on MySQL, passing smoke and route checks, and regression coverage for order access and pricing. |
-| 2. Add tenancy and self-service setup | Introduce restaurant ownership and memberships, migrate tenant settings and staff permissions, scope restaurant operations, and build registration and onboarding. | An owner can create and switch between two restaurants. A staff member can hold different roles in each and access their assigned branches. Automated tests verify isolation between restaurants across HTTP, jobs, exports, and media. |
+| 2. Add tenancy to the existing application | Introduce memberships linked to `users`, provision the complete restaurant setup, and apply restaurant context across the current screens and underlying API. Add restaurant and branch selection to the existing dashboard. | With the same login, an owner can create two restaurants and run the existing menu, branch, QR, POS, kitchen, staff, settings, and reporting workflows in each. Staff permissions and data stay scoped to the selected restaurant. |
 | 3. Add plans and recurring billing | Build the plan catalogue, trial, entitlement and quota enforcement, checkout, billing portal, and event reconciliation. | Verify in a billing sandbox that two restaurants owned by the same user can hold different plans. Renewal failure, upgrades, downgrades, cancellations, and duplicate events affect the correct restaurant. Concurrent requests at a quota boundary consume only the available capacity. |
-| 4. Launch platform admin and pilot | Add the internal console, audit trail, operational alerts, and support processes. Onboard pilot restaurants and verify reporting, POS, and the kitchen workflow. | Platform staff can resolve routine account and billing cases within their roles. Pilot operators complete the full shift workflow from ordering through reporting. |
-| 5. Migrate the existing instance | Back up and rehearse on a copy. Create a restaurant workspace for the existing operation, map locations to its branches, convert staff to restaurant memberships, and migrate settings, media, credits, and transaction history. Maintain legacy QR redirects where feasible. | Reconcile counts and financial totals, verify legacy QR links, and confirm access and order operations before reopening writes. |
+| 4. Launch platform admin and pilot | Add authorized platform tools to the existing dashboard, with an audit trail, operational alerts, and support processes. Onboard pilot restaurants and verify their daily workflows. | Platform staff resolve routine account and billing cases within their roles. Pilot operators complete the full shift workflow from ordering through reporting in the shared application. |
+| 5. Cut over the existing instance | Rehearse the migration on a copy before enabling tenant enforcement. At cutover, finish the backfill, validate restaurant ownership and membership grants, and switch the existing dashboard and API to require restaurant context. Maintain legacy QR links where feasible. | Current users sign in through the same login screen and see their existing data in the dashboard. Counts, financial totals, QR links, and permissions reconcile before reopening writes. |
 
-For migration, add columns before enforcing required ownership, backfill and validate records before routing live traffic through the new tenant context, and defer removal of legacy columns until cutover is stable. Pause affected writes during the final reconciliation and define the rollback point before reopening them. Preserve order IDs and receipts where practical. Assign the migrated restaurant a plan and initialize its usage from its current branches, staff, catalogue, and orders for the current usage period.
+See the [restaurant data migration and cutover plan](restaurant-registration-and-management.md#data-migration-and-cutover) for the backfill and rollout steps.

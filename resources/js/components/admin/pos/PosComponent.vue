@@ -586,8 +586,9 @@ export default {
                 order_column: 'id',
                 order_type: 'asc',
                 status: statusEnum.ACTIVE,
+                ...(this.$store.getters.authRestaurantId ? { role_id: roleEnum.CUSTOMER } : {}),
             }).then((res) => {
-                this.checkoutProps.form.customer_id = id === null ? res.data.data[1].id : id;
+                this.checkoutProps.form.customer_id = id ?? res.data.data.find(customer => customer.name === 'Walk-in Customer')?.id ?? res.data.data[0]?.id ?? null;
                 this.loading.isActive = false;
             }).catch((err) => {
                 this.loading.isActive = false;

@@ -350,11 +350,13 @@ export default {
                 name: employee.name,
                 email: employee.email,
                 phone: employee.phone,
-                password: employee.password,
+                password: '',
+                password_confirmation: '',
                 branch_id: employee.branch_id === 0 ? 0 : employee.branch_id,
                 role_id: employee.role_id,
                 status: employee.status,
-                country_code: this.country_code,
+                country_code: employee.country_code ?? '',
+                can_manage_account: employee.can_manage_account,
             };
         },
         destroy: function (id) {

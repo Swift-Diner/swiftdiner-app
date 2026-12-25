@@ -1,13 +1,13 @@
 <template>
-    <aside class="db-sidebar"
+    <aside id="dashboard-sidebar" class="db-sidebar"
         :class="$route.path.includes('kitchen-display-system') || $route.path.includes('order-status-screen') ? 'hidden' : ''">
         <div class="db-sidebar-header">
             <router-link class="w-24" :to="{ name: 'admin.dashboard' }">
                 <img :src="setting.theme_logo" alt="logo">
             </router-link>
-            <button @click.prevent="handleSidebar" class="fa-solid fa-xmark xmark-btn close-db-menu"></button>
+            <button type="button" aria-label="Close sidebar" @click="handleSidebar" class="fa-solid fa-xmark xmark-btn close-db-menu"></button>
         </div>
-        <!--        {{ menus }}-->
+        <RestaurantSwitcherComponent @navigate="closeMobileSidebar" />
         <nav class="db-sidebar-nav">
             <ul class="db-sidebar-nav-list" v-if="menus.length > 0" v-for="menu in menus" :key="menu">
                 <li class="db-sidebar-nav-item" v-if="menu.url === '#'" @click.prevent="sidebarActive($event)">
@@ -17,16 +17,16 @@
                 </li>
 
                 <li class="db-sidebar-nav-item" v-else @click.prevent="sidebarActive($event)">
-                    <router-link :to="'/admin/' + menu.url" class="db-sidebar-nav-menu">
-                        <i class="text-sm" :class="menu.icon"></i>
+                    <router-link :to="menuRoute(menu.url)" class="db-sidebar-nav-menu">
+                        <i class="text-sm" :class="menu.icon" aria-hidden="true"></i>
                         <span class="text-base flex-auto">{{ $t('menu.' + menu.language) }}</span>
                     </router-link>
                 </li>
 
                 <li class="db-sidebar-nav-item" v-if="menu.children" v-for="children in menu.children"
                     @click.prevent="sidebarActive($event)">
-                    <router-link :to="'/admin/' + children.url" class="db-sidebar-nav-menu">
-                        <i class="text-sm" :class="children.icon"></i>
+                    <router-link :to="menuRoute(children.url)" class="db-sidebar-nav-menu">
+                        <i class="text-sm" :class="children.icon" aria-hidden="true"></i>
                         <span class="text-base flex-auto">{{ $t('menu.' + children.language) }}</span>
                     </router-link>
                 </li>
@@ -36,8 +36,11 @@
 </template>
 
 <script>
+import RestaurantSwitcherComponent from './RestaurantSwitcherComponent.vue';
+
 export default {
     name: "BackendMenuComponent",
+    components: { RestaurantSwitcherComponent },
     data: function () {
         return {
             activeParentId: 1,
@@ -61,6 +64,14 @@ export default {
 
     },
     methods: {
+        menuRoute(url) {
+            return url === 'dashboard' ? { name: 'admin.dashboard' } : '/' + url;
+        },
+        closeMobileSidebar() {
+            if (!window.matchMedia('(min-width: 1024px)').matches && this.$el.classList.contains('active')) {
+                this.handleSidebar();
+            }
+        },
         sidebarActive: function (e) {
             const activeMenu = document.querySelector('.db-sidebar-nav-item.active');
             if (activeMenu) {

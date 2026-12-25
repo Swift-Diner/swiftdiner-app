@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
 class Page extends Model implements HasMedia
 {
+    use BelongsToRestaurant;
+
     use InteractsWithMedia;
     protected $table = "pages";
     protected $fillable = ['title', 'slug', 'description', 'menu_section_id', 'template_id', 'status'];

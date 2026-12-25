@@ -285,6 +285,10 @@ class OrderService
      */
     public function posOrderStore(PosOrderRequest $request): object
     {
+        if (app(\App\Tenancy\RestaurantContext::class)->id()) {
+            return app(\App\Tenancy\RestaurantOrderWriter::class)->create($request, true);
+        }
+
         try {
             DB::transaction(function () use ($request) {
                 $this->order = Order::create(
@@ -363,11 +367,18 @@ class OrderService
      */
     public function tableOrderStore(TableOrderRequest $request): object
     {
+        if (app(\App\Tenancy\RestaurantContext::class)->id()) {
+            return app(\App\Tenancy\RestaurantOrderWriter::class)->create($request, false);
+        }
+
+        $customer = User::whereKey($request->customer_id)->whereNull('created_for_restaurant_id')
+            ->where('workspace_registered', false)->role(\App\Enums\Role::CUSTOMER)->firstOrFail();
+
         try {
-            DB::transaction(function () use ($request) {
+            DB::transaction(function () use ($request, $customer) {
                 $this->order = FrontendOrder::create(
                     $request->validated() + [
-                        'user_id'          => $request->customer_id,
+                        'user_id'          => $customer->id,
                         'status'           => OrderStatus::PENDING,
                         'order_datetime'   => date('Y-m-d H:i:s'),
                         'preparation_time' => Settings::group('site')->get('site_food_preparation_time')

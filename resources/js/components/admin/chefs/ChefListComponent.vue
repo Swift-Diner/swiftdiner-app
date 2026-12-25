@@ -115,9 +115,9 @@
                                     <SmIconViewComponent :link="'admin.chefs.show'" :id="chef.id"
                                         v-if="permissionChecker('chefs_show')" />
                                     <SmIconSidebarModalEditComponent @click="edit(chef)"
-                                        v-if="permissionChecker('chefs_edit')" />
+                                        v-if="chef.can_manage_membership !== false && permissionChecker('chefs_edit')" />
                                     <SmIconDeleteComponent @click="destroy(chef.id)"
-                                        v-if="permissionChecker('chefs_delete')" />
+                                        v-if="chef.can_manage_membership !== false && permissionChecker('chefs_delete')" />
 
                                 </div>
                             </td>
@@ -330,13 +330,15 @@ export default {
                         name: chef.name,
                         email: chef.email,
                         phone: chef.phone,
-                        password: chef.password,
+                        password: '',
+                        password_confirmation: '',
                         branch_id:
                             chef.branch_id === 0
                                 ? 0
                                 : chef.branch_id,
                         status: chef.status,
-                        country_code: this.country_code,
+                        country_code: chef.country_code ?? '',
+                        can_manage_account: chef.can_manage_account,
                     };
                 })
                 .catch((err) => {

@@ -31,7 +31,7 @@ class PosOrderRequest extends FormRequest
         return [
             'token'               => ['required', 'numeric'],
             'customer_id'         => ['required', 'numeric'],
-            'branch_id'           => ['required', 'numeric'],
+            'branch_id'           => ['required', 'integer', 'exists:branches,id'],
             'subtotal'            => ['required', 'numeric'],
             'discount'            => ['nullable', 'numeric'],
             'dining_table_id' => request('order_type') === OrderType::DINING_TABLE ? [

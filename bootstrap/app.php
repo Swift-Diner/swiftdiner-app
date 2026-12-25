@@ -8,11 +8,13 @@ use App\Http\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Database\QueryException;
 use App\Http\Middleware\ApiKeyMiddleware;
+use App\Http\Middleware\ResolveRestaurant;
+use App\Http\Middleware\RestaurantPermission;
+use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Auth\Access\AuthorizationException;
 use Spatie\Permission\Middleware\RoleMiddleware;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
-use Spatie\Permission\Middleware\PermissionMiddleware;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Spatie\Permission\Middleware\RoleOrPermissionMiddleware;
@@ -52,11 +54,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'apiKey'             => ApiKeyMiddleware::class,
             'verify.api'         => VerifyEmail::class,
             'role'               => RoleMiddleware::class,
-            'permission'         => PermissionMiddleware::class,
+            'permission'         => RestaurantPermission::class,
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'localization'       => \App\Http\Middleware\localization::class,
             'installed'          => Installed::class,
         ]);
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, ResolveRestaurant::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->renderable(function (\Throwable $e, Request $request) {

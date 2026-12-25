@@ -3,7 +3,7 @@
     <section class="pt-8 pb-16">
         <div class="container max-w-[360px] py-6 p-4 mb-6 sm:px-6 shadow-xs rounded-2xl bg-white">
             <h2 class="capitalize mb-6 text-center text-[22px] font-semibold leading-[34px] text-heading">
-                {{ $t('label.welcome_back') }}
+                {{ registering ? 'Create an account' : $t('label.welcome_back') }}
             </h2>
             <div v-if="errors.validation"
                 class="bg-red-100 border border-red-400 text-red-700 px-3 py-3 mb-5 rounded relative flex items-start gap-2"
@@ -14,6 +14,12 @@
                 </button>
             </div>
             <form @submit.prevent="login">
+                <div v-if="registering" class="mb-4">
+                    <label for="registerName" class="text-sm mb-1 text-heading">Full name</label>
+                    <input id="registerName" v-model="name" required autocomplete="name"
+                        class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]">
+                    <small v-if="errors.name" class="db-field-alert">{{ errors.name[0] }}</small>
+                </div>
                 <div class="mb-4">
                     <label for="formEmail" class="text-sm capitalize mb-1 text-heading">{{ $t('label.email') }}</label>
                     <input type="text" :class="errors.email ? 'invalid' : ''" v-model="form.email"
@@ -29,7 +35,12 @@
                         id="formPassword">
                     <small class="db-field-alert" v-if="errors.password">{{ errors.password[0] }}</small>
                 </div>
-                <div class="flex items-center justify-between mb-6">
+                <div v-if="registering" class="mb-4">
+                    <label for="registerConfirm" class="text-sm mb-1 text-heading">Confirm password</label>
+                    <input id="registerConfirm" v-model="confirmation" type="password" required minlength="8" autocomplete="new-password"
+                        class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]">
+                </div>
+                <div v-if="!registering" class="flex items-center justify-between mb-6">
                     <div class="db-field-checkbox p-0">
                         <div class="custom-checkbox w-3 h-3">
                             <input type="checkbox" id="checkbox2" class="custom-checkbox-field">
@@ -47,9 +58,16 @@
                 </div>
                 <button type="submit"
                     class="w-full h-12 text-center capitalize font-medium rounded-3xl mb-6 text-white bg-primary">
-                    {{ $t('button.login') }}
+                    {{ registering ? 'Create account' : $t('button.login') }}
                 </button>
             </form>
+            <p class="text-center text-sm">
+                <router-link class="text-primary underline"
+                    :to="{ name: 'auth.login', query: { ...$route.query, register: registering ? undefined : 1 } }"
+                    @click="close">
+                    {{ registering ? 'Back to sign-in' : 'Create an account' }}
+                </router-link>
+            </p>
         </div>
 
         <div v-if="demo === 'true' || demo === 'TRUE' || demo === 'True' || demo === '1' || demo === 1"
@@ -88,6 +106,7 @@ import alertService from "../../../services/alertService";
 import ENV from "../../../config/env";
 import { routes } from "../../../router";
 import appService from "../../../services/appService";
+import axios from "axios";
 
 export default {
     name: "LoginComponent",
@@ -101,6 +120,8 @@ export default {
                 email: "",
                 password: ""
             },
+            name: '',
+            confirmation: '',
             errors: {},
             permissions: {},
             firstMenu: null,
@@ -108,28 +129,39 @@ export default {
         }
     },
     computed: {
+        registering() {
+            return this.$route.query.register === '1';
+        },
         permission: function () {
             return this.$store.getters.authPermission;
         }
     },
     methods: {
-        login: function () {
+        async login() {
+            this.errors = {};
+            this.loading.isActive = true;
+            const registered = this.registering;
             try {
-                this.loading.isActive = true;
-                this.$store.dispatch('login', this.form).then((res) => {
-                    this.loading.isActive = false;
-                    alertService.success(res.data.message);
-                    router.push({ name: "admin.dashboard" });
-
-                    setTimeout(() => {
-                        appService.recursiveRouter(routes, this.permission);
-                    }, 300)
-
-                }).catch((err) => {
-                    this.loading.isActive = false;
-                    this.errors = err.response.data.errors;
-                })
+                if (registered) {
+                    await axios.post('auth/signup/workspace', {
+                        ...this.form, name: this.name, password_confirmation: this.confirmation
+                    });
+                }
+                const response = await this.$store.dispatch('login', this.form);
+                await this.$store.dispatch('restoreRestaurant');
+                appService.recursiveRouter(routes, this.permission);
+                alertService.success(response.data.message);
+                const query = this.$route.query.invitation ? { invitation: this.$route.query.invitation } : {};
+                if (this.$route.query.createRestaurant === '1') query.createRestaurant = '1';
+                if (this.$route.query.restaurantInvitations === '1') query.restaurantInvitations = '1';
+                if (registered || this.$route.query.verifyEmail === '1') {
+                    await router.push({ name: 'auth.workspaceEmailVerification', query: registered ? { ...query, send: '1' } : query });
+                } else {
+                    await router.push({ name: 'admin.dashboard', query });
+                }
             } catch (err) {
+                this.errors = err.response?.data.errors || { validation: err.response?.data.message || 'Please try again.' };
+            } finally {
                 this.loading.isActive = false;
             }
         },

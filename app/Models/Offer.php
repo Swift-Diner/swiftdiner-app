@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Spatie\Image\Enums\CropPosition;
@@ -11,6 +13,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Offer extends Model implements HasMedia
 {
+    use BelongsToRestaurant;
+
     use HasFactory, InteractsWithMedia;
 
     protected $table = "offers";

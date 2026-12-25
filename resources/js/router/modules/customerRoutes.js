@@ -6,7 +6,7 @@ import CustomerOrderDetailsComponent from "../../components/admin/customers/Cust
 
 export default [
     {
-        path: "/admin/customers",
+        path: "/customers",
         component: CustomerComponent,
         name: "admin.customers",
         redirect: {name: "admin.customers.list"},

@@ -14,7 +14,7 @@
                         <label for="name" class="db-field-title required">{{
                             $t("label.name")
                         }}</label>
-                        <input v-model="props.form.name" v-bind:class="errors.name ? 'invalid' : ''" type="text"
+                        <input v-model="props.form.name" :readonly="!accountEditable" v-bind:class="errors.name ? 'invalid' : ''" type="text"
                             id="name" class="db-field-control" />
                         <small class="db-field-alert" v-if="errors.name">{{
                             errors.name[0]
@@ -25,7 +25,7 @@
                         <label for="email" class="db-field-title required">{{
                             $t("label.email")
                         }}</label>
-                        <input v-model="props.form.email" v-bind:class="errors.email ? 'invalid' : ''" type="text"
+                        <input v-model="props.form.email" :readonly="!accountEditable" v-bind:class="errors.email ? 'invalid' : ''" type="text"
                             id="email" class="db-field-control" />
                         <small class="db-field-alert" v-if="errors.email">{{
                             errors.email[0]
@@ -44,7 +44,7 @@
                                     <input type="hidden" v-model="props.form.country_code">
                                 </button>
                             </div>
-                            <input v-model="props.form.phone" v-on:keypress="phoneNumber($event)" v-bind:class="errors.phone
+                            <input v-model="props.form.phone" :readonly="!accountEditable" v-on:keypress="phoneNumber($event)" v-bind:class="errors.phone
                                 ? 'invalid' : ''" type="text" id="phone" class="pl-2 text-sm w-full h-full" />
                         </div>
                         <small class="db-field-alert" v-if="errors.phone">
@@ -59,7 +59,7 @@
                         <div class="db-field-radio-group">
                             <div class="db-field-radio">
                                 <div class="custom-radio">
-                                    <input :value="enums.statusEnum.ACTIVE" v-model="props.form.status" id="active"
+                                    <input :value="enums.statusEnum.ACTIVE" v-model="props.form.status" :disabled="!accountEditable" id="active"
                                         type="radio" class="custom-radio-field" />
                                     <span class="custom-radio-span"></span>
                                 </div>
@@ -69,7 +69,7 @@
                             </div>
                             <div class="db-field-radio">
                                 <div class="custom-radio">
-                                    <input :value="enums.statusEnum.INACTIVE" v-model="props.form.status" type="radio"
+                                    <input :value="enums.statusEnum.INACTIVE" v-model="props.form.status" :disabled="!accountEditable" type="radio"
                                         id="inactive" class="custom-radio-field" />
                                     <span class="custom-radio-span"></span>
                                 </div>
@@ -86,7 +86,7 @@
                         <label for="password" class="db-field-title required">{{
                             $t("label.password")
                         }}</label>
-                        <input v-model="props.form.password" v-bind:class="errors.password ? 'invalid' : ''"
+                        <input v-model="props.form.password" :disabled="!accountEditable" v-bind:class="errors.password ? 'invalid' : ''"
                             type="password" id="password" class="db-field-control" autocomplete="off" />
                         <small class="db-field-alert" v-if="errors.password">{{
                             errors.password[0]
@@ -96,7 +96,7 @@
                         <label for="password_confirmation" class="db-field-title required">{{
                             $t("label.confirm_password")
                             }}</label>
-                        <input v-model="props.form.password_confirmation" v-bind:class="errors.password_confirmation ? 'invalid' : ''
+                        <input v-model="props.form.password_confirmation" :disabled="!accountEditable" v-bind:class="errors.password_confirmation ? 'invalid' : ''
                             " type="password" id="password_confirmation" class="db-field-control" autocomplete="off" />
                         <small class="db-field-alert" v-if="errors.password_confirmation">{{
                             errors.password_confirmation[0]
@@ -168,6 +168,9 @@ export default {
         });
     },
     computed: {
+        accountEditable() {
+            return this.props.form.can_manage_account !== false;
+        },
         addButton: function () {
             return { title: this.$t('button.add_customer') };
         },
@@ -232,7 +235,10 @@ export default {
                     })
                     .catch((err) => {
                         this.loading.isActive = false;
-                        this.errors = err.response.data.errors;
+                        this.errors = err.response?.data?.errors || {};
+                        if (!Object.keys(this.errors).length) {
+                            alertService.error(err.response?.data?.message || 'Could not save the account.');
+                        }
                     });
             } catch (err) {
                 this.loading.isActive = false;

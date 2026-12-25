@@ -2,7 +2,7 @@ import ItemsReportComponent from "../../components/admin/itemsReport/ItemsReport
 import ItemsReportListComponent from "../../components/admin/itemsReport/ItemsReportListComponent";
 export default [
     {
-        path: "/admin/items-report",
+        path: "/items-report",
         component: ItemsReportComponent,
         name: "admin.items-report",
         redirect: { name: "admin.items-report.list" },

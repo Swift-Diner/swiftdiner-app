@@ -2,7 +2,7 @@
     "menu": {
         "dashboard": "Dashboard",
         "settings": "Settings",
-        "company": "Company",
+        "restaurant": "Restaurant",
         "site": "Site",
         "item_categories": "Item Categories",
         "item_attributes": "Item Attributes",
@@ -129,7 +129,8 @@
         "takeaway": "Takeaway",
         "order_type": "Order Type",
         "date": "Date",
-        "company": "Company",
+        "restaurant": "Restaurant",
+        "restaurant_name": "Restaurant Name",
         "all_branch": "All Branch",
         "current_branch": "Current Branch",
         "description": "Description",
@@ -714,6 +715,8 @@
         "something_wrong": "Something Wrong."
     },
     "message": {
+        "restaurant_settings_load_failed": "Could not load restaurant settings.",
+        "restaurant_settings_save_failed": "Could not save restaurant settings.",
         "pagination_label": "Showing {from} to {to} of {total} entries",
         "password_update": "Password Updated Successfully.",
         "photo_update": "Photo Updated Successfully.",

@@ -14,6 +14,15 @@ export default [
         }
     },
     {
+        path: '/onboarding/verify-email',
+        component: () => import('../../components/frontend/auth/WorkspaceEmailVerificationComponent.vue'),
+        name: 'auth.workspaceEmailVerification',
+        meta: {
+            isFrontend: true,
+            auth: false,
+        }
+    },
+    {
         path: '/forget-password',
         component: ForgetPasswordComponent,
         name: 'auth.forgetPassword',

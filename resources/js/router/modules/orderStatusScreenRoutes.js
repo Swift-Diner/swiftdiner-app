@@ -2,7 +2,7 @@ import OrderStatusScreenComponent from "../../components/admin/orderStatusScreen
 
 export default [
     {
-        path: "/admin/order-status-screen",
+        path: "/order-status-screen",
         component: OrderStatusScreenComponent,
         name: "admin.order-status-screen",
         meta: {

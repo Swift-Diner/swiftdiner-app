@@ -14,10 +14,14 @@ use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
 use App\Http\Requests\ChangeImageRequest;
 use App\Http\Requests\UserChangePasswordRequest;
+use App\Tenancy\RestaurantContext;
+use App\Tenancy\RestaurantPeople;
 
 
 class ChefService
 {
+    public function __construct(private RestaurantContext $context, private RestaurantPeople $restaurantPeople) {}
+
     public object $chef;
     public array $phoneFilter = ['phone'];
     public array $roleFilter = ['role_id'];
@@ -30,6 +34,10 @@ class ChefService
      */
     public function list(PaginateRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->list($request, EnumRole::CHEF);
+        }
+
         try {
             $requests    = $request->all();
             $method      = $request->get('paginate', 0) == 1 ? 'paginate' : 'get';
@@ -57,6 +65,10 @@ class ChefService
      */
     public function store(ChefRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->create($request, EnumRole::CHEF);
+        }
+
         try {
             DB::transaction(function () use ($request) {
                 $this->chef = User::create([
@@ -86,6 +98,10 @@ class ChefService
      */
     public function update(ChefRequest $request, User $chef)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->update($request, $chef, EnumRole::CHEF);
+        }
+
         try {
             if (!in_array(EnumRole::CHEF, $this->blockRoles)) {
                 DB::transaction(function () use ($chef, $request) {
@@ -117,6 +133,10 @@ class ChefService
      */
     public function show(User $chef): User
     {
+        if ($this->context->id()) {
+            return $chef;
+        }
+
         try {
             if (!in_array(EnumRole::CHEF, $this->blockRoles)) {
                 return $chef;
@@ -134,6 +154,11 @@ class ChefService
      */
     public function destroy(User $chef)
     {
+        if ($this->context->id()) {
+            $this->restaurantPeople->remove($chef, EnumRole::CHEF);
+            return;
+        }
+
         try {
             if (!in_array(EnumRole::CHEF, $this->blockRoles)) {
                 if ($chef->hasRole(EnumRole::CHEF)) {
@@ -165,6 +190,10 @@ class ChefService
      */
     public function changePassword(UserChangePasswordRequest $request, User $chef): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changePassword($chef, $request->password, EnumRole::CHEF);
+        }
+
         try {
             if (!in_array(EnumRole::CHEF, $this->blockRoles)) {
                 $chef->password = Hash::make($request->password);
@@ -184,6 +213,10 @@ class ChefService
      */
     public function changeImage(ChangeImageRequest $request, User $chef): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changeImage($chef, EnumRole::CHEF);
+        }
+
         try {
             if (!in_array(EnumRole::CHEF, $this->blockRoles)) {
                 if ($request->image) {

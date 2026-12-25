@@ -6,7 +6,7 @@ import AdministratorOrderDetailsComponent
 
 export default [
     {
-        path: "/admin/administrators",
+        path: "/administrators",
         component: AdministratorComponent,
         name: "admin.administrators",
         redirect: {name: "admin.administrators.list"},

@@ -2,7 +2,7 @@
     "menu": {
         "dashboard": "ড্যাশবোর্ড",
         "settings": "সেটিংস",
-        "company": "কোম্পানি",
+        "restaurant": "রেস্তোরাঁ",
         "site": "সাইট",
         "item_categories": "পন্যের বিভাগ",
         "item_attributes": "পন্যের অ্যাট্রিবিউট",
@@ -130,7 +130,8 @@
         "takeaway": "টেকওয়ে",
         "order_type": "অর্ডারের প্রকার",
         "date": "তারিখ",
-        "company": "কোম্পানি",
+        "restaurant": "রেস্তোরাঁ",
+        "restaurant_name": "রেস্তোরাঁর নাম",
         "all_branch": "সমস্ত শাখা",
         "current_branch": "বর্তমান শাখা",
         "description": "বর্ণনা",
@@ -715,6 +716,8 @@
         "something_wrong": "কিছু ভুল।"
     },
     "message": {
+        "restaurant_settings_load_failed": "রেস্তোরাঁর সেটিংস লোড করা যায়নি।",
+        "restaurant_settings_save_failed": "রেস্তোরাঁর সেটিংস সংরক্ষণ করা যায়নি।",
         "pagination_label": "{total} টি এন্ট্রির মধ্যে {from} থেকে {to} পর্যন্ত দেখানো হচ্ছে",
         "password_update": "পাসওয়ার্ড সফলভাবে আপডেট করা হয়েছে।",
         "photo_update": "ছবিটি সফলভাবে আপডেট করা হয়েছে।",

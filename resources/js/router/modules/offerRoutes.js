@@ -4,7 +4,7 @@ import OfferShowComponent from "../../components/admin/offers/OfferShowComponent
 
 export default [
     {
-        path: '/admin/offers',
+        path: '/offers',
         component: OfferComponent,
         name: 'admin.offers',
         redirect: {name: 'admin.offers.list'},

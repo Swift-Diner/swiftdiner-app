@@ -12,6 +12,7 @@ use Dipokhalder\EnvEditor\EnvEditor;
 use Illuminate\Support\Facades\Artisan;
 use App\Libraries\QueryExceptionLibrary;
 use Dipokhalder\Settings\Facades\Settings;
+use App\Tenancy\RestaurantContext;
 
 class SiteService
 {
@@ -42,7 +43,18 @@ class SiteService
     {
         try {
             $currency = Currency::find($request->site_default_currency);
-            Settings::group('site')->set($request->validated() + ['site_default_currency_symbol' => $currency->symbol]);
+            $restaurant = app(RestaurantContext::class)->restaurant;
+            $settings = $request->validated() + ['site_default_currency_symbol' => $currency->symbol];
+            if ($restaurant) {
+                $settings['site_online_payment_gateway'] = Activity::DISABLE;
+                $settings['site_app_debug'] = Activity::DISABLE;
+            }
+            Settings::group('site')->set($settings);
+            if ($restaurant) {
+                $restaurant->update(['timezone' => $request->site_default_timezone, 'currency_id' => $currency->id]);
+
+                return $this->list();
+            }
 
             $this->envService->addData([
                 'APP_DEBUG'              => $request->site_app_debug == Activity::ENABLE ? 'true' : 'false',

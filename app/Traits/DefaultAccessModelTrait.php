@@ -4,6 +4,7 @@ namespace App\Traits;
 
 
 use App\Models\DefaultAccess;
+use App\Tenancy\RestaurantContext;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Dipokhalder\Settings\Facades\Settings;
@@ -13,6 +14,10 @@ trait DefaultAccessModelTrait
 {
     public function branch()
     {
+        if (app(RestaurantContext::class)->id()) {
+            return app(RestaurantContext::class)->branchId;
+        }
+
         if (!App::runningInConsole() && Auth::check()) {
             $access = DefaultAccess::where(['user_id' => Auth::id(), 'name' => 'branch_id'])->first();
             if ($access) {
@@ -29,6 +34,10 @@ trait DefaultAccessModelTrait
 
     public function setBranch($branchId)
     {
+        if (app(RestaurantContext::class)->id()) {
+            return $this->branch();
+        }
+
         if (!App::runningInConsole() && Auth::check()) {
             if ($branchId != '0' && ($branchId == '' || $branchId == null)) {
                 $branchId = $this->branch();

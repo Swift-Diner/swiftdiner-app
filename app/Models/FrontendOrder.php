@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use App\Enums\OrderStatus;
 use App\Models\Scopes\BranchScope;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -9,7 +11,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class FrontendOrder extends Model
 {
+    use BelongsToRestaurant;
+
     use HasFactory;
+    protected $hidden = ['guest_receipt_token'];
 
     protected $table = "orders";
     protected $fillable = [

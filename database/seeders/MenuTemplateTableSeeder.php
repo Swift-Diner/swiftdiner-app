@@ -14,12 +14,6 @@ class MenuTemplateTableSeeder extends Seeder
      */
     public function run()
     {
-        MenuTemplate::insert([
-            [
-                'name'       => 'Contact Us',
-                'created_at' => now(),
-                'updated_at' => now()
-            ],
-        ]);
+        MenuTemplate::firstOrCreate(['name' => 'Contact Us']);
     }
 }

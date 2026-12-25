@@ -2,7 +2,7 @@ import CreditBalanceReportComponent from "../../components/admin/creditBalanceRe
 
 export default [
     {
-        path: "/admin/credit-balance-report",
+        path: "/credit-balance-report",
         component: CreditBalanceReportComponent,
         name: "admin.credit-balance-report",
         meta: {

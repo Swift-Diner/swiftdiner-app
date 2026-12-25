@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 
 use App\Models\ThemeSetting;
+use App\Tenancy\RestaurantContext;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class SettingResource extends JsonResource
@@ -26,6 +27,7 @@ class SettingResource extends JsonResource
     public function toArray($request): array
     {
         return [
+            'restaurant_id'                        => app(RestaurantContext::class)->id(),
             'company_name'                         => $this->info['company_name'],
             'company_email'                        => $this->info['company_email'],
             'company_phone'                        => $this->info['company_phone'],

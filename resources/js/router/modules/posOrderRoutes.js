@@ -4,7 +4,7 @@ import PosOrderShowComponent from "../../components/admin/posOrders/PosOrderShow
 
 export default [
     {
-        path: "/admin/pos-orders",
+        path: "/pos-orders",
         component: PosOrderComponent,
         name: "admin.pos.orders",
         redirect: { name: "admin.pos.orders.list" },

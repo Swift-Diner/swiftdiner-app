@@ -27,6 +27,9 @@ export const tableDiningOrder = {
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios.post("table/dining-order", payload).then((res) => {
+                    if (res.data.receipt_token) {
+                        sessionStorage.setItem(`receipt-${res.data.data.id}`, res.data.receipt_token);
+                    }
                     resolve(res);
                 }).catch((err) => {
                     reject(err);
@@ -35,7 +38,8 @@ export const tableDiningOrder = {
         },
         show: function (context, payload) {
             return new Promise((resolve, reject) => {
-                axios.get(`table/dining-order/show/${payload}`).then((res) => {
+                const token = sessionStorage.getItem(`receipt-${payload}`);
+                axios.get(`table/dining-order/show/${payload}`, { headers: token ? { 'X-Receipt-Token': token } : {} }).then((res) => {
                     context.commit("show", res.data.data);
                     context.commit("orderItems", res.data.data.order_items);
                     context.commit("orderBranch", res.data.data.branch);

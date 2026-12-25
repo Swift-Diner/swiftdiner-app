@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use App\Tenancy\RestaurantContext;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,7 +20,9 @@ class PageResource extends JsonResource
             'id'              => $this->id,
             'title'           => $this->title,
             'slug'            => $this->slug,
-            'description'     => $this->description === null ? '' : $this->description,
+            'description'     => app(RestaurantContext::class)->id()
+                ? nl2br(e(strip_tags((string) $this->description)))
+                : ($this->description ?? ''),
             'menu_section_id' => $this->menu_section_id === null ? '' : $this->menu_section_id,
             'template_id'     => $this->template_id === null ? '' : $this->template_id,
             'status'          => $this->status,

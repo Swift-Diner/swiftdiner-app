@@ -6,9 +6,9 @@
     </button>
     <div class="h-0 overflow-hidden md:h-auto md:overflow-auto transition-all duration-300">
         <nav class="db-card p-3">
-            <router-link :to="{ name: 'admin.settings.company' }" class="db-tab-btn">
+            <router-link :to="{ name: 'admin.settings.restaurant' }" class="db-tab-btn">
                 <i class="lab lab-company text-sm"></i>
-                {{ $t("menu.company") }}
+                {{ $t("menu.restaurant") }}
             </router-link>
             <router-link :to="{ name: 'admin.settings.site' }" class="db-tab-btn">
                 <i class="lab lab-site  text-sm"></i>

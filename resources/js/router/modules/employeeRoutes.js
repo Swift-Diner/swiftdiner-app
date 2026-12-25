@@ -5,7 +5,7 @@ import EmployeeOrderDetailsComponent from "../../components/admin/employees/Empl
 
 export default [
     {
-        path: "/admin/employees",
+        path: "/employees",
         component: EmployeeComponent,
         name: "admin.employees",
         redirect: {name: "admin.employees.list"},

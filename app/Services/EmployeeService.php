@@ -14,6 +14,8 @@ use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
 use App\Http\Requests\ChangeImageRequest;
 use App\Http\Requests\UserChangePasswordRequest;
+use App\Tenancy\RestaurantContext;
+use App\Tenancy\RestaurantPeople;
 
 
 class EmployeeService
@@ -24,6 +26,7 @@ class EmployeeService
     public $userFilter = ['name', 'email', 'username', 'branch_id', 'status', 'phone'];
     public $blockRoles = [EnumRole::ADMIN, EnumRole::CUSTOMER, EnumRole::WAITER, EnumRole::CHEF];
 
+    public function __construct(private RestaurantContext $context, private RestaurantPeople $restaurantPeople) {}
 
     /**
      * @throws Exception
@@ -36,6 +39,10 @@ class EmployeeService
             $methodValue = $request->get('paginate', 0) == 1 ? $request->get('per_page', 10) : '*';
             $orderColumn = $request->get('order_column') ?? 'id';
             $orderType   = $request->get('order_type') ?? 'desc';
+
+            if ($this->context->id()) {
+                return $this->restaurantPeople->list($request);
+            }
 
             return User::with('media', 'addresses', 'roles')->where(
                 function ($query) use ($requests) {
@@ -67,6 +74,8 @@ class EmployeeService
 
     public function store(EmployeeRequest $request)
     {
+        if ($this->context->id()) return $this->restaurantPeople->create($request);
+
         try {
             if (!in_array($request->role_id, $this->blockRoles)) {
                 DB::transaction(function () use ($request) {
@@ -101,6 +110,8 @@ class EmployeeService
      */
     public function update(EmployeeRequest $request, User $employee)
     {
+        if ($this->context->id()) return $this->restaurantPeople->update($request, $employee);
+
         try {
             if (!in_array($request->role_id, $this->blockRoles) && !in_array(
                 optional($employee->roles[0])->id,
@@ -136,6 +147,8 @@ class EmployeeService
      */
     public function show(User $employee): User
     {
+        if ($this->context->id()) return $employee;
+
         try {
             if (!in_array(optional($employee->roles[0])->id, $this->blockRoles)) {
                 return $employee;
@@ -154,6 +167,11 @@ class EmployeeService
 
     public function destroy(User $employee)
     {
+        if ($this->context->id()) {
+            $this->restaurantPeople->remove($employee);
+            return;
+        }
+
         try {
             if (!in_array(optional($employee->roles[0])->id, $this->blockRoles)) {
                 if ($employee->hasRole(optional($employee->roles[0])->id)) {
@@ -185,6 +203,10 @@ class EmployeeService
      */
     public function changePassword(UserChangePasswordRequest $request, User $employee): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changePassword($employee, $request->password);
+        }
+
         try {
             if (!in_array(optional($employee->roles[0])->id, $this->blockRoles)) {
                 $employee->password = Hash::make($request->password);
@@ -204,6 +226,10 @@ class EmployeeService
      */
     public function changeImage(ChangeImageRequest $request, User $employee): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changeImage($employee);
+        }
+
         try {
             if (!in_array(optional($employee->roles[0])->id, $this->blockRoles)) {
                 if ($request->image) {

@@ -14,10 +14,14 @@ use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
 use App\Http\Requests\ChangeImageRequest;
 use App\Http\Requests\UserChangePasswordRequest;
+use App\Tenancy\RestaurantContext;
+use App\Tenancy\RestaurantPeople;
 
 
 class CustomerService
 {
+    public function __construct(private RestaurantContext $context, private RestaurantPeople $restaurantPeople) {}
+
     public object $user;
     public array $phoneFilter = ['phone'];
     public array $roleFilter = ['role_id'];
@@ -30,6 +34,10 @@ class CustomerService
      */
     public function list(PaginateRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->list($request, EnumRole::CUSTOMER);
+        }
+
         try {
             $requests    = $request->all();
             $method      = $request->get('paginate', 0) == 1 ? 'paginate' : 'get';
@@ -57,6 +65,10 @@ class CustomerService
      */
     public function store(CustomerRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->create($request, EnumRole::CUSTOMER);
+        }
+
         try {
             DB::transaction(function () use ($request) {
                 $this->user = User::create([
@@ -86,6 +98,10 @@ class CustomerService
      */
     public function update(CustomerRequest $request, User $customer)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->update($request, $customer, EnumRole::CUSTOMER);
+        }
+
         try {
             if (!in_array(EnumRole::CUSTOMER, $this->blockRoles)) {
                 DB::transaction(function () use ($customer, $request) {
@@ -116,6 +132,10 @@ class CustomerService
      */
     public function show(User $customer): User
     {
+        if ($this->context->id()) {
+            return $customer;
+        }
+
         try {
             if (!in_array(EnumRole::CUSTOMER, $this->blockRoles)) {
                 return $customer;
@@ -133,6 +153,11 @@ class CustomerService
      */
     public function destroy(User $customer)
     {
+        if ($this->context->id()) {
+            $this->restaurantPeople->remove($customer, EnumRole::CUSTOMER);
+            return;
+        }
+
         try {
             if (!in_array(EnumRole::CUSTOMER, $this->blockRoles) && $customer->id != 2) {
                 if ($customer->hasRole(EnumRole::CUSTOMER)) {
@@ -164,6 +189,10 @@ class CustomerService
      */
     public function changePassword(UserChangePasswordRequest $request, User $customer): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changePassword($customer, $request->password, EnumRole::CUSTOMER);
+        }
+
         try {
             if (!in_array(EnumRole::CUSTOMER, $this->blockRoles)) {
                 $customer->password = Hash::make($request->password);
@@ -183,6 +212,10 @@ class CustomerService
      */
     public function changeImage(ChangeImageRequest $request, User $customer): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changeImage($customer, EnumRole::CUSTOMER);
+        }
+
         try {
             if (!in_array(EnumRole::CUSTOMER, $this->blockRoles)) {
                 if ($request->image) {

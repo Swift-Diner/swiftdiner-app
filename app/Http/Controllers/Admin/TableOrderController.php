@@ -29,7 +29,7 @@ class TableOrderController extends AdminController
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:table-orders', only: ['index', 'show', 'export', 'changeStatus', 'changePaymentStatus']),
+            new Middleware('permission:table-orders', only: ['index', 'show', 'destroy', 'export', 'changeStatus', 'changePaymentStatus', 'tokenCreate']),
         ];
     }
 
@@ -58,6 +58,13 @@ class TableOrderController extends AdminController
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
+    }
+
+    public function destroy(Order $order): \Illuminate\Http\Response
+    {
+        $this->orderService->destroy($order);
+
+        return response('', 202);
     }
 
     public function changeStatus(Order $order, OrderStatusRequest $request): \Illuminate\Http\Response | OrderDetailsResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory

@@ -8,7 +8,7 @@
             <main class="db-main" v-if="logged">
                 <BackendNavbarComponent />
                 <BackendMenuComponent />
-                <router-view></router-view>
+                <router-view :key="restaurantId || 'dashboard'"></router-view>
             </main>
 
             <div v-if="!logged">
@@ -33,6 +33,8 @@ import TableFooterComponent from "./layouts/table/TableFooterComponent.vue";
 import TableCartComponent from "./layouts/table/TableCartComponent.vue";
 import displayModeEnum from "../enums/modules/displayModeEnum";
 import env from "../config/env";
+import appService from "../services/appService";
+import { routes } from "../router";
 
 export default {
     name: "DefaultComponent",
@@ -55,9 +57,20 @@ export default {
         },
         logged: function () {
             return this.$store.getters.authStatus;
-        }
+        },
+        restaurantId() {
+            return this.$store.getters.authRestaurantId;
+        },
     },
-    beforeMount() {
+    async beforeMount() {
+        if (this.logged && !this.$route.meta.isTable) {
+            try {
+                await this.$store.dispatch('restoreRestaurant');
+                appService.recursiveRouter(routes, this.$store.getters.authPermission);
+            } catch (error) {
+                if (error.response?.status === 401) this.$store.commit('authLogout');
+            }
+        }
         this.$store.dispatch('frontendSetting/lists').then(res => {
             this.$store.dispatch('frontendLanguage/show', res.data.data.site_default_language).then(res => {
 
@@ -71,7 +84,8 @@ export default {
 
         if (env.DEMO === "true" || env.DEMO === 'TRUE' || env.DEMO === true || env.DEMO === "1" || env.DEMO === 1) {
             this.$store.dispatch("authcheck").then(res => {
-                if (res.data.status === false && (this.theme == "frontend" || this.theme == "backend")) {
+                if (res.data.status === false && this.$route.name !== 'auth.workspaceEmailVerification'
+                    && (this.theme == "frontend" || this.theme == "backend")) {
                     this.$router.push({ name: "auth.login" });
                 };
             }).catch();

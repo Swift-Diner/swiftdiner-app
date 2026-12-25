@@ -10,6 +10,7 @@ use App\Http\Requests\CompanyRequest;
 use Illuminate\Support\Facades\Artisan;
 use App\Libraries\QueryExceptionLibrary;
 use Dipokhalder\Settings\Facades\Settings;
+use App\Tenancy\RestaurantContext;
 
 class CompanyService
 {
@@ -41,6 +42,11 @@ class CompanyService
     {
         try {
             Settings::group('company')->set($request->validated());
+            if ($restaurant = app(RestaurantContext::class)->restaurant) {
+                $restaurant->update(['name' => $request->company_name]);
+
+                return $this->list();
+            }
             $this->envService->addData(['APP_NAME' => $request->company_name]);
             Artisan::call('optimize:clear');
             return $this->list();

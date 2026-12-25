@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 
 use Illuminate\Database\Eloquent\Model;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -10,6 +12,8 @@ use Spatie\MediaLibrary\InteractsWithMedia;
 
 class MessageHistory extends Model implements HasMedia
 {
+    use BelongsToRestaurant;
+
     use InteractsWithMedia;
 
     protected $table = "message_histories";

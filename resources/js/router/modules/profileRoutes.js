@@ -4,7 +4,7 @@ import ProfileChangePasswordComponent from "../../components/admin/profile/Profi
 
 export default [
     {
-        path: "/admin/profile/edit-profile",
+        path: "/profile/edit-profile",
         component: ProfileEditProfileComponent,
         name: "admin.profile.editProfile",
         meta: {
@@ -15,7 +15,7 @@ export default [
         },
     },
     {
-        path: "/admin/profile/change-password",
+        path: "/profile/change-password",
         component: ProfileChangePasswordComponent,
         name: "admin.profile.changePassword",
         meta: {

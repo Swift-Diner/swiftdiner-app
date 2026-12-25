@@ -2,7 +2,7 @@
     "menu": {
         "dashboard": "Armaturenbrett",
         "settings": "Einstellungen",
-        "company": "Unternehmen",
+        "restaurant": "Restaurant",
         "site": "Grundstück",
         "item_categories": "Güter kategorien",
         "item_attributes": "Güter zuschreiben",
@@ -130,7 +130,8 @@
         "takeaway": "Wegbringen",
         "order_type": "Auftragsart",
         "date": "Datum",
-        "company": "Unternehmen",
+        "restaurant": "Restaurant",
+        "restaurant_name": "Name des Restaurants",
         "all_branch": "Alle Filialen",
         "current_branch": "Aktuelle Niederlassung",
         "description": "Beschreibung",
@@ -715,6 +716,8 @@
         "something_wrong": "Stimmt etwas nicht."
     },
     "message": {
+        "restaurant_settings_load_failed": "Die Restauranteinstellungen konnten nicht geladen werden.",
+        "restaurant_settings_save_failed": "Die Restauranteinstellungen konnten nicht gespeichert werden.",
         "pagination_label": "Anzeigen {from} Zu {to} von {total} einträge",
         "password_update": "Passwort erfolgreich aktualisiert.",
         "photo_update": "Foto erfolgreich aktualisiert.",

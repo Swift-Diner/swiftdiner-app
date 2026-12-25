@@ -3,14 +3,14 @@
 
     <div id="company" class="db-card db-tab-div active">
         <div class="db-card-header">
-            <h3 class="db-card-title">{{ $t("menu.company") }}</h3>
+            <h3 class="db-card-title">{{ $t("menu.restaurant") }}</h3>
         </div>
         <div class="db-card-body">
             <form @submit.prevent="save">
                 <div class="form-row">
                     <div class="form-col-12 sm:form-col-6">
                         <label for="name" class="db-field-title required">
-                            {{ $t("label.name") }}
+                            {{ $t("label.restaurant_name") }}
                         </label>
                         <input v-model="form.company_name" v-bind:class="errors.company_name ? 'invalid' : ''" type="text"
                             id="name" class="db-field-control" />
@@ -145,7 +145,7 @@ export default {
     },
     computed: {
         countryCodes: function () {
-            return this.$store.getters['countryCode/lists'];
+            return this.$store.getters['countryCode/lists'] || [];
         },
     },
     methods: {
@@ -155,30 +155,18 @@ export default {
         loadInfo: async function () {
             try {
                 this.loading.isActive = true;
-                await this.$store.dispatch('countryCode/lists');
-                this.$store
-                    .dispatch("company/lists")
-                    .then((res) => {
-                        this.form = {
-                            company_name: res.data.data.company_name,
-                            company_email: res.data.data.company_email,
-                            company_phone: res.data.data.company_phone,
-                            company_website: res.data.data.company_website,
-                            company_city: res.data.data.company_city,
-                            company_state: res.data.data.company_state,
-                            company_country_code:
-                                res.data.data.company_country_code,
-                            company_zip_code: res.data.data.company_zip_code,
-                            company_address: res.data.data.company_address,
-                        };
-                        this.loading.isActive = false;
-                    })
-                    .catch((err) => {
-                        this.loading.isActive = false;
-                    });
+                const [, response] = await Promise.all([
+                    this.$store.dispatch('countryCode/lists'),
+                    this.$store.dispatch('company/lists'),
+                ]);
+                const company = response.data.data;
+                const code = company.company_country_code;
+                const hasCountry = this.countryCodes.some(country => country.country_code === code);
+                this.form = { ...company, company_country_code: hasCountry ? code : null };
             } catch (err) {
+                alertService.error(err.response?.data?.message || this.$t('message.restaurant_settings_load_failed'));
+            } finally {
                 this.loading.isActive = false;
-                alertService.error(err);
             }
         },
         save: function () {
@@ -188,12 +176,15 @@ export default {
                     this.loading.isActive = false;
                     alertService.successFlip(
                         res.config.method === "put" ?? 0,
-                        this.$t("menu.company")
+                        this.$t("menu.restaurant")
                     );
                     this.errors = {};
                 }).catch((err) => {
                     this.loading.isActive = false;
-                    this.errors = err.response.data.errors;
+                    this.errors = err.response?.data?.errors || {};
+                    if (!Object.keys(this.errors).length) {
+                        alertService.error(err.response?.data?.message || this.$t('message.restaurant_settings_save_failed'));
+                    }
                 });
             } catch (err) {
                 this.loading.isActive = false;

@@ -116,6 +116,12 @@
                                 id="address" class="db-field-control"></textarea>
                             <small class="db-field-alert" v-if="errors.address">{{ errors.address[0] }}</small>
                         </div>
+                        <div class="form-col-12" v-if="$store.getters.authRestaurantId">
+                            <label for="branch-opening-hours" class="db-field-title">Opening hours</label>
+                            <textarea v-model="props.form.opening_hours" id="branch-opening-hours" maxlength="1000"
+                                class="db-field-control"></textarea>
+                            <small v-if="errors.opening_hours" class="db-field-alert">{{ errors.opening_hours[0] }}</small>
+                        </div>
 
                         <div class="form-col-12">
                             <div class="modal-btns">
@@ -223,6 +229,7 @@ export default {
                 state: "",
                 zip_code: "",
                 address: "",
+                opening_hours: "",
                 status: statusEnum.ACTIVE,
             };
         },
@@ -253,6 +260,7 @@ export default {
                         state: "",
                         zip_code: "",
                         address: "",
+                        opening_hours: "",
                         status: statusEnum.ACTIVE,
                     };
                     this.errors = {};

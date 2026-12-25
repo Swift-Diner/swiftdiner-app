@@ -2,7 +2,7 @@ import KitchenDisplaySystemComponent from "../../components/admin/kitchenDisplay
 
 export default [
     {
-        path: "/admin/kitchen-display-system",
+        path: "/kitchen-display-system",
         component: KitchenDisplaySystemComponent,
         name: "admin.kitchen-display-system",
         meta: {

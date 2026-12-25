@@ -16,9 +16,13 @@ use App\Libraries\QueryExceptionLibrary;
 use App\Http\Requests\ChangeImageRequest;
 use App\Http\Requests\AdministratorRequest;
 use App\Http\Requests\UserChangePasswordRequest;
+use App\Tenancy\RestaurantContext;
+use App\Tenancy\RestaurantPeople;
 
 class AdministratorService
 {
+    public function __construct(private RestaurantContext $context, private RestaurantPeople $restaurantPeople) {}
+
     public $user;
     public $userFilter = ['name', 'email', 'username', 'branch_id', 'status', 'phone'];
 
@@ -27,6 +31,10 @@ class AdministratorService
      */
     public function list(PaginateRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->list($request, EnumRole::ADMIN);
+        }
+
         try {
             $requests    = $request->all();
             $method      = $request->get('paginate', 0) == 1 ? 'paginate' : 'get';
@@ -54,6 +62,10 @@ class AdministratorService
      */
     public function store(AdministratorRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->create($request, EnumRole::ADMIN);
+        }
+
         try {
             DB::transaction(function () use ($request) {
                 $this->user = User::create([
@@ -83,6 +95,10 @@ class AdministratorService
      */
     public function update(AdministratorRequest $request, User $administrator)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->update($request, $administrator, EnumRole::ADMIN);
+        }
+
         try {
             DB::transaction(function () use ($administrator, $request) {
                 $this->user               = $administrator;
@@ -111,6 +127,11 @@ class AdministratorService
      */
     public function destroy(User $administrator)
     {
+        if ($this->context->id()) {
+            $this->restaurantPeople->remove($administrator, EnumRole::ADMIN);
+            return;
+        }
+
         try {
             if (Auth::user()->id != $administrator->id && $administrator->id != 1) {
                 if ($administrator->hasRole(EnumRole::ADMIN)) {
@@ -137,6 +158,10 @@ class AdministratorService
      */
     public function show(User $administrator): User
     {
+        if ($this->context->id()) {
+            return $administrator;
+        }
+
         try {
             $administrator = $administrator->load('roles', 'media');
             if ($administrator->hasRole(EnumRole::ADMIN)) {
@@ -155,6 +180,10 @@ class AdministratorService
      */
     public function changePassword(UserChangePasswordRequest $request, User $administrator): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changePassword($administrator, $request->password, EnumRole::ADMIN);
+        }
+
         try {
             if ($administrator->hasRole(EnumRole::ADMIN)) {
                 $administrator->password = Hash::make($request->password);
@@ -174,6 +203,10 @@ class AdministratorService
      */
     public function changeImage(ChangeImageRequest $request, User $administrator): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changeImage($administrator, EnumRole::ADMIN);
+        }
+
         try {
             if ($administrator->hasRole(EnumRole::ADMIN)) {
                 $administrator->clearMediaCollection('profile');

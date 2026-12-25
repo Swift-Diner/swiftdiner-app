@@ -82,6 +82,9 @@ class DiningTableService
 
             $filename = Str::random(10) . '.png';
             $slug     = Str::slug($branch_name . "-" . $request->name);
+            if (app(\App\Tenancy\RestaurantContext::class)->id()) {
+                $slug .= '-'.Str::lower(Str::random(10));
+            }
             $url      = URL::to('/') . "/menu/" . $slug;
 
             if (!File::exists(storage_path('app/public/qr_codes/'))) {
@@ -105,7 +108,7 @@ class DiningTableService
             $branch_name = $branch ? $branch->name : "";
 
             $filename = Str::random(10) . '.png';
-            $slug     = Str::slug($branch_name . "-" . $request->name);
+            $slug     = $diningTable->slug;
             $url      = URL::to('/') . "/menu/" . $slug;
 
             if (!File::exists(storage_path('app/public/qr_codes/'))) {

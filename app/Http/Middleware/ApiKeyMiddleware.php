@@ -17,10 +17,9 @@ class ApiKeyMiddleware
      */
     public function handle(Request $request, Closure $next)
     {
-        if ($request->hasHeader('x-api-key')) {
-            if ($request->header('x-api-key') == env('VITE_API_KEY')) {
-                return $next($request);
-            }
+        $key = (string) config('app.client_api_key');
+        if ($key === '' || $request->header('x-api-key') === $key) {
+            return $next($request);
         }
         return response()->json(trans('all.message.invalid_api_key'), 400);
     }

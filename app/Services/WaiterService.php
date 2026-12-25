@@ -14,10 +14,14 @@ use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
 use App\Http\Requests\ChangeImageRequest;
 use App\Http\Requests\UserChangePasswordRequest;
+use App\Tenancy\RestaurantContext;
+use App\Tenancy\RestaurantPeople;
 
 
 class WaiterService
 {
+    public function __construct(private RestaurantContext $context, private RestaurantPeople $restaurantPeople) {}
+
     public object $waiter;
     public array $phoneFilter = ['phone'];
     public array $roleFilter = ['role_id'];
@@ -30,6 +34,10 @@ class WaiterService
      */
     public function list(PaginateRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->list($request, EnumRole::WAITER);
+        }
+
         try {
             $requests    = $request->all();
             $method      = $request->get('paginate', 0) == 1 ? 'paginate' : 'get';
@@ -57,6 +65,10 @@ class WaiterService
      */
     public function store(WaiterRequest $request)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->create($request, EnumRole::WAITER);
+        }
+
         try {
             DB::transaction(function () use ($request) {
                 $this->waiter = User::create([
@@ -86,6 +98,10 @@ class WaiterService
      */
     public function update(WaiterRequest $request, User $waiter)
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->update($request, $waiter, EnumRole::WAITER);
+        }
+
         try {
             if (!in_array(EnumRole::WAITER, $this->blockRoles)) {
                 DB::transaction(function () use ($waiter, $request) {
@@ -117,6 +133,10 @@ class WaiterService
      */
     public function show(User $waiter): User
     {
+        if ($this->context->id()) {
+            return $waiter;
+        }
+
         try {
             if (!in_array(EnumRole::WAITER, $this->blockRoles)) {
                 return $waiter;
@@ -134,6 +154,11 @@ class WaiterService
      */
     public function destroy(User $waiter)
     {
+        if ($this->context->id()) {
+            $this->restaurantPeople->remove($waiter, EnumRole::WAITER);
+            return;
+        }
+
         try {
             if (!in_array(EnumRole::WAITER, $this->blockRoles)) {
                 if ($waiter->hasRole(EnumRole::WAITER)) {
@@ -165,6 +190,10 @@ class WaiterService
      */
     public function changePassword(UserChangePasswordRequest $request, User $waiter): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changePassword($waiter, $request->password, EnumRole::WAITER);
+        }
+
         try {
             if (!in_array(EnumRole::WAITER, $this->blockRoles)) {
                 $waiter->password = Hash::make($request->password);
@@ -184,6 +213,10 @@ class WaiterService
      */
     public function changeImage(ChangeImageRequest $request, User $waiter): User
     {
+        if ($this->context->id()) {
+            return $this->restaurantPeople->changeImage($waiter, EnumRole::WAITER);
+        }
+
         try {
             if (!in_array(EnumRole::WAITER, $this->blockRoles)) {
                 if ($request->image) {

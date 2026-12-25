@@ -31,7 +31,7 @@ class TableOrderRequest extends FormRequest
         return [
             'dining_table_id'  => ['required', 'numeric'],
             'customer_id'      => ['required', 'numeric'],
-            'branch_id'        => ['required', 'numeric'],
+            'branch_id'        => ['required', 'integer', 'exists:branches,id'],
             'subtotal'         => ['required', 'numeric'],
             'discount'         => ['nullable', 'numeric'],
             'delivery_charge'  => ['nullable'],

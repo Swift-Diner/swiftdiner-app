@@ -2,7 +2,7 @@ import PosComponent from "../../components/admin/pos/PosComponent";
 
 export default [
     {
-        path: "/admin/pos",
+        path: "/pos",
         component: PosComponent,
         name: "admin.pos",
         meta: {

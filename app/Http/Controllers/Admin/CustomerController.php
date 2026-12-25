@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use Exception;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use App\Models\User;
 use App\Services\OrderService;
 use App\Exports\CustomerExport;
@@ -54,6 +56,8 @@ class CustomerController extends AdminController
     ): \Illuminate\Http\Response | CustomerResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new CustomerResource($this->customerService->store($request));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -65,6 +69,8 @@ class CustomerController extends AdminController
     ): \Illuminate\Http\Response | CustomerResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new CustomerResource($this->customerService->update($request, $customer));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -76,6 +82,8 @@ class CustomerController extends AdminController
         try {
             $this->customerService->destroy($customer);
             return response('', 202);
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -108,6 +116,8 @@ class CustomerController extends AdminController
     ): \Illuminate\Http\Response | CustomerResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new CustomerResource($this->customerService->changePassword($request, $customer));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -119,6 +129,8 @@ class CustomerController extends AdminController
     ): \Illuminate\Http\Response | CustomerResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new CustomerResource($this->customerService->changeImage($request, $customer));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

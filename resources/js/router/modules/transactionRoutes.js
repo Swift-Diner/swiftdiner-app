@@ -2,7 +2,7 @@ import TransactionListComponent from "../../components/admin/transactions/Transa
 
 export default [
     {
-        path: '/admin/transactions',
+        path: '/transactions',
         component: TransactionListComponent,
         name: 'admin.transactions.list',
         meta: {

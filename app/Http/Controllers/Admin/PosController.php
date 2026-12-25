@@ -10,6 +10,8 @@ use App\Http\Requests\PosOrderRequest;
 use App\Http\Resources\CustomerResource;
 use App\Http\Resources\OrderDetailsResource;
 use Illuminate\Routing\Controllers\Middleware;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 
 class PosController extends AdminController
@@ -27,7 +29,7 @@ class PosController extends AdminController
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:pos', only: ['store']),
+            new Middleware('permission:pos', only: ['store', 'storeCustomer']),
         ];
     }
 
@@ -45,6 +47,8 @@ class PosController extends AdminController
     ): \Illuminate\Http\Response|CustomerResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new CustomerResource($this->customerService->store($request));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

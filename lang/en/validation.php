@@ -171,6 +171,16 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'company_name' => 'restaurant name',
+        'company_email' => 'restaurant email address',
+        'company_phone' => 'restaurant phone number',
+        'company_website' => 'restaurant website',
+        'company_city' => 'city',
+        'company_state' => 'state',
+        'company_country_code' => 'country',
+        'company_zip_code' => 'postal code',
+        'company_address' => 'restaurant address',
+    ],
 
 ];

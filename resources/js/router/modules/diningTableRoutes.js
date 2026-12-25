@@ -4,7 +4,7 @@ import DiningTableShowComponent from "../../components/admin/diningTable/DiningT
 
 export default [
     {
-        path: "/admin/dining-tables",
+        path: "/dining-tables",
         component: DiningTableComponent,
         name: "admin.diningTable",
         redirect: { name: "admin.diningTable.list" },

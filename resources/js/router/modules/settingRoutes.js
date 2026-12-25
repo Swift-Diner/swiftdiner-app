@@ -36,10 +36,10 @@ import NotificationComponent from "../../components/admin/settings/Notification/
 
 export default [
     {
-        path: "/admin/settings",
+        path: "/settings",
         component: SettingsComponent,
         name: "admin.settings",
-        redirect: { name: "admin.settings.company" },
+        redirect: { name: "admin.settings.restaurant" },
         meta: {
             isFrontend: false,
             auth: true,
@@ -49,13 +49,17 @@ export default [
         children: [
             {
                 path: "company",
+                redirect: { name: "admin.settings.restaurant" },
+            },
+            {
+                path: "restaurant",
                 component: CompanyComponent,
-                name: "admin.settings.company",
+                name: "admin.settings.restaurant",
                 meta: {
                     isFrontend: false,
                     auth: true,
                     permissionUrl: "settings",
-                    breadcrumb: "company",
+                    breadcrumb: "restaurant",
                 },
             },
             {

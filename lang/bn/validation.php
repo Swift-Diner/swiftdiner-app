@@ -172,6 +172,16 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'company_name' => 'রেস্তোরাঁর নাম',
+        'company_email' => 'রেস্তোরাঁর ইমেইল ঠিকানা',
+        'company_phone' => 'রেস্তোরাঁর ফোন নম্বর',
+        'company_website' => 'রেস্তোরাঁর ওয়েবসাইট',
+        'company_city' => 'শহর',
+        'company_state' => 'রাজ্য',
+        'company_country_code' => 'দেশ',
+        'company_zip_code' => 'পোস্টাল কোড',
+        'company_address' => 'রেস্তোরাঁর ঠিকানা',
+    ],
 
 ];

@@ -15,7 +15,7 @@
                             <ExcelComponent :method="xls" />
                         </div>
                     </div>
-                    <AdministratorCreateComponent :props="props" v-if="permissionChecker('administrators_create')" />
+                    <AdministratorCreateComponent :props="props" v-if="canCreateAdministrators && permissionChecker('administrators_create')" />
                 </div>
             </div>
 
@@ -120,9 +120,9 @@
                                     <SmIconViewComponent :link="'admin.administrators.show'" :id="administrator.id"
                                         v-if="permissionChecker('administrators_show')" />
                                     <SmIconSidebarModalEditComponent @click="edit(administrator)"
-                                        v-if="permissionChecker('administrators_edit')" />
+                                        v-if="administrator.can_manage_membership !== false && permissionChecker('administrators_edit')" />
                                     <SmIconDeleteComponent @click="destroy(administrator.id)"
-                                        v-if="administrator.id !== 1 && permissionChecker('administrators_delete')" />
+                                        v-if="(administrator.can_manage_membership ?? administrator.id !== 1) && permissionChecker('administrators_delete')" />
                                 </div>
                             </td>
                         </tr>
@@ -259,6 +259,9 @@ export default {
         });
     },
     computed: {
+        canCreateAdministrators() {
+            return !this.$store.getters.authRestaurantId || this.$store.getters.authRestaurantOwner;
+        },
         defaultAccess: function () {
             return this.$store.getters["defaultAccess/show"];
         },
@@ -331,11 +334,13 @@ export default {
                         name: administrator.name,
                         email: administrator.email,
                         phone: administrator.phone,
-                        password: administrator.password,
+                        password: '',
+                        password_confirmation: '',
                         branch_id: administrator.branch_id === 0 ?
                             0 : administrator.branch_id,
                         status: administrator.status,
-                        country_code: this.country_code,
+                        country_code: administrator.country_code ?? '',
+                        can_manage_account: administrator.can_manage_account,
                     };
                 })
                 .catch((err) => {

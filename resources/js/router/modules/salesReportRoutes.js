@@ -2,7 +2,7 @@ import SalesReportComponent from "../../components/admin/salesReport/SalesReport
 import SalesReportListComponent from "../../components/admin/salesReport/SalesReportListComponent";
 export default [
     {
-        path: "/admin/sales-report",
+        path: "/sales-report",
         component: SalesReportComponent,
         name: "admin.sales-report",
         redirect: { name: "admin.sales-report.list" },

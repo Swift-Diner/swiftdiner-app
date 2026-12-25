@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use App\Enums\Status;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\Image\Enums\CropPosition;
@@ -13,6 +15,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 class Item extends Model implements HasMedia
 {
+    use BelongsToRestaurant;
+
     use HasFactory, InteractsWithMedia, SoftDeletes;
 
     protected $table = "items";

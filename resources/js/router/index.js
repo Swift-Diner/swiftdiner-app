@@ -30,9 +30,8 @@ import chefRoutes from "./modules/chefRoutes";
 
 const baseRoutes = [
     {
-        path: "/",
-        redirect: { name: "auth.login" },
-        name: "root"
+        path: "/dashboard",
+        redirect: { name: "admin.dashboard" },
     },
     {
         path: "/:pathMatch(.*)*",
@@ -48,7 +47,7 @@ const baseRoutes = [
         component: ExceptionComponent,
     },
     {
-        path: "/admin/dashboard",
+        path: "/",
         component: DashboardComponent,
         name: "admin.dashboard",
         meta: {
@@ -57,6 +56,18 @@ const baseRoutes = [
             permissionUrl: "dashboard",
             breadcrumb: "dashboard",
         },
+    },
+    {
+        path: '/restaurants/new',
+        name: 'restaurants.create',
+        component: () => import('../components/admin/restaurants/RestaurantCreateComponent.vue'),
+        meta: { isFrontend: false, auth: true },
+    },
+    {
+        path: '/restaurants/invitations',
+        name: 'restaurants.invitations',
+        component: () => import('../components/admin/restaurants/RestaurantInvitationsComponent.vue'),
+        meta: { isFrontend: false, auth: true },
     },
 ];
 
@@ -96,12 +107,31 @@ const router = createRouter({
 });
 
 router.beforeEach((to, from, next) => {
+    if (to.meta.isTable && sessionStorage.getItem('table-cart-scope') !== to.params.slug) {
+        store.dispatch('tableCart/resetCart');
+        sessionStorage.setItem('table-cart-scope', to.params.slug);
+    }
+    const dashboard = to.name === 'admin.dashboard';
+    const creating = to.name === 'restaurants.create' || (dashboard && to.query.createRestaurant === '1');
+    const reviewingInvitations = to.name === 'restaurants.invitations' || (dashboard && Boolean(to.query.invitation));
+    const workspaceQuery = to.query.invitation ? { invitation: to.query.invitation } : {};
+    if (creating || to.query.createRestaurant === '1') workspaceQuery.createRestaurant = '1';
+    if (!workspaceQuery.invitation && (reviewingInvitations || to.query.restaurantInvitations === '1')) {
+        workspaceQuery.restaurantInvitations = '1';
+    }
+
     if (to.meta.auth === true) {
         if (!store.getters.authStatus) {
-            next({ name: "auth.login" });
+            next({ name: 'auth.login', query: workspaceQuery });
+        } else if ((dashboard && store.getters.authNeedsRestaurantVerification)
+            || ((creating || reviewingInvitations) && !store.getters.authRestaurantVerified)) {
+            next({ name: 'auth.workspaceEmailVerification', query: workspaceQuery });
+        } else if (dashboard && (creating || reviewingInvitations || to.query.restaurantInvitations === '1')) {
+            const query = to.query.invitation ? { invitation: to.query.invitation } : {};
+            next({ name: creating ? 'restaurants.create' : 'restaurants.invitations', query });
         } else {
             if (to.meta.isFrontend === false) {
-                if (to.meta.access === false) {
+                if (to.meta.access === false && to.name !== 'admin.dashboard') {
                     next({
                         name: "route.exception",
                     });
@@ -113,7 +143,10 @@ router.beforeEach((to, from, next) => {
             }
         }
     } else if (to.name === "auth.login" && store.getters.authStatus) {
-        next({ name: "admin.dashboard" });
+        next({
+            name: to.query.verifyEmail === '1' ? 'auth.workspaceEmailVerification' : 'admin.dashboard',
+            query: workspaceQuery,
+        });
     } else {
         next();
     }

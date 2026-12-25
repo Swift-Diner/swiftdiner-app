@@ -13,7 +13,7 @@
                         class="p-0.5 px-2 rounded text-[10px] leading-4 font-medium font-rubik uppercase mb-[22px] text-[#E89806] bg-[#FFF5DE]">
                         {{ $t("label.chef") }}
                     </label>
-                    <form @submit.prevent="saveImage">
+                    <form v-if="chef.can_manage_account !== false" @submit.prevent="saveImage">
                         <div class="flex gap-3 md:gap-4">
                             <label for="photo"
                                 class="db-btn relative cursor-pointer h-[38px] shadow-[0px_6px_10px_rgba(23,_114,_255,_0.24)] bg-primary text-white">
@@ -46,7 +46,7 @@
                 <i class="lab lab-user-line"></i>
                 <span class="capitalize text-sm">{{ $t("button.profile") }}</span>
             </button>
-            <button type="button"
+            <button type="button" v-if="chef.can_manage_account !== false"
                 @click="handleTab($event, '#security', '.profile-tabBtn', '.profile-tabDiv', 'active')"
                 class="profile-tabBtn w-full justify-start sm:w-fit inline-flex items-center sm:justify-center gap-2 h-[38px] py-2 px-4 rounded-md text-[#6E7191] stroke-[#6E7191]">
                 <i class="lab lab-unlock"></i>

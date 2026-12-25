@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use Exception;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 use App\Models\User;
 use App\Exports\ChefExport;
 use App\Services\ChefService;
@@ -54,6 +56,8 @@ class ChefController extends AdminController
     ): \Illuminate\Http\Response|ChefResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new ChefResource($this->chefService->store($request));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -65,6 +69,8 @@ class ChefController extends AdminController
     ): \Illuminate\Http\Response|ChefResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new ChefResource($this->chefService->update($request, $chef));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -76,6 +82,8 @@ class ChefController extends AdminController
         try {
             $this->chefService->destroy($chef);
             return response('', 202);
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -108,6 +116,8 @@ class ChefController extends AdminController
     ): \Illuminate\Http\Response|ChefResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new ChefResource($this->chefService->changePassword($request, $chef));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -119,6 +129,8 @@ class ChefController extends AdminController
     ): \Illuminate\Http\Response|ChefResource|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new ChefResource($this->chefService->changeImage($request, $chef));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

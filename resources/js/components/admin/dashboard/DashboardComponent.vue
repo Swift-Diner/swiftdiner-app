@@ -1,4 +1,8 @@
 <template>
+    <p v-if="needsRestaurant" class="db-card p-4 text-sm text-paragraph">
+        {{ hasRestaurants ? 'Select a restaurant from the sidebar.' : 'Create your first restaurant from the sidebar.' }}
+    </p>
+    <template v-if="canShowOverview">
     <LoadingComponent :props="loading" />
     <div v-if="demo === 'true' || demo === 'TRUE' || demo === 'True' || demo === '1' || demo === 1"
         class="mb-4 bg-red-100 p-2 pl-4  rounded">
@@ -30,6 +34,7 @@
         <MostPopularItemsComponent />
         <!--========MOST POPULAR ITEMS END=============-->
     </div>
+    </template>
 </template>
 
 <script>
@@ -60,6 +65,17 @@ export default {
         };
     },
     computed: {
+        needsRestaurant() {
+            return !this.$store.getters.authRestaurantId && !this.$store.getters.authLegacyDashboard;
+        },
+        hasRestaurants() {
+            return this.$store.getters.authRestaurants.length > 0;
+        },
+        canShowOverview() {
+            if (this.needsRestaurant) return false;
+            const access = this.$store.getters.authPermission || [];
+            return access.some?.(permission => permission.name === 'dashboard' && permission.access === true);
+        },
         authInfo: function () {
             return this.$store.getters.authInfo;
         }

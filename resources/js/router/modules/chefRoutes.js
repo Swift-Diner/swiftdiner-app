@@ -6,7 +6,7 @@ import ChefOrderDetailsComponent from "../../components/admin/chefs/ChefOrderDet
 
 export default [
     {
-        path: "/admin/chefs",
+        path: "/chefs",
         component: ChefComponent,
         name: "admin.chefs",
         redirect: { name: "admin.chefs.list" },

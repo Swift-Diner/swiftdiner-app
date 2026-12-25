@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use App\Tenancy\BelongsToRestaurant;
+
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class NotificationAlert extends Model
 {
+    use BelongsToRestaurant;
+
     use HasFactory;
     protected $table = "notification_alerts";
     protected $fillable = ['name', 'language', 'mail_message', 'sms_message', 'push_notification_message', 'mail', 'sms', 'push_notification'];

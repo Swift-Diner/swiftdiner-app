@@ -6,6 +6,11 @@ namespace App\Services;
 use App\Http\Requests\BranchRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Models\Branch;
+use App\Models\Order;
+use App\Models\Scopes\BranchScope;
+use App\Enums\OrderStatus;
+use App\Enums\Status;
+use App\Tenancy\RestaurantContext;
 use Exception;
 use Illuminate\Support\Facades\Log;
 use Dipokhalder\Settings\Facades\Settings;
@@ -72,7 +77,12 @@ class BranchService
     public function update(BranchRequest $request, Branch $branch)
     {
         try {
-            return tap($branch)->update($request->validated());
+            $branch->update($request->validated());
+            if (app(RestaurantContext::class)->id() && $branch->status === Status::ACTIVE && $branch->archived_at) {
+                $branch->forceFill(['archived_at' => null])->save();
+            }
+
+            return $branch;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
@@ -85,6 +95,17 @@ class BranchService
     public function destroy(Branch $branch): void
     {
         try {
+            if (app(RestaurantContext::class)->id()) {
+                $openOrders = Order::withoutGlobalScope(BranchScope::class)->where('branch_id', $branch->id)
+                    ->whereNotIn('status', [OrderStatus::DELIVERED, OrderStatus::CANCELED, OrderStatus::REJECTED, OrderStatus::RETURNED])->exists();
+                if ($openOrders) {
+                    throw new Exception('Resolve open orders before archiving this branch.', 422);
+                }
+                $branch->forceFill(['status' => Status::INACTIVE, 'archived_at' => now()])->save();
+
+                return;
+            }
+
             if (Settings::group('site')->get("site_default_branch") != $branch->id) {
                 $branch->delete();
             } else {

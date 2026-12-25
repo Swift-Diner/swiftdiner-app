@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 
+use App\Tenancy\RestaurantContext;
+use App\Tenancy\RestaurantPeople;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 class AdministratorResource extends JsonResource
@@ -15,18 +17,24 @@ class AdministratorResource extends JsonResource
      */
     public function toArray($request): array
     {
+        $scoped = app(RestaurantContext::class)->membership !== null;
+        $people = app(RestaurantPeople::class);
+        $role = $scoped ? $this->selectedRestaurantMembership?->role : $this->roles->first();
+
         return [
             "id"           => $this->id,
             "name"         => $this->name,
             "username"     => $this->username,
             "email"        => $this->email,
             "phone"        => $this->phone,
-            "branch_id"    => $this->branch_id,
+            "branch_id"    => $scoped ? $people->branchId($this->resource) : $this->branch_id,
             "status"       => $this->status,
-            "role_id"      => optional($this->roles[0])->id,
-            "role"         => optional($this->roles[0])->name,
+            "role_id"      => $role?->id,
+            "role"         => $role?->name,
             "image"        => $this->image,
             "country_code" => $this->country_code,
+            "can_manage_account" => !$scoped || $people->canManageAccount($this->resource),
+            "can_manage_membership" => $scoped ? $people->canManageMembership($this->resource) : null,
         ];
     }
 }

@@ -1,5 +1,10 @@
 <?php
 
+$previewFrom = [
+    'address' => env('MAIL_FROM_ADDRESS') ?: 'no-reply@swiftdinner.test',
+    'name' => env('MAIL_FROM_NAME') ?: 'SwiftDinner',
+];
+
 return [
 
     /*
@@ -73,10 +78,12 @@ return [
         'log' => [
             'transport' => 'log',
             'channel' => env('MAIL_LOG_CHANNEL'),
+            'from' => $previewFrom,
         ],
 
         'array' => [
             'transport' => 'array',
+            'from' => $previewFrom,
         ],
 
         'failover' => [

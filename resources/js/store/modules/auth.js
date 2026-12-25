@@ -1,5 +1,6 @@
 import axios from 'axios'
 
+const selectionKey = userId => `restaurant-selection-${userId}`;
 
 export const auth = {
     state: {
@@ -13,7 +14,13 @@ export const auth = {
         },
         authPermission: {},
         authDefaultPermission: {},
-        authDefaultMenu:{}
+        authDefaultMenu: {},
+        authRestaurants: [],
+        authRestaurantId: null,
+        authRestaurantBranch: null,
+        authRestaurantOwner: false,
+        authLegacyDashboard: false,
+        authRestaurantVerified: false,
     },
     getters: {
         authStatus: function (state) {
@@ -42,7 +49,15 @@ export const auth = {
         },
         resetInfo: function (state) {
             return state.resetInfo;
-        }
+        },
+        authRestaurants: state => state.authRestaurants || [],
+        authRestaurantId: state => state.authRestaurantId,
+        authRestaurantBranch: state => state.authRestaurantBranch,
+        authRestaurantOwner: state => state.authRestaurantOwner,
+        authLegacyDashboard: state => state.authLegacyDashboard,
+        authRestaurantVerified: state => state.authRestaurantVerified,
+        authNeedsRestaurantVerification: state => Boolean(state.authInfo?.email) && !state.authRestaurantVerified
+            && !state.authLegacyDashboard && !state.authRestaurants?.length,
     },
     actions: {
         login: function (context, payload) {
@@ -90,6 +105,7 @@ export const auth = {
         verifyCode: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios.post('auth/forgot-password/verify-code', payload).then((res) => {
+                    context.commit('resetProof', res.data.reset_token);
                     resolve(res);
                 }).catch((err) => {
                     reject(err);
@@ -98,7 +114,7 @@ export const auth = {
         },
         resetPassword: function (context, payload) {
             return new Promise((resolve, reject) => {
-                axios.post('auth/forgot-password/reset-password', payload).then((res) => {
+                axios.post('auth/forgot-password/reset-password', { ...payload, reset_token: context.state.resetInfo.token }).then((res) => {
                     context.commit('resetPassword', res.data.token);
                     resolve(res);
                 }).catch((err) => {
@@ -128,6 +144,26 @@ export const auth = {
         },
         loginDataReset: function (context) {
             context.commit('authLogout');
+        },
+        async restoreRestaurant({ state, commit, dispatch }) {
+            const { data } = await axios.get('restaurants');
+            commit('restaurantOverview', data);
+            const saved = sessionStorage.getItem(selectionKey(state.authInfo.id));
+            const restaurant = data.restaurants.find(entry => String(entry.id) === saved)
+                || data.restaurants.find(entry => entry.id === state.authRestaurantId)
+                || (data.restaurants.length === 1 ? data.restaurants[0] : null);
+            if (restaurant) {
+                await dispatch('selectRestaurant', restaurant.id);
+            } else {
+                commit('clearRestaurant');
+            }
+        },
+        async selectRestaurant({ state, commit }, id) {
+            const { data } = await axios.post(`restaurants/${id}/context`);
+            if (state.authRestaurantId && state.authRestaurantId !== data.restaurant_id) {
+                commit('posCart/resetCart', null, { root: true });
+            }
+            commit('restaurantContext', data);
         }
     },
     mutations: {
@@ -136,12 +172,17 @@ export const auth = {
             state.authToken = payload.token;
             state.authBranchId = payload.branch_id;
             state.authInfo = payload.user;
-            state.authMenu = payload.menu;
-            state.authPermission = payload.permission;
-            state.authDefaultPermission = payload.defaultPermission;
-            state.authDefaultMenu = payload.defaultMenu;
+            state.authMenu = payload.menu || [];
+            state.authPermission = payload.permission || [];
+            state.authDefaultPermission = payload.defaultPermission || {};
+            state.authDefaultMenu = payload.defaultMenu || {};
+            state.authRestaurants = payload.restaurants || [];
+            state.authRestaurantId = payload.restaurant_id || null;
+            state.authLegacyDashboard = !!payload.legacy_dashboard;
+            state.authRestaurantVerified = !!payload.restaurant_email_verified;
         },
         authLogout: function (state) {
+            sessionStorage.removeItem(selectionKey(state.authInfo.id));
             state.authStatus = false;
             state.authToken = null;
             state.authBranchId = '';
@@ -150,6 +191,12 @@ export const auth = {
             state.authPermission = {};
             state.authDefaultPermission = {};
             state.authDefaultMenu = {};
+            state.authRestaurants = [];
+            state.authRestaurantId = null;
+            state.authRestaurantBranch = null;
+            state.authRestaurantOwner = false;
+            state.authLegacyDashboard = false;
+            state.authRestaurantVerified = false;
         },
         forgetPassword: function (state, payload) {
             state.resetInfo = {
@@ -160,6 +207,38 @@ export const auth = {
             state.resetInfo = {
                 email: null
             }
+        },
+        resetProof(state, token) {
+            state.resetInfo = { ...state.resetInfo, token };
+        },
+        restaurantOverview(state, data) {
+            state.authRestaurants = data.restaurants;
+            state.authLegacyDashboard = data.legacy_dashboard;
+            state.authRestaurantVerified = data.restaurant_email_verified;
+        },
+        restaurantEmailVerified(state, verified) {
+            state.authRestaurantVerified = verified;
+        },
+        clearRestaurant(state) {
+            state.authRestaurantId = null;
+            state.authRestaurantBranch = null;
+            state.authRestaurantOwner = false;
+            if (!state.authLegacyDashboard) {
+                state.authMenu = [];
+                state.authPermission = [];
+            }
+        },
+        restaurantContext(state, data) {
+            state.authRestaurantId = data.restaurant_id;
+            state.authRestaurantBranch = data.branch_id;
+            state.authRestaurantOwner = data.is_owner;
+            state.authRestaurants = data.restaurants;
+            state.authBranchId = data.branches.length > 1 ? 0 : data.branch_id;
+            state.authMenu = data.menu || [];
+            state.authPermission = data.permission || [];
+            state.authDefaultPermission = data.defaultPermission || {};
+            state.authDefaultMenu = data.defaultMenu || {};
+            sessionStorage.setItem(selectionKey(state.authInfo.id), String(data.restaurant_id));
         },
         authInfo: function (state, payload) {
             state.authInfo = payload;

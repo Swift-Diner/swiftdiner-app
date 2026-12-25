@@ -27,6 +27,7 @@ return [
     */
 
     'env' => env('APP_ENV', 'production'),
+    'client_api_key' => env('VITE_API_KEY'),
 
     /*
     |--------------------------------------------------------------------------

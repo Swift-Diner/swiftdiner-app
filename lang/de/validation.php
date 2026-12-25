@@ -173,6 +173,16 @@ return [
     |
     */
 
-    'attributes' => [],
+    'attributes' => [
+        'company_name' => 'Name des Restaurants',
+        'company_email' => 'E-Mail-Adresse des Restaurants',
+        'company_phone' => 'Telefonnummer des Restaurants',
+        'company_website' => 'Website des Restaurants',
+        'company_city' => 'Stadt',
+        'company_state' => 'Bundesland',
+        'company_country_code' => 'Land',
+        'company_zip_code' => 'Postleitzahl',
+        'company_address' => 'Adresse des Restaurants',
+    ],
 
 ];

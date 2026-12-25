@@ -123,6 +123,7 @@ export default {
                     state: "",
                     zip_code: "",
                     address: "",
+                    opening_hours: "",
                     status: statusEnum.ACTIVE,
                 },
                 search: {
@@ -191,6 +192,7 @@ export default {
                 state: branch.state,
                 zip_code: branch.zip_code,
                 address: branch.address,
+                opening_hours: branch.opening_hours,
                 status: branch.status,
             };
             this.loading.isActive = false;
