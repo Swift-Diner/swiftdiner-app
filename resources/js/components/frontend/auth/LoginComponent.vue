@@ -157,7 +157,9 @@ export default {
                 if (registered || this.$route.query.verifyEmail === '1') {
                     await router.push({ name: 'auth.workspaceEmailVerification', query: registered ? { ...query, send: '1' } : query });
                 } else {
-                    await router.push({ name: 'admin.dashboard', query });
+                    // Only pages that ask to be reopened after sign-in are, so a link cannot send people elsewhere.
+                    const wanted = this.$route.query.next ? router.resolve(String(this.$route.query.next)) : null;
+                    await router.push(wanted?.meta.resume ? wanted.fullPath : { name: 'admin.dashboard', query });
                 }
             } catch (err) {
                 this.errors = err.response?.data.errors || { validation: err.response?.data.message || 'Please try again.' };

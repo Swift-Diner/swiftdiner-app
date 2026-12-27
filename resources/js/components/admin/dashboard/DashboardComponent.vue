@@ -14,6 +14,7 @@
         <h3 class="font-semibold text-[26px] leading-10 capitalize text-primary">{{ visitorMessage() }}</h3>
         <h4 class="font-medium text-[22px] leading-[34px] capitalize">{{ authInfo.name }}</h4>
     </div>
+    <OrderAllowanceComponent />
     <!--========OVERVIEW START=============-->
     <OverviewComponent />
     <!--========OVERVIEW END=============-->
@@ -40,6 +41,7 @@
 <script>
 import LoadingComponent from "../components/LoadingComponent";
 import OverviewComponent from "./OverviewComponent";
+import OrderAllowanceComponent from "./OrderAllowanceComponent.vue";
 import FeaturedItemsComponent from "./FeaturedItemsComponent";
 import MostPopularItemsComponent from "./MostPopularItemsComponent";
 import SalesSummaryComponent from "./SalesSummaryComponent";
@@ -51,6 +53,7 @@ export default {
     components: {
         LoadingComponent,
         OverviewComponent,
+        OrderAllowanceComponent,
         FeaturedItemsComponent,
         MostPopularItemsComponent,
         SalesSummaryComponent,

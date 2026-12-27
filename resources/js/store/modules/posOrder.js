@@ -1,5 +1,6 @@
 import axios from 'axios'
 import appService from "../../services/appService";
+import orderSubmissionService from "../../services/orderSubmissionService";
 
 
 export const posOrder = {
@@ -65,13 +66,7 @@ export const posOrder = {
             });
         },
         save: function (context, payload) {
-            return new Promise((resolve, reject) => {
-                axios.post("admin/pos", payload).then((res) => {
-                    resolve(res);
-                }).catch((err) => {
-                    reject(err);
-                });
-            });
+            return orderSubmissionService.submit(`pos-${context.rootGetters.authRestaurantId || 'main'}`, 'admin/pos', payload);
         },
         show: function (context, payload) {
             return new Promise((resolve, reject) => {

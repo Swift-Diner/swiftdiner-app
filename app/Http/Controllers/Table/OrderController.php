@@ -11,6 +11,8 @@ use Exception;
 use App\Services\OrderService;
 use App\Http\Resources\OrderDetailsResource;
 use App\Tenancy\RestaurantContext;
+use Illuminate\Validation\ValidationException;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 
 class OrderController extends Controller
@@ -32,6 +34,8 @@ class OrderController extends Controller
             }
 
             return $resource;
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

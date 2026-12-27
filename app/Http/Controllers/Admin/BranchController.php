@@ -9,6 +9,7 @@ use App\Http\Requests\BranchRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Http\Resources\BranchResource;
 use Illuminate\Routing\Controllers\Middleware;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class BranchController extends AdminController
 {
@@ -53,6 +54,8 @@ class BranchController extends AdminController
     ): BranchResource | \Illuminate\Http\Response | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new BranchResource($this->branchService->store($request));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -65,6 +68,8 @@ class BranchController extends AdminController
     ): BranchResource | \Illuminate\Http\Response | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new BranchResource($this->branchService->update($request, $branch));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

@@ -41,8 +41,9 @@
                         </ul>
                     </div>
 
-                    <button type="button"
-                        class="hidden md:block w-full rounded-3xl capitalize font-medium leading-6 py-3 text-white bg-primary"
+                    <p v-if="paused" class="mb-4 rounded-2xl bg-amber-50 p-4 text-sm text-heading" role="status">{{ $t('message.ordering_paused') }}</p>
+                    <button type="button" :disabled="paused || !table.id"
+                        class="hidden md:block w-full rounded-3xl capitalize font-medium leading-6 py-3 text-white bg-primary disabled:opacity-50"
                         @click="orderSubmit">
                         {{ $t('button.place_order') }}
                     </button>
@@ -136,8 +137,8 @@
                                     </h5>
                                 </div>
                             </div>
-                            <button type="button"
-                                class="block md:hidden w-full rounded-3xl capitalize font-medium leading-6 py-3 text-white bg-primary"
+                            <button type="button" :disabled="paused || !table.id"
+                                class="block md:hidden w-full rounded-3xl capitalize font-medium leading-6 py-3 text-white bg-primary disabled:opacity-50"
                                 @click="orderSubmit">
                                 {{ $t('button.place_order') }}
                             </button>
@@ -199,6 +200,9 @@ export default {
         setting: function () {
             return this.$store.getters['frontendSetting/lists'];
         },
+        paused: function () {
+            return this.setting.ordering_available === false;
+        },
         carts: function () {
             return this.$store.getters['tableCart/lists'];
         },
@@ -214,6 +218,7 @@ export default {
             return appService.currencyFormat(amount, decimal, currency, position);
         },
         orderSubmit: function () {
+            if (this.loading.isActive) return;
             if (!this.paymentMethod) {
                 return alertService.error(this.$t('message.payment_method'));
             }
@@ -293,10 +298,15 @@ export default {
                 }).catch();
             }).catch((err) => {
                 this.loading.isActive = false;
-                if (typeof err.response.data.errors === 'object') {
+                if (typeof err.response?.data?.errors === 'object') {
                     _.forEach(err.response.data.errors, (error) => {
                         alertService.error(error[0]);
                     });
+                } else {
+                    alertService.error(err.response?.data?.message || this.$t('message.order_not_confirmed'));
+                }
+                if (err.response?.data?.code === 'ordering_unavailable') {
+                    this.$store.dispatch('frontendSetting/lists').catch(() => {});
                 }
             })
         }

@@ -3,6 +3,11 @@
         <div class="container">
             <LoadingComponent :props="loading" />
 
+            <p v-if="setting.ordering_available === false" role="status"
+                class="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4 text-sm text-heading">
+                {{ $t('message.ordering_paused') }}
+            </p>
+
             <div class="swiper mb-7 menu-swiper" v-if="categories.length > 1">
                 <Swiper :speed="1000" slidesPerView="auto" :spaceBetween="16" class="menu-slides" dir="ltr">
                     <SwiperSlide class="!w-fit relative" v-for="(category, index) in categories" :key="category"

@@ -76,6 +76,8 @@ class User extends Authenticatable implements HasMedia
         'is_guest'          => 'integer',
         'status'            => 'integer',
         'email_verified_at' => 'datetime',
+        'platform_suspended_at' => 'datetime',
+        'platform_prior_status' => 'integer',
     ];
 
     /**
@@ -134,6 +136,10 @@ class User extends Authenticatable implements HasMedia
 
             if ($user->id === 1 && !$user->workspace_registered && !$user->created_for_restaurant_id) {
                 $user->status = Status::ACTIVE;
+            }
+            // Only platform staff can lift a platform suspension, whatever a restaurant saves.
+            if ($user->platform_suspended_at) {
+                $user->status = Status::INACTIVE;
             }
         });
     }

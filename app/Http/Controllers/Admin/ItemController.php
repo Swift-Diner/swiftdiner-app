@@ -6,7 +6,6 @@ use Response;
 use Exception;
 use App\Models\Item;
 use App\Exports\ItemExport;
-use App\Imports\ItemImport;
 use App\Services\ItemService;
 use App\Http\Requests\ItemRequest;
 use Maatwebsite\Excel\Facades\Excel;
@@ -17,6 +16,7 @@ use App\Http\Resources\NormalItemResource;
 use App\Http\Resources\SimpleItemResource;
 use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class ItemController extends AdminController implements HasMiddleware
 {
@@ -63,6 +63,8 @@ class ItemController extends AdminController implements HasMiddleware
     {
         try {
             return new SimpleItemResource($this->itemService->store($request));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -72,6 +74,8 @@ class ItemController extends AdminController implements HasMiddleware
     {
         try {
             return new SimpleItemResource($this->itemService->update($request, $item));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -117,8 +121,10 @@ class ItemController extends AdminController implements HasMiddleware
     public function import(ItemImportRequest $request)
     {
         try {
-            Excel::import(new ItemImport($request->file('file')), $request->file('file'));
+            $this->itemService->import($request->file('file'));
             return response('', 202);
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

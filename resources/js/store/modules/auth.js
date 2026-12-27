@@ -1,6 +1,7 @@
 import axios from 'axios'
 
 const selectionKey = userId => `restaurant-selection-${userId}`;
+let restoring = Promise.resolve();
 
 export const auth = {
     state: {
@@ -21,6 +22,8 @@ export const auth = {
         authRestaurantOwner: false,
         authLegacyDashboard: false,
         authRestaurantVerified: false,
+        authRestaurantBranches: 0,
+        authPlatformStaff: false,
     },
     getters: {
         authStatus: function (state) {
@@ -55,6 +58,10 @@ export const auth = {
         authRestaurantBranch: state => state.authRestaurantBranch,
         authRestaurantOwner: state => state.authRestaurantOwner,
         authLegacyDashboard: state => state.authLegacyDashboard,
+        authRestaurantBranches: state => state.authRestaurantBranches,
+        authPlatformStaff: state => state.authPlatformStaff,
+        /** Platform colleagues who do not run a restaurant have no use for the restaurant dashboard. */
+        authPlatformOnly: state => Boolean(state.authPlatformStaff && !state.authRestaurants?.length && !state.authLegacyDashboard),
         authRestaurantVerified: state => state.authRestaurantVerified,
         authNeedsRestaurantVerification: state => Boolean(state.authInfo?.email) && !state.authRestaurantVerified
             && !state.authLegacyDashboard && !state.authRestaurants?.length,
@@ -145,7 +152,13 @@ export const auth = {
         loginDataReset: function (context) {
             context.commit('authLogout');
         },
-        async restoreRestaurant({ state, commit, dispatch }) {
+        restoreRestaurant({ dispatch }) {
+            restoring = dispatch('loadSavedRestaurant');
+            return restoring;
+        },
+        /** Resolves once the first restaurant selection of this visit has settled. */
+        restaurantReady: () => restoring.catch(() => {}),
+        async loadSavedRestaurant({ state, commit, dispatch }) {
             const { data } = await axios.get('restaurants');
             commit('restaurantOverview', data);
             const saved = sessionStorage.getItem(selectionKey(state.authInfo.id));
@@ -179,6 +192,7 @@ export const auth = {
             state.authRestaurants = payload.restaurants || [];
             state.authRestaurantId = payload.restaurant_id || null;
             state.authLegacyDashboard = !!payload.legacy_dashboard;
+            state.authPlatformStaff = !!payload.platform_staff;
             state.authRestaurantVerified = !!payload.restaurant_email_verified;
         },
         authLogout: function (state) {
@@ -197,6 +211,8 @@ export const auth = {
             state.authRestaurantOwner = false;
             state.authLegacyDashboard = false;
             state.authRestaurantVerified = false;
+            state.authRestaurantBranches = 0;
+            state.authPlatformStaff = false;
         },
         forgetPassword: function (state, payload) {
             state.resetInfo = {
@@ -214,6 +230,7 @@ export const auth = {
         restaurantOverview(state, data) {
             state.authRestaurants = data.restaurants;
             state.authLegacyDashboard = data.legacy_dashboard;
+            state.authPlatformStaff = !!data.platform_staff;
             state.authRestaurantVerified = data.restaurant_email_verified;
         },
         restaurantEmailVerified(state, verified) {
@@ -232,6 +249,7 @@ export const auth = {
             state.authRestaurantId = data.restaurant_id;
             state.authRestaurantBranch = data.branch_id;
             state.authRestaurantOwner = data.is_owner;
+            state.authRestaurantBranches = data.branches.length;
             state.authRestaurants = data.restaurants;
             state.authBranchId = data.branches.length > 1 ? 0 : data.branch_id;
             state.authMenu = data.menu || [];

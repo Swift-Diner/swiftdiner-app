@@ -3,6 +3,8 @@
 namespace App\Services;
 
 
+use App\Billing\Entitlements\EntitlementService;
+use App\Billing\Enums\Limit;
 use App\Http\Requests\BranchRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Models\Branch;
@@ -15,9 +17,12 @@ use Exception;
 use Illuminate\Support\Facades\Log;
 use Dipokhalder\Settings\Facades\Settings;
 use App\Libraries\QueryExceptionLibrary;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class BranchService
 {
+    public function __construct(private EntitlementService $entitlements, private RestaurantContext $context) {}
+
     protected array $branchFilter = [
         'name',
         'email',
@@ -64,7 +69,10 @@ class BranchService
     public function store(BranchRequest $request)
     {
         try {
-            return Branch::create($request->validated());
+            return $this->entitlements->guardCapacity($this->context->id(), [Limit::Branches],
+                fn () => Branch::create($request->validated()));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
@@ -77,12 +85,17 @@ class BranchService
     public function update(BranchRequest $request, Branch $branch)
     {
         try {
-            $branch->update($request->validated());
-            if (app(RestaurantContext::class)->id() && $branch->status === Status::ACTIVE && $branch->archived_at) {
-                $branch->forceFill(['archived_at' => null])->save();
-            }
+            // Reactivating a branch also brings back its active tables, so both limits apply.
+            return $this->entitlements->guardCapacity($this->context->id(), [Limit::Branches, Limit::DiningTables], function () use ($request, $branch) {
+                $branch->update($request->validated());
+                if ($this->context->id() && $branch->status === Status::ACTIVE && $branch->archived_at) {
+                    $branch->forceFill(['archived_at' => null])->save();
+                }
 
-            return $branch;
+                return $branch;
+            });
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);

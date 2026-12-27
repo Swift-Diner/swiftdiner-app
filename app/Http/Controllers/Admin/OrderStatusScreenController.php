@@ -4,11 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use Exception;
 use App\Http\Resources\OSSPopularItemResource;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use App\Http\Resources\OSSOrderDetailsResource;
 use App\Services\OrderStatusScreenOrderService;
 
-class OrderStatusScreenController extends AdminController
+class OrderStatusScreenController extends AdminController implements HasMiddleware
 {
     private OrderStatusScreenOrderService $orderStatusScreenOrderService;
 

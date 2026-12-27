@@ -128,22 +128,15 @@ export default {
     },
 
     recursiveRouter: function (routes, permission) {
-        let i, j;
-        for (i = 0; i < routes.length; i++) {
-            for (j = 0; j < permission.length; j++) {
-                if (typeof routes[i].meta !== "undefined" && routes[i].meta) {
-                    if (typeof routes[i].meta.permissionUrl !== "undefined" && routes[i].meta.permissionUrl) {
-                        if (routes[i].meta.permissionUrl === permission[j].url) {
-                            routes[i].meta.access = permission[j].access;
-                            routes[i].meta.title = permission[j].title;
-                        }
-
-                        if (typeof routes[i].children !== "undefined" && routes[i].children) {
-                            this.recursiveRouter(routes[i].children, permission);
-                        }
-                    }
+        for (const route of routes) {
+            if (!route.meta?.permissionUrl) continue;
+            for (let i = 0; i < permission.length; i++) {
+                if (route.meta.permissionUrl === permission[i].url) {
+                    route.meta.access = permission[i].access;
+                    route.meta.title = permission[i].title;
                 }
             }
+            if (route.children) this.recursiveRouter(route.children, permission);
         }
     },
 

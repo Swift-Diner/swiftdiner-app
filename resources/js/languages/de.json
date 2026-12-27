@@ -768,6 +768,8 @@
         "table_field_required": "Het eettafelveld is verplicht.",
         "order_ready_for_delivery": "Uw bestelling is klaar voor levering.",
         "no_items_found": "Er zijn geen items gevonden die aan uw zoekopdracht voldoen! Probeer andere zoekwoorden.",
+        "ordering_paused": "Online-Bestellungen sind derzeit pausiert. Sie können die Speisekarte weiterhin ansehen, und unser Personal nimmt Ihre Bestellung gerne auf.",
+        "order_not_confirmed": "Wir konnten Ihre Bestellung nicht bestätigen. Prüfen Sie Ihre Verbindung und bestellen Sie erneut. Es wird keine zweite Bestellung angelegt.",
         "no_data_available": "Geen gegevens beschikbaar.",
         "payment_method": "De betaalmethode is vereist.",
         "special_instructions_limit": "De limiet voor speciale instructies is 190 tekens."

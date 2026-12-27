@@ -53,6 +53,8 @@ axios.interceptors.request.use(
         if (diningTable && /^(frontend|table)\//.test(config.url.replace(/^\//, ''))) {
             config.headers['X-Dining-Table'] = diningTable;
         } else {
+            const billing = /^restaurants\/(\d+)\/billing/.exec(config.url.replace(/^\//, ''));
+            if (billing) config.restaurantContext = Number(billing[1]);
             const restaurant = store.getters.authRestaurantId;
             if (restaurant && /^(admin|frontend)\//.test(config.url.replace(/^\//, ''))) {
                 config.headers['X-Restaurant-Id'] = restaurant;
@@ -68,6 +70,20 @@ axios.interceptors.response.use(response => {
         throw new axios.CanceledError('The selected restaurant changed.');
     }
     return response;
+}, async error => {
+    const { response, config } = error;
+    if (response?.data instanceof Blob && response.data.type.includes('json')) {
+        // A refused download still arrives as a file.
+        response.data = JSON.parse(await response.data.text());
+    }
+    if (response?.status === 403 && response.data?.code) {
+        if (config.restaurantContext && config.restaurantContext === store.getters.authRestaurantId) {
+            store.commit('billing/denied', response.data);
+        } else if (/^\/?platform\//.test(config.url)) {
+            store.commit('platform/challenged', response.data.code);
+        }
+    }
+    throw error;
 });
 /* End axios code */
 

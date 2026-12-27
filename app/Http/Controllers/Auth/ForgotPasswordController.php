@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Auth;
 
 use App\Enums\Status;
-use App\Events\SendResetPassword;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountEmailService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,20 +15,9 @@ use Illuminate\Validation\ValidationException;
 
 class ForgotPasswordController extends Controller
 {
-    public function forgotPassword(Request $request): JsonResponse
+    public function forgotPassword(Request $request, AccountEmailService $emails): JsonResponse
     {
-        $email = $this->email($request);
-        $users = User::whereRaw('LOWER(email) = ?', [$email])->where('status', Status::ACTIVE)->limit(2)->get();
-        if ($users->count() === 1) {
-            $code = random_int(100000, 999999);
-            DB::transaction(function () use ($email, $code) {
-                DB::table('password_resets')->where('email', $email)->delete();
-                DB::table('password_resets')->insert([
-                    'email' => $email, 'token' => Hash::make((string) $code), 'created_at' => now(),
-                ]);
-            });
-            SendResetPassword::dispatch(['email' => $users->first()->email, 'pin' => $code]);
-        }
+        $emails->sendRecoveryCode($this->email($request));
 
         return response()->json(['message' => 'If an account uses this email, a verification code has been sent.']);
     }

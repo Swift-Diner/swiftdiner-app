@@ -26,6 +26,8 @@ import kitchenDisplaySystemRoutes from "./modules/kitchenDisplaySystemRoutes";
 import orderStatusScreenRoutes from "./modules/orderStatusScreenRoutes";
 import waiterRoutes from "./modules/waiterRoutes";
 import chefRoutes from "./modules/chefRoutes";
+import billingRoutes from "./modules/billingRoutes";
+import platformRoutes from "./modules/platformRoutes";
 
 
 const baseRoutes = [
@@ -92,7 +94,9 @@ export const routes = baseRoutes.concat(
     kitchenDisplaySystemRoutes,
     orderStatusScreenRoutes,
     waiterRoutes,
-    chefRoutes
+    chefRoutes,
+    billingRoutes,
+    platformRoutes
 );
 
 const permission = store.getters.authPermission;
@@ -122,13 +126,15 @@ router.beforeEach((to, from, next) => {
 
     if (to.meta.auth === true) {
         if (!store.getters.authStatus) {
-            next({ name: 'auth.login', query: workspaceQuery });
+            next({ name: 'auth.login', query: to.meta.resume ? { next: to.fullPath } : workspaceQuery });
         } else if ((dashboard && store.getters.authNeedsRestaurantVerification)
             || ((creating || reviewingInvitations) && !store.getters.authRestaurantVerified)) {
             next({ name: 'auth.workspaceEmailVerification', query: workspaceQuery });
         } else if (dashboard && (creating || reviewingInvitations || to.query.restaurantInvitations === '1')) {
             const query = to.query.invitation ? { invitation: to.query.invitation } : {};
             next({ name: creating ? 'restaurants.create' : 'restaurants.invitations', query });
+        } else if (dashboard && store.getters.authPlatformOnly) {
+            next({ name: 'platform' });
         } else {
             if (to.meta.isFrontend === false) {
                 if (to.meta.access === false && to.name !== 'admin.dashboard') {

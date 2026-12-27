@@ -13,10 +13,11 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\PaginateRequest;
 use Dipokhalder\Settings\Facades\Settings;
 use App\Http\Resources\SimpleOrderResource;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use App\Http\Resources\SalesReportOverviewResource;
 
-class SalesReportController extends AdminController
+class SalesReportController extends AdminController implements HasMiddleware
 {
     /**
      * Display a listing of the resource.
@@ -39,7 +40,7 @@ class SalesReportController extends AdminController
     public static function middleware(): array
     {
         return [
-            new Middleware('permission:sales-report', only: ['index', 'export', 'pdf']),
+            new Middleware('permission:sales-report', only: ['index', 'export', 'pdf', 'salesReportOverview']),
         ];
     }
 

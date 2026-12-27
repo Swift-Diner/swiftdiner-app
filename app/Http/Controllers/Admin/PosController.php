@@ -9,12 +9,13 @@ use App\Http\Requests\CustomerRequest;
 use App\Http\Requests\PosOrderRequest;
 use App\Http\Resources\CustomerResource;
 use App\Http\Resources\OrderDetailsResource;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 
-class PosController extends AdminController
+class PosController extends AdminController implements HasMiddleware
 {
     private OrderService $orderService;
     private CustomerService $customerService;
@@ -37,6 +38,8 @@ class PosController extends AdminController
     {
         try {
             return new OrderDetailsResource($this->orderService->posOrderStore($request));
+        } catch (ValidationException | HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

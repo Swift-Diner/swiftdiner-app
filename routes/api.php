@@ -149,6 +149,32 @@ Route::prefix('restaurants')->name('restaurants.')->middleware(['installed', 'ap
         Route::post('/{restaurant}/team/{member}/transfer', 'transfer')->whereNumber('member')->middleware('throttle:6,1,restaurant-transfer');
     });
 
+Route::middleware(['installed', 'apiKey', 'auth:sanctum'])->name('restaurants.billing.')
+    ->controller(\App\Http\Controllers\Billing\RestaurantBillingController::class)->group(function () {
+        Route::get('/billing/checkouts/{reference}', 'locateCheckout')->middleware('throttle:30,1,billing-locate');
+        Route::prefix('restaurants/{restaurant}/billing')->whereNumber('restaurant')->group(function () {
+            Route::get('/', 'show')->name('show');
+            Route::get('/plans', 'plans');
+            Route::post('/quote', 'quote')->middleware('throttle:60,1,billing-quote');
+            Route::patch('/contact', 'contact');
+            Route::get('/checkout/{reference}', 'checkoutStatus')->middleware('throttle:30,1,billing-status');
+            Route::middleware('throttle:12,1,billing-write')->group(function () {
+                Route::post('/trial', 'startTrial');
+                Route::post('/checkout', 'checkout');
+                Route::post('/change', 'change');
+                Route::post('/cancel', 'cancel');
+                Route::post('/resume', 'resume');
+                Route::post('/management-link', 'managementLink');
+            });
+        });
+    });
+
+// Paystack has no account, API key, or restaurant header. The signature is its only credential.
+Route::post('/billing/webhooks/paystack', \App\Http\Controllers\Billing\PaystackWebhookController::class)
+    ->middleware('throttle:600,1,billing-webhook')->name('billing.webhooks.paystack');
+
+Route::prefix('platform')->name('platform.')->middleware(['installed', 'apiKey', 'auth:sanctum'])->group(base_path('routes/platform.php'));
+
 /* all routes must be singular word*/
 Route::prefix('profile')->name('profile.')->middleware(['installed', 'apiKey', 'auth:sanctum', 'localization'])->group(function () {
     Route::get('/', [ProfileController::class, 'profile']);
@@ -413,7 +439,7 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
         Route::delete('/addon/{item}/{itemAddon}', [ItemAddonController::class, 'destroy']);
     });
 
-    Route::prefix('pos')->name('pos.')->group(function () {
+    Route::prefix('pos')->name('pos.')->middleware('feature:pos')->group(function () {
         Route::post('/', [PosController::class, 'store']);
         Route::post('/customer', [PosController::class, 'storeCustomer']);
     });
@@ -477,22 +503,22 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
         Route::get('/popular-items', [DashboardController::class, 'mostPopularItems']);
     });
 
-    Route::prefix('sales-report')->name('sales-report.')->group(function () {
+    Route::prefix('sales-report')->name('sales-report.')->middleware(['feature:detailed_reports', 'report.branches'])->group(function () {
         Route::get('/', [SalesReportController::class, 'index']);
-        Route::get('/export', [SalesReportController::class, 'export']);
-        Route::get('/pdf', [SalesReportController::class, 'pdf']);
+        Route::get('/export', [SalesReportController::class, 'export'])->middleware('feature:report_exports');
+        Route::get('/pdf', [SalesReportController::class, 'pdf'])->middleware('feature:report_exports');
         Route::get('/overview', [SalesReportController::class, 'salesReportOverview']);
     });
 
-    Route::prefix('items-report')->name('items-report.')->group(function () {
+    Route::prefix('items-report')->name('items-report.')->middleware(['feature:detailed_reports', 'report.branches'])->group(function () {
         Route::get('/', [ItemsReportController::class, 'index']);
-        Route::get('/export', [ItemsReportController::class, 'export']);
-        Route::get('/pdf', [ItemsReportController::class, 'pdf']);
+        Route::get('/export', [ItemsReportController::class, 'export'])->middleware('feature:report_exports');
+        Route::get('/pdf', [ItemsReportController::class, 'pdf'])->middleware('feature:report_exports');
     });
 
-    Route::prefix('credit-balance-report')->name('credit-balance-report.')->group(function () {
+    Route::prefix('credit-balance-report')->name('credit-balance-report.')->middleware('feature:detailed_reports')->group(function () {
         Route::get('/', [CreditBalanceReportController::class, 'index']);
-        Route::get('/export', [CreditBalanceReportController::class, 'export']);
+        Route::get('/export', [CreditBalanceReportController::class, 'export'])->middleware('feature:report_exports');
     });
 
 
@@ -523,12 +549,12 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
         Route::get('/export', [DiningTableController::class, 'export']);
     });
 
-    Route::prefix('kds-order')->name('kdsOrder.')->group(function () {
+    Route::prefix('kds-order')->name('kdsOrder.')->middleware('feature:kitchen_display')->group(function () {
         Route::get('/', [KitchenDisplaySystemController::class, 'index']);
         Route::post('/change-status/{order}', [KitchenDisplaySystemController::class, 'changeStatus']);
         Route::get('/items', [KitchenDisplaySystemController::class, 'orderItems']);
     });
-    Route::prefix('oss-order')->name('ossOrder.')->group(function () {
+    Route::prefix('oss-order')->name('ossOrder.')->middleware('feature:order_status_screen')->group(function () {
         Route::get('/', [OrderStatusScreenController::class, 'index']);
         Route::get('/popular-items', [OrderStatusScreenController::class, 'mostPopularItems']);
     });

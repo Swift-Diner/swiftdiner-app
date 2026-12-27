@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Auth;
 
 
 use Exception;
+use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TokenStoreRequest;
 use Laravel\Sanctum\PersonalAccessToken;
@@ -18,6 +19,7 @@ class RefreshTokenController extends Controller
             $sanctumToken = $request->token;
             $token = PersonalAccessToken::findToken($sanctumToken);
             $user = $token->tokenable;
+            abort_unless($user->status === Status::ACTIVE && !$user->platform_suspended_at, 422);
 
             $token = $user->createToken('auth_token')->plainTextToken;
 

@@ -7,11 +7,12 @@ use App\Models\Order;
 use Illuminate\Http\Request;
 use App\Http\Requests\OrderStatusRequest;
 use App\Http\Resources\KDSOrderItemsResource;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use App\Http\Resources\KDSOrderDetailsResource;
 use App\Services\KitchenDisplaySystemOrderService;
 
-class KitchenDisplaySystemController extends AdminController
+class KitchenDisplaySystemController extends AdminController implements HasMiddleware
 {
     private KitchenDisplaySystemOrderService $kitchenDisplaySystemOrderService;
 

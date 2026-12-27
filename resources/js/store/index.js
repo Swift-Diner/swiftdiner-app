@@ -2,6 +2,8 @@ import { createStore } from "vuex";
 
 import createPersistedState from "vuex-persistedstate";
 import { auth } from "./modules/auth";
+import { billing } from "./modules/billing";
+import { platform } from "./modules/platform";
 import { company } from "./modules/company";
 import { itemCategory } from "./modules/itemCategory";
 import { itemAttribute } from "./modules/itemAttribute";
@@ -149,7 +151,9 @@ export default new createStore({
         chef,
         waiter,
         chefAddress,
-        waiterAddress
+        waiterAddress,
+        billing,
+        platform
     },
     plugins: [
         createPersistedState({

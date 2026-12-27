@@ -111,7 +111,7 @@ class RestaurantTenancyTest extends TestCase
             'dining_table_id' => $table->id, 'customer_id' => $owner->id, 'branch_id' => $branch->id,
             'subtotal' => 1, 'total' => 1, 'order_type' => 20, 'is_advance_order' => 10, 'source' => 5,
             'items' => json_encode([['item_id' => $item->id, 'quantity' => 2, 'item_price' => 1]]),
-        ], ['X-Dining-Table' => $table->slug])->assertSuccessful();
+        ], ['X-Dining-Table' => $table->slug, 'Idempotency-Key' => 'qr-order-0000000001'])->assertSuccessful();
         $id = $order->json('data.id');
         $this->assertDatabaseHas('orders', ['id' => $id, 'restaurant_id' => $restaurant->id, 'total' => 50, 'user_id' => $restaurant->guest_user_id]);
         $this->assertDatabaseHas('order_items', ['order_id' => $id, 'restaurant_id' => $restaurant->id]);
@@ -125,7 +125,7 @@ class RestaurantTenancyTest extends TestCase
             'subtotal' => 25, 'total' => 25, 'order_type' => 15, 'is_advance_order' => 10, 'source' => 15,
             'token' => 7, 'pos_payment_method' => 1, 'pos_received_amount' => 25,
             'items' => json_encode([['item_id' => $item->id, 'quantity' => 1]]),
-        ], ['X-Restaurant-Id' => $restaurant->id])->assertSuccessful();
+        ], ['X-Restaurant-Id' => $restaurant->id, 'Idempotency-Key' => 'pos-order-0000000001'])->assertSuccessful();
         $this->getJson('/api/admin/kds-order', ['X-Restaurant-Id' => $restaurant->id])->assertOk();
         $this->postJson('/api/admin/kds-order/change-status/'.$pos->json('data.id'), ['status' => 7],
             ['X-Restaurant-Id' => $restaurant->id])->assertSuccessful();

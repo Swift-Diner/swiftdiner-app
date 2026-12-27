@@ -203,6 +203,8 @@ export default {
             this.$props.props.form.pos_payment_note = "";
         },
         confirmOrder: function () {
+            if (this.loading.isActive) return;
+            this.loading.isActive = true;
             try {
                 if (this.$props.props.form.pos_payment_method === this.posPaymentMethodEnum.CASH && this.$refs.cashInput.value) {
                     this.$props.props.form.pos_received_amount = this.$refs.cashInput.value;
@@ -254,10 +256,12 @@ export default {
                         appService.modalShow('#receiptModal');
                     }).catch((err) => {
                         this.loading.isActive = false;
-                        if (typeof err.response.data.errors === 'object') {
+                        if (typeof err.response?.data?.errors === 'object') {
                             _.forEach(err.response.data.errors, (error) => {
                                 alertService.error(error[0]);
                             });
+                        } else {
+                            alertService.error(err.response?.data?.message || 'The order was not confirmed. Check your connection and try again.');
                         }
                     });
                 }).catch((err) => {

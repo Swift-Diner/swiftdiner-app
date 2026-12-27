@@ -2,6 +2,7 @@
 
 namespace App\Tenancy;
 
+use App\Billing\Subscriptions\BillingAccounts;
 use App\Enums\Activity;
 use App\Enums\Ask;
 use App\Enums\CurrencyPosition;
@@ -24,13 +25,17 @@ use Illuminate\Support\Str;
 
 class RestaurantProvisioner
 {
-    public function __construct(private RestaurantContext $context) {}
+    public function __construct(private RestaurantContext $context, private BillingAccounts $billing) {}
 
     public function create(User $user, array $attributes, array $location): Restaurant
     {
         return DB::transaction(function () use ($user, $attributes, $location) {
+            // Taken before the first insert, so that restaurants created together by one owner wait
+            // for each other here instead of deadlocking on the trial claim.
+            User::whereKey($user->id)->lockForUpdate()->value('id');
             $restaurant = Restaurant::create($attributes + ['owner_id' => $user->id]);
             $restaurant->memberships()->create(['user_id' => $user->id, 'role_id' => Role::ADMIN]);
+            $this->billing->openFor($restaurant, $user);
             $this->context->restaurant = $restaurant;
 
             try {

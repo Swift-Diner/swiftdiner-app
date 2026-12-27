@@ -2,6 +2,8 @@
 
 namespace App\Tenancy;
 
+use App\Billing\Entitlements\EntitlementService;
+use App\Billing\Enums\Limit;
 use App\Enums\Ask;
 use App\Enums\Role as Roles;
 use App\Http\Requests\PaginateRequest;
@@ -24,7 +26,11 @@ class RestaurantPeople
 
     private const DELEGATED_ROLES = [Roles::CUSTOMER, Roles::WAITER, Roles::CHEF, Roles::POS_OPERATOR, Roles::STUFF];
 
-    public function __construct(private RestaurantContext $context, private RestaurantAccess $access) {}
+    public function __construct(
+        private RestaurantContext $context,
+        private RestaurantAccess $access,
+        private EntitlementService $entitlements,
+    ) {}
 
     public function list(PaginateRequest $request, ?int $role = null)
     {
@@ -126,7 +132,7 @@ class RestaurantPeople
     public function create(FormRequest $request, ?int $fixedRole = null): User
     {
         try {
-            return DB::transaction(function () use ($request, $fixedRole) {
+            return $this->entitlements->guardCapacity($this->context->id(), [Limit::StaffSeats], function () use ($request, $fixedRole) {
                 $restaurant = $this->lockRestaurant();
                 $role = $this->role($request, $fixedRole);
                 $branchIds = $role === Roles::CUSTOMER ? [] : $this->branchIds($request);
@@ -154,7 +160,7 @@ class RestaurantPeople
     public function update(FormRequest $request, User $employee, ?int $fixedRole = null): User
     {
         try {
-            return DB::transaction(function () use ($request, $employee, $fixedRole) {
+            return $this->entitlements->guardCapacity($this->context->id(), [Limit::StaffSeats], function () use ($request, $employee, $fixedRole) {
                 $this->lockRestaurant();
                 $membership = $this->membership($employee->id, true, $fixedRole);
                 $role = $this->role($request, $fixedRole);

@@ -266,7 +266,10 @@ export default {
                     this.errors = {};
                 }).catch((err) => {
                     this.loading.isActive = false;
-                    this.errors = err.response.data.errors;
+                    this.errors = err.response?.data?.errors || {};
+                    if (!Object.keys(this.errors).length) {
+                        alertService.error(err.response?.data?.message || 'Could not save the branch.');
+                    }
                 });
             } catch (err) {
                 this.loading.isActive = false;

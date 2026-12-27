@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 
+use App\Billing\Entitlements\EntitlementService;
 use App\Models\ThemeSetting;
 use App\Tenancy\RestaurantContext;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -28,6 +29,7 @@ class SettingResource extends JsonResource
     {
         return [
             'restaurant_id'                        => app(RestaurantContext::class)->id(),
+            'ordering_available'                   => $this->orderingAvailable(),
             'company_name'                         => $this->info['company_name'],
             'company_email'                        => $this->info['company_email'],
             'company_phone'                        => $this->info['company_phone'],
@@ -93,5 +95,13 @@ class SettingResource extends JsonResource
     public function themeImage($key)
     {
         return ThemeSetting::where(['key' => $key])->first();
+    }
+
+    /** Guests only learn whether they can order, never why. */
+    private function orderingAvailable(): bool
+    {
+        $restaurantId = app(RestaurantContext::class)->id();
+
+        return !$restaurantId || app(EntitlementService::class)->acceptsOrders($restaurantId);
     }
 }

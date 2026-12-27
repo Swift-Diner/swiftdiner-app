@@ -2,10 +2,14 @@
 
 namespace App\Http\Controllers;
 
+use App\Billing\Entitlements\EntitlementService;
+use App\Billing\Enums\Limit;
+use App\Billing\Subscriptions\BillingAccounts;
 use App\Enums\Ask;
 use App\Enums\Role as Roles;
 use App\Enums\Status;
 use App\Models\Currency;
+use App\Models\Platform\PlatformStaff;
 use App\Models\Restaurant;
 use App\Models\RestaurantInvitation;
 use App\Models\RestaurantMembership;
@@ -43,6 +47,7 @@ class RestaurantController extends Controller implements HasMiddleware
             'restaurants' => $access->memberships($user),
             'restaurant_email_verified' => (bool) $user->restaurant_email_verified_at,
             'legacy_dashboard' => $access->allowsLegacy($user),
+            'platform_staff' => PlatformStaff::active()->where('user_id', $user->id)->exists(),
             'currencies' => Currency::orderBy('code')->get(['id', 'name', 'symbol', 'code']),
             'invitations' => !$user->restaurant_email_verified_at ? [] : RestaurantInvitation::where('email', Str::lower($user->email ?? ''))
                 ->whereNull('accepted_at')->where('expires_at', '>', now())->get(['id', 'restaurant_id', 'expires_at'])
@@ -124,12 +129,12 @@ class RestaurantController extends Controller implements HasMiddleware
         ]);
     }
 
-    public function invite(Request $request, Restaurant $restaurant): JsonResponse
+    public function invite(Request $request, Restaurant $restaurant, EntitlementService $entitlements): JsonResponse
     {
         $this->owner($request, $restaurant);
         $email = Str::lower($request->validate(['email' => ['required', 'email', 'max:254']])['email']);
         $assignment = $this->assignment($request, $restaurant);
-        $invite = DB::transaction(function () use ($request, $restaurant, $email, $assignment) {
+        $invite = $entitlements->guardCapacity($restaurant->id, [Limit::StaffSeats], function () use ($request, $restaurant, $email, $assignment) {
             $this->lockOwner($request, $restaurant);
             if ($restaurant->memberships()->where('role_id', '!=', Roles::CUSTOMER)
                 ->whereHas('user', fn ($query) => $query->whereRaw('LOWER(email) = ?', [$email]))->exists()) {
@@ -153,12 +158,12 @@ class RestaurantController extends Controller implements HasMiddleware
         return response()->json(['message' => 'Invitation sent.', 'url' => $url], 201);
     }
 
-    public function accept(Request $request, RestaurantInvitation $invitation): JsonResponse
+    public function accept(Request $request, RestaurantInvitation $invitation, EntitlementService $entitlements): JsonResponse
     {
         $this->requireVerifiedUser($request);
         abort_unless($invitation->email === Str::lower($request->user()->email), 403);
-        DB::transaction(function () use ($request, $invitation) {
-            $restaurant = Restaurant::lockForUpdate()->findOrFail($invitation->restaurant_id);
+        // Accepting turns the reserved seat into a membership, so the number of seats stays the same.
+        $entitlements->guardCapacity($invitation->restaurant_id, [Limit::StaffSeats], function (Restaurant $restaurant) use ($request, $invitation) {
             $invitation = RestaurantInvitation::lockForUpdate()->findOrFail($invitation->id);
             abort_if($invitation->expires_at->isPast(), 410);
             if ($invitation->accepted_at) {
@@ -219,11 +224,11 @@ class RestaurantController extends Controller implements HasMiddleware
         return response()->json(['message' => 'Staff access removed.']);
     }
 
-    public function transfer(Request $request, Restaurant $restaurant, int $member): JsonResponse
+    public function transfer(Request $request, Restaurant $restaurant, int $member, BillingAccounts $billing): JsonResponse
     {
         $this->owner($request, $restaurant);
         $request->validate(['password' => ['required', 'current_password:sanctum']]);
-        DB::transaction(function () use ($request, $restaurant, $member) {
+        DB::transaction(function () use ($request, $restaurant, $member, $billing) {
             $restaurant = $this->lockOwner($request, $restaurant);
             $target = $restaurant->memberships()->where('role_id', '!=', Roles::CUSTOMER)->with('user')->findOrFail($member);
             abort_if($target->isOwner() || !$target->user?->restaurant_email_verified_at || $target->user->status !== Status::ACTIVE, 422);
@@ -237,6 +242,7 @@ class RestaurantController extends Controller implements HasMiddleware
             $previous->update(['role_id' => Roles::BRANCH_MANAGER]);
             $previous->branches()->sync(DB::table('branches')->where('restaurant_id', $restaurant->id)->pluck('id'));
             $restaurant->update(['owner_id' => $target->user_id]);
+            $billing->reviewAfterTransfer($restaurant->id, $target->user);
         });
 
         return response()->json(['message' => 'Restaurant ownership transferred.']);

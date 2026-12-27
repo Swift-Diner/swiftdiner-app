@@ -8,6 +8,7 @@
             <main class="db-main" v-if="logged">
                 <BackendNavbarComponent />
                 <BackendMenuComponent />
+                <PlanNoticeComponent />
                 <router-view :key="restaurantId || 'dashboard'"></router-view>
             </main>
 
@@ -15,6 +16,8 @@
                 <router-view></router-view>
             </div>
         </div>
+
+        <router-view v-if="theme === 'platform'"></router-view>
 
         <div v-if="theme === 'table'">
             <TableNavbarComponent />
@@ -28,6 +31,7 @@
 <script>
 import BackendNavbarComponent from "./layouts/backend/BackendNavbarComponent";
 import BackendMenuComponent from "./layouts/backend/BackendMenuComponent";
+import PlanNoticeComponent from "./layouts/backend/PlanNoticeComponent.vue";
 import TableNavbarComponent from "./layouts/table/TableNavBarComponent.vue";
 import TableFooterComponent from "./layouts/table/TableFooterComponent.vue";
 import TableCartComponent from "./layouts/table/TableCartComponent.vue";
@@ -44,7 +48,8 @@ export default {
         TableNavbarComponent,
 
         BackendNavbarComponent,
-        BackendMenuComponent
+        BackendMenuComponent,
+        PlanNoticeComponent
     },
     data() {
         return {
@@ -92,9 +97,19 @@ export default {
         }
     },
     watch: {
+        restaurantId: {
+            immediate: true,
+            handler() {
+                this.$store.commit('billing/clear');
+                // Missing plan details never block the page. The server still decides every request.
+                if (this.logged) this.$store.dispatch('billing/refresh').catch(() => {});
+            },
+        },
         $route(e) {
             if (e.meta.isFrontend === true) {
                 this.theme = "frontend";
+            } else if (e.meta.layout === "platform") {
+                this.theme = "platform";
             } else if (e.meta.isTable === true) {
                 this.theme = "table";
             } else {

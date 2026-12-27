@@ -7,6 +7,7 @@ use App\Enums\Status;
 use App\Enums\Ask;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\UserResource;
+use App\Models\Platform\PlatformStaff;
 use App\Models\User;
 use App\Tenancy\RestaurantAccess;
 use Illuminate\Http\JsonResponse;
@@ -57,6 +58,7 @@ class LoginController extends Controller
             'restaurants'       => $restaurants,
             'restaurant_id'     => $selectedId,
             'legacy_dashboard'  => $legacy,
+            'platform_staff'    => PlatformStaff::active()->where('user_id', $user->id)->exists(),
             'restaurant_email_verified' => (bool) $user->restaurant_email_verified_at,
         ] + $access->dashboard($membership?->role ?? ($legacy ? $user->roles->first() : null)), 201);
     }

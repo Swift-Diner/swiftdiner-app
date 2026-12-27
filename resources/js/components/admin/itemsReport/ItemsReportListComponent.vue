@@ -6,6 +6,7 @@
                 <h3 class="db-card-title">{{ $t('menu.items_report') }}</h3>
                 <div class="db-card-filter">
                     <TableLimitComponent :method="list" :search="props.search" :page="paginationPage" />
+                    <AllBranchesComponent :search="props.search" @change="list()" />
                     <FilterComponent @click.prevent="handleSlide('item-report-filter')" />
                     <div class="dropdown-group">
                         <ExportComponent />
@@ -149,6 +150,7 @@ import appService from "../../../services/appService";
 import itemTypeEnum from "../../../enums/modules/itemTypeEnum";
 import paymentTypeEnum from "../../../enums/modules/paymentTypeEnum";
 import TableLimitComponent from "../components/TableLimitComponent";
+import AllBranchesComponent from "../components/AllBranchesComponent.vue";
 import FilterComponent from "../components/buttons/collapse/FilterComponent";
 import ExportComponent from "../components/buttons/export/ExportComponent";
 import print from 'vue3-print-nb';
@@ -167,6 +169,7 @@ import ENV from "../../../config/env";
 export default {
     name: "ItemsReportListComponent",
     components: {
+        AllBranchesComponent,
         TableLimitComponent,
         PaginationSMBox,
         PaginationBox,

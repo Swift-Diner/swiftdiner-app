@@ -12,6 +12,7 @@ use App\Http\Requests\PaginateRequest;
 use App\Http\Requests\DiningTableRequest;
 use App\Http\Resources\DiningTableResource;
 use Illuminate\Routing\Controllers\Middleware;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class DiningTableController extends AdminController
 {
@@ -49,6 +50,8 @@ class DiningTableController extends AdminController
     ): \Illuminate\Http\Response | DiningTableResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new DiningTableResource($this->diningTableService->store($request));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }
@@ -70,6 +73,8 @@ class DiningTableController extends AdminController
     ): \Illuminate\Http\Response | DiningTableResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory {
         try {
             return new DiningTableResource($this->diningTableService->update($request, $diningTable));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

@@ -2,6 +2,8 @@
 
 namespace App\Tenancy;
 
+use App\Billing\Orders\OrderIntake;
+use App\Billing\Orders\OrderSubmissionKey;
 use App\Enums\Ask;
 use App\Enums\OrderStatus;
 use App\Enums\OrderType;
@@ -19,20 +21,25 @@ use App\Models\Tax;
 use App\Models\User;
 use Dipokhalder\Settings\Facades\Settings;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class RestaurantOrderWriter
 {
-    public function __construct(private RestaurantContext $context) {}
+    public function __construct(private RestaurantContext $context, private OrderIntake $intake) {}
 
     public function create(Request $request, bool $pos): Order
     {
         $branchId = $this->context->branchId;
         abort_unless($branchId && ($pos || $this->context->tableId), 422, 'Choose an active branch and table.');
         abort_unless((int) $request->branch_id === $branchId, 422, 'The order must use the selected branch.');
+
+        // A retry returns the first order, even if the menu, plan, or remaining allowance changed since.
+        $submission = OrderSubmissionKey::from($request, $this->context, $pos);
+        if ($existing = $this->intake->existing($submission)) {
+            return $existing;
+        }
 
         $type = $pos ? (int) $request->order_type : OrderType::DINING_TABLE;
         abort_if($pos && !in_array($type, [OrderType::POS, OrderType::DINING_TABLE, OrderType::TAKEAWAY], true), 422);
@@ -73,7 +80,7 @@ class RestaurantOrderWriter
         abort_if($pos && (int) $request->pos_payment_method === PosPaymentMethod::CASH
             && (float) $request->pos_received_amount < $total, 422, 'The received amount is below the order total.');
 
-        return DB::transaction(function () use ($request, $pos, $type, $tableId, $branchId, $customerId, $lines, $subtotal, $discount, $total) {
+        return $this->intake->place($submission, $pos, function () use ($request, $pos, $type, $tableId, $branchId, $customerId, $lines, $subtotal, $discount, $total) {
             $minutes = (int) Settings::group('site')->get('site_food_preparation_time', 30);
             $order = Order::create([
                 'branch_id' => $branchId, 'user_id' => $customerId, 'order_type' => $type,

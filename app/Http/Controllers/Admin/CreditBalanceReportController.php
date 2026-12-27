@@ -7,10 +7,11 @@ use App\Services\UserService;
 use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\PaginateRequest;
 use App\Exports\CreditBalanceReportExport;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 use App\Http\Resources\CreditBalanceUserResource;
 
-class CreditBalanceReportController extends AdminController
+class CreditBalanceReportController extends AdminController implements HasMiddleware
 {
 
     private UserService $userService;

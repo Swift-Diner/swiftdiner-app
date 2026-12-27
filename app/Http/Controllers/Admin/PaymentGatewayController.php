@@ -3,6 +3,10 @@
 namespace App\Http\Controllers\Admin;
 
 
+use App\Billing\Entitlements\EntitlementService;
+use App\Billing\Enums\Feature;
+use App\Enums\Activity;
+use App\Tenancy\RestaurantContext;
 use Exception;
 use Illuminate\Http\Request;
 use App\Http\Requests\PaginateRequest;
@@ -44,6 +48,10 @@ class PaymentGatewayController extends AdminController
         $className          = 'App\\Http\\PaymentGateways\\Requests\\' . ucfirst($request->payment_type);
         $gateway            = new $className;
         $validationRequests = $request->validate($gateway->rules());
+        $enabling           = collect($validationRequests)->contains(fn ($value, $key) => str_contains($key, 'status') && (int) $value === Activity::ENABLE);
+        if ($enabling && ($restaurantId = app(RestaurantContext::class)->id())) {
+            app(EntitlementService::class)->requireFeature($restaurantId, Feature::OnlineDinerPayments);
+        }
 
         try {
             return new PaymentGatewayResource($this->paymentGatewayService->update($validationRequests));

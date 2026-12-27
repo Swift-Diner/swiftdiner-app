@@ -13,9 +13,10 @@ use Maatwebsite\Excel\Facades\Excel;
 use App\Http\Requests\PaginateRequest;
 use App\Http\Resources\ItemReportResource;
 use Dipokhalder\Settings\Facades\Settings;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Routing\Controllers\Middleware;
 
-class ItemsReportController extends AdminController
+class ItemsReportController extends AdminController implements HasMiddleware
 {
 
     private ItemService $itemService;

@@ -123,6 +123,12 @@
                             <span class="text-sm leading-6 capitalize">{{ $t('button.change_password') }}</span>
                         </router-link>
 
+                        <router-link v-if="$store.getters.authPlatformStaff" :to="{ name: 'platform' }"
+                            class="paper-link transition w-full flex items-center gap-3.5 py-3 border-b last:border-none border-[#EFF0F6]">
+                            <i class="fa-solid fa-shield-halved w-[17px] text-center" aria-hidden="true"></i>
+                            <span class="text-sm leading-6">Platform admin</span>
+                        </router-link>
+
                         <button @click="logout()"
                             class="paper-link transition w-full flex items-center gap-3.5 py-3 border-b last:border-none border-[#EFF0F6]">
                             <i class="lab lab-logout lab-font-size-17"></i>

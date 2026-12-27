@@ -31,6 +31,15 @@
                     </router-link>
                 </li>
             </ul>
+            <ul class="db-sidebar-nav-list" v-if="restaurantId">
+                <li class="db-sidebar-nav-item"><span class="db-sidebar-nav-title">Account</span></li>
+                <li class="db-sidebar-nav-item" @click="sidebarActive($event)">
+                    <router-link :to="{ name: 'billing' }" class="db-sidebar-nav-menu">
+                        <i class="fa-solid fa-credit-card text-sm" aria-hidden="true"></i>
+                        <span class="text-base flex-auto">{{ owner ? 'Billing' : 'Plan limits' }}</span>
+                    </router-link>
+                </li>
+            </ul>
         </nav>
     </aside>
 </template>
@@ -54,6 +63,12 @@ export default {
         },
         menus: function () {
             return this.$store.getters.authMenu;
+        },
+        restaurantId() {
+            return this.$store.getters.authRestaurantId;
+        },
+        owner() {
+            return this.$store.getters.authRestaurantOwner;
         },
         sidebar() {
             return this.$store.getters['globalState/lists'].topSidebar;

@@ -6,14 +6,13 @@ use App\Enums\Ask;
 use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Services\AccountEmailService;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Throwable;
@@ -65,20 +64,15 @@ class WorkspaceRegistrationController extends Controller
         ]);
     }
 
-    public function sendVerification(Request $request): JsonResponse
+    public function sendVerification(Request $request, AccountEmailService $emails): JsonResponse
     {
         $user = $this->verificationUser($request);
         if ($user->restaurant_email_verified_at) {
             return response()->json(['message' => 'Your email is already verified.', 'verified' => true]);
         }
 
-        $url = URL::temporarySignedRoute('workspace.email.verify', now()->addHour(), [
-            'user' => $user->id,
-            'email' => sha1($user->email),
-        ]);
-
         try {
-            Mail::raw("Verify your SwiftDinner email address:\n\n".$url, fn ($message) => $message->to($user->email)->subject('Verify your SwiftDinner email'));
+            $emails->sendVerification($user);
         } catch (Throwable $exception) {
             report($exception);
 

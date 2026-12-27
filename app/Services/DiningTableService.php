@@ -3,7 +3,10 @@
 namespace App\Services;
 
 
+use Closure;
 use Exception;
+use App\Billing\Entitlements\EntitlementService;
+use App\Billing\Enums\Limit;
 use App\Models\Branch;
 use App\Models\DiningTable;
 use Illuminate\Support\Str;
@@ -16,6 +19,9 @@ use App\Libraries\QueryExceptionLibrary;
 use Dipokhalder\Settings\Facades\Settings;
 use App\Http\Requests\DiningTableRequest;
 use SimpleSoftwareIO\QrCode\Facades\QrCode;
+use App\Tenancy\RestaurantContext;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
+use Throwable;
 
 class DiningTableService
 {
@@ -27,10 +33,11 @@ class DiningTableService
         'status'
     ];
 
-    public function __construct(EnvEditor $envEditor)
+    public function __construct(EnvEditor $envEditor, private EntitlementService $entitlements, private RestaurantContext $context)
     {
         $this->envService = $envEditor;
     }
+
     /**
      * @throws Exception
      */
@@ -82,7 +89,7 @@ class DiningTableService
 
             $filename = Str::random(10) . '.png';
             $slug     = Str::slug($branch_name . "-" . $request->name);
-            if (app(\App\Tenancy\RestaurantContext::class)->id()) {
+            if ($this->context->id()) {
                 $slug .= '-'.Str::lower(Str::random(10));
             }
             $url      = URL::to('/') . "/menu/" . $slug;
@@ -90,8 +97,11 @@ class DiningTableService
             if (!File::exists(storage_path('app/public/qr_codes/'))) {
                 File::makeDirectory(storage_path('app/public/qr_codes/'));
             }
-            QrCode::format('png')->size(200)->generate($url, storage_path('app/public/qr_codes/' . $filename));
-            return DiningTable::create($request->validated() + ['qr_code' => 'storage/qr_codes/' . $filename, 'slug' => $slug]);
+            return $this->withQrCode($filename, $url, fn () => DiningTable::create(
+                $request->validated() + ['qr_code' => 'storage/qr_codes/' . $filename, 'slug' => $slug]
+            ));
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
@@ -115,13 +125,17 @@ class DiningTableService
                 File::makeDirectory(storage_path('app/public/qr_codes/'));
             }
 
-            if (File::exists($diningTable->qr_code) && !$this->envService->getValue('DEMO')) {
-                File::delete($diningTable->qr_code);
+            $previousCode = $diningTable->qr_code;
+            $diningTable  = $this->withQrCode($filename, $url, fn () => tap($diningTable)->update(
+                $request->validated() + ['qr_code' => 'storage/qr_codes/' . $filename, 'slug' => $slug]
+            ));
+            if (File::exists($previousCode) && !$this->envService->getValue('DEMO')) {
+                File::delete($previousCode);
             }
 
-            QrCode::format('png')->size(200)->generate($url, storage_path('app/public/qr_codes/' . $filename));
-
-            return tap($diningTable)->update($request->validated() + ['qr_code' => 'storage/qr_codes/' . $filename, 'slug' => $slug]);
+            return $diningTable;
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
@@ -155,6 +169,20 @@ class DiningTableService
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
+        }
+    }
+
+    /** Saves the table within its plan limit, and removes the new image again if the table is not saved. */
+    private function withQrCode(string $filename, string $url, Closure $save): DiningTable
+    {
+        $path = storage_path('app/public/qr_codes/' . $filename);
+        QrCode::format('png')->size(200)->generate($url, $path);
+
+        try {
+            return $this->entitlements->guardCapacity($this->context->id(), [Limit::DiningTables], $save);
+        } catch (Throwable $exception) {
+            File::delete($path);
+            throw $exception;
         }
     }
 }

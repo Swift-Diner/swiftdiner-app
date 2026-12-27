@@ -8,7 +8,10 @@ use App\Http\Middleware\Authenticate;
 use Illuminate\Foundation\Application;
 use Illuminate\Database\QueryException;
 use App\Http\Middleware\ApiKeyMiddleware;
+use App\Http\Middleware\PlatformAccess;
+use App\Http\Middleware\RequireFeature;
 use App\Http\Middleware\ResolveRestaurant;
+use App\Http\Middleware\ConsolidateReports;
 use App\Http\Middleware\RestaurantPermission;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Auth\Access\AuthorizationException;
@@ -58,8 +61,17 @@ return Application::configure(basePath: dirname(__DIR__))
             'role_or_permission' => RoleOrPermissionMiddleware::class,
             'localization'       => \App\Http\Middleware\localization::class,
             'installed'          => Installed::class,
+            'feature'            => RequireFeature::class,
+            'platform'           => PlatformAccess::class,
+            'report.branches'    => ConsolidateReports::class,
         ]);
+        // Before route records are loaded, so outsiders cannot tell which platform records exist.
+        $middleware->appendToPriorityList(AuthenticatesRequests::class, PlatformAccess::class);
+        // Restaurant first, then role permission, then what the plan includes.
         $middleware->appendToPriorityList(AuthenticatesRequests::class, ResolveRestaurant::class);
+        $middleware->appendToPriorityList(ResolveRestaurant::class, RestaurantPermission::class);
+        $middleware->appendToPriorityList(RestaurantPermission::class, RequireFeature::class);
+        $middleware->appendToPriorityList(RequireFeature::class, ConsolidateReports::class);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         $exceptions->renderable(function (\Throwable $e, Request $request) {

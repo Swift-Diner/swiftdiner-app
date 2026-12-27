@@ -1,4 +1,5 @@
 import axios from 'axios'
+import orderSubmissionService from '../../../services/orderSubmissionService';
 
 
 export const tableDiningOrder = {
@@ -25,15 +26,11 @@ export const tableDiningOrder = {
     },
     actions: {
         save: function (context, payload) {
-            return new Promise((resolve, reject) => {
-                axios.post("table/dining-order", payload).then((res) => {
-                    if (res.data.receipt_token) {
-                        sessionStorage.setItem(`receipt-${res.data.data.id}`, res.data.receipt_token);
-                    }
-                    resolve(res);
-                }).catch((err) => {
-                    reject(err);
-                });
+            return orderSubmissionService.submit(`table-${payload.dining_table_id}`, 'table/dining-order', payload).then((res) => {
+                if (res.data.receipt_token) {
+                    sessionStorage.setItem(`receipt-${res.data.data.id}`, res.data.receipt_token);
+                }
+                return res;
             });
         },
         show: function (context, payload) {

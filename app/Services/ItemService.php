@@ -6,6 +6,10 @@ namespace App\Services;
 use Exception;
 use App\Enums\Ask;
 use App\Models\Item;
+use App\Billing\Enums\Limit;
+use App\Imports\ItemImport;
+use App\Tenancy\RestaurantContext;
+use App\Billing\Entitlements\EntitlementService;
 use App\Enums\Status;
 use Illuminate\Support\Str;
 use App\Models\ItemVariation;
@@ -15,9 +19,14 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
 use App\Http\Requests\ChangeImageRequest;
+use Illuminate\Http\UploadedFile;
+use Maatwebsite\Excel\Facades\Excel;
+use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class ItemService
 {
+    public function __construct(private EntitlementService $entitlements, private RestaurantContext $context) {}
+
     public $item;
     protected $itemFilter = [
         'name',
@@ -110,13 +119,20 @@ class ItemService
         }
     }
 
+    /** Saves the whole file or, when it would pass the plan's item limit, none of it. */
+    public function import(UploadedFile $file): void
+    {
+        $this->entitlements->guardCapacity($this->context->id(), [Limit::MenuItems],
+            fn () => Excel::import(new ItemImport($file), $file));
+    }
+
     /**
      * @throws Exception
      */
     public function store(ItemRequest $request)
     {
         try {
-            DB::transaction(function () use ($request) {
+            $this->entitlements->guardCapacity($this->context->id(), [Limit::MenuItems], function () use ($request) {
                 $this->item = Item::create($request->validated() + ['slug' => Str::slug($request->name)]);
                 if ($request->image) {
                     $this->item->addMedia($request->image)->toMediaCollection('item');
@@ -126,9 +142,10 @@ class ItemService
                 }
             });
             return $this->item;
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
-            DB::rollBack();
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
         }
     }
@@ -139,7 +156,7 @@ class ItemService
     public function update(ItemRequest $request, Item $item): Item
     {
         try {
-            DB::transaction(function () use ($request, $item) {
+            $this->entitlements->guardCapacity($this->context->id(), [Limit::MenuItems], function () use ($request, $item) {
                 $item->update($request->validated() + ['slug' => Str::slug($request->name)]);
                 if ($request->image) {
                     $item->addMedia($request->image)->toMediaCollection('item');
@@ -174,9 +191,10 @@ class ItemService
                 }
             });
             return Item::find($item->id);
+        } catch (HttpExceptionInterface $exception) {
+            throw $exception;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
-            DB::rollBack();
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
         }
     }

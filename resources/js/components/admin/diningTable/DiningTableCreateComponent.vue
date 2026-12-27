@@ -153,12 +153,9 @@ export default {
                     this.errors = {};
                 }).catch((err) => {
                     this.loading.isActive = false;
-                    if (err.response.data.errors) {
-                        this.errors = err.response.data.errors;
-                    } else {
-                        this.errors = {
-                            name: ["The name has already been taken."]
-                        }
+                    this.errors = err.response?.data?.errors || {};
+                    if (!Object.keys(this.errors).length) {
+                        alertService.error(err.response?.data?.message || 'Could not save the table.');
                     }
                 })
             } catch (err) {
