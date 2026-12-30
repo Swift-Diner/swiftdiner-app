@@ -77,11 +77,9 @@ class PlatformTest extends PaystackTestCase
     public function test_two_step_sign_in_is_optional_and_binding_once_turned_on(): void
     {
         $user = $this->user('first@example.test');
-        $this->artisan('platform:grant-administrator', ['email' => 'first@example.test'])
-            ->expectsConfirmation('Give first@example.test full platform access?', 'yes')->assertSuccessful();
+        $this->artisan('make:admin')->expectsQuestion('Email', 'first@example.test')
+            ->expectsConfirmation('first already uses first@example.test. Give this account full platform access?', 'yes')->assertSuccessful();
         $this->assertStringStartsWith('console:', PlatformAuditLog::sole()->actor_label);
-        $this->artisan('platform:grant-administrator', ['email' => 'owner@example.test'])->assertFailed();
-        $this->artisan('platform:grant-administrator', ['email' => $this->user('unverified@example.test', false)->email])->assertFailed();
 
         // Without it, every action the role allows works, including while a set-up is unfinished.
         $suspend = "/api/platform/restaurants/{$this->restaurant->id}/suspend";
@@ -127,6 +125,37 @@ class PlatformTest extends PaystackTestCase
         $this->postJson($suspend, self::REASON)->assertOk();
         $this->postJson('/api/platform/mfa/verify', ['code' => $recovery[2]])->assertStatus(422);
         $this->assertNotSame($secret, $this->postJson('/api/platform/mfa/enrol', ['password' => 'example-password'])->assertOk()->json('secret'));
+    }
+
+    public function test_make_admin_creates_an_administrator_without_an_account(): void
+    {
+        [$password, $repeat] = ['Password, at least 8 characters', 'Repeat the password'];
+        $this->artisan('make:admin', ['--no-interaction' => true])->assertFailed();
+        $this->assertSame(0, PlatformStaff::count());
+
+        // Every answer is asked for again until it is valid.
+        $this->artisan('make:admin')->expectsQuestion('Email', 'not-an-address')->expectsQuestion('Email', 'Boss@Example.test')
+            ->expectsQuestion('Name', '')->expectsQuestion('Name', 'Bo Boss')->expectsQuestion($password, 'short')
+            ->expectsQuestion($password, 'chosen-password')->expectsQuestion($repeat, 'another-password')
+            ->expectsQuestion($password, 'chosen-password')->expectsQuestion($repeat, 'chosen-password')->assertSuccessful();
+        $this->assertSame(['staff.assigned', 'user.created'], PlatformAuditLog::pluck('action')->sort()->values()->all());
+        $this->assertStringNotContainsString('chosen-password', PlatformAuditLog::all()->toJson());
+        $login = $this->postJson('/api/auth/login', ['email' => 'boss@example.test', 'password' => 'chosen-password'])->assertCreated()
+            ->assertJsonPath('platform_staff', true)->assertJsonPath('restaurants', [])->assertJsonPath('legacy_dashboard', false);
+        $this->withToken($login->json('token'))->getJson('/api/platform/staff')->assertOk();
+        $this->postJson('/api/auth/signup/workspace', ['name' => 'Copy', 'email' => 'BOSS@example.test', 'password' => 'example-password', 'password_confirmation' => 'example-password'])->assertStatus(422);
+
+        // An address that is taken never gets a second account, and an existing one keeps its password.
+        $owner = 'owner already uses owner@example.test. Give this account full platform access?';
+        $this->artisan('make:admin')->expectsQuestion('Email', 'owner@example.test')->expectsConfirmation($owner, 'no')->assertFailed();
+        $this->assertSame(1, PlatformStaff::count());
+        $this->artisan('make:admin')->expectsQuestion('Email', 'owner@example.test')->expectsConfirmation($owner, 'yes')->assertSuccessful();
+        $this->user('unverified@example.test', false);
+        $this->user('gone@example.test')->delete();
+        foreach (['unverified@example.test', 'gone@example.test'] as $email) {
+            $this->artisan('make:admin')->expectsQuestion('Email', $email)->assertFailed();
+        }
+        $this->assertSame(2, PlatformStaff::count());
     }
 
     public function test_wrong_codes_lock_the_check(): void
