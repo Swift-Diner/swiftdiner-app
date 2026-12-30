@@ -1,0 +1,311 @@
+{
+  "_DialogComponent-BMbWauYM.js": {
+    "file": "assets/DialogComponent-BMbWauYM.js",
+    "name": "DialogComponent",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_PlatformActionComponent-BLsLxbqO.js": {
+    "file": "assets/PlatformActionComponent-BLsLxbqO.js",
+    "name": "PlatformActionComponent",
+    "imports": [
+      "resources/js/app.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "_PlatformListComponent-CVT3tVi6.js": {
+    "file": "assets/PlatformListComponent-CVT3tVi6.js",
+    "name": "PlatformListComponent",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_PlatformMfaComponent-BDIWfq0L.js": {
+    "file": "assets/PlatformMfaComponent-BDIWfq0L.js",
+    "name": "PlatformMfaComponent",
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "_labels-7L5ii_4_.js": {
+    "file": "assets/labels-7L5ii_4_.js",
+    "name": "labels"
+  },
+  "resources/css/app.css": {
+    "file": "assets/app-BN-Py2aG.css",
+    "src": "resources/css/app.css",
+    "isEntry": true
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-D7wNtLRa.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true,
+    "dynamicImports": [
+      "resources/js/components/frontend/auth/WorkspaceEmailVerificationComponent.vue",
+      "resources/js/components/admin/settings/RestaurantOperationsComponent.vue",
+      "resources/js/components/admin/billing/BillingComponent.vue",
+      "resources/js/components/admin/billing/BillingOverviewComponent.vue",
+      "resources/js/components/admin/billing/BillingChangeComponent.vue",
+      "resources/js/components/admin/billing/BillingCheckoutComponent.vue",
+      "resources/js/components/platform/PlatformOverviewComponent.vue",
+      "resources/js/components/platform/PlatformRestaurantsComponent.vue",
+      "resources/js/components/platform/PlatformUsersComponent.vue",
+      "resources/js/components/platform/PlatformSubscriptionsComponent.vue",
+      "resources/js/components/platform/PlatformPaymentsComponent.vue",
+      "resources/js/components/platform/PlatformCheckoutsComponent.vue",
+      "resources/js/components/platform/PlatformPlansComponent.vue",
+      "resources/js/components/platform/PlatformEventsComponent.vue",
+      "resources/js/components/platform/PlatformStaffComponent.vue",
+      "resources/js/components/platform/PlatformAuditComponent.vue",
+      "resources/js/components/platform/PlatformSecurityComponent.vue",
+      "resources/js/components/platform/PlatformSettingsComponent.vue",
+      "resources/js/components/platform/PlatformComponent.vue",
+      "resources/js/components/platform/PlatformUserComponent.vue",
+      "resources/js/components/platform/PlatformRestaurantComponent.vue",
+      "resources/js/components/admin/restaurants/RestaurantCreateComponent.vue",
+      "resources/js/components/admin/restaurants/RestaurantInvitationsComponent.vue"
+    ],
+    "css": [
+      "assets/app-cDprsbjA.css"
+    ]
+  },
+  "resources/js/components/admin/billing/BillingChangeComponent.vue": {
+    "file": "assets/BillingChangeComponent-AwwofMaV.js",
+    "name": "BillingChangeComponent",
+    "src": "resources/js/components/admin/billing/BillingChangeComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/admin/billing/BillingCheckoutComponent.vue": {
+    "file": "assets/BillingCheckoutComponent-BJ8MAjtd.js",
+    "name": "BillingCheckoutComponent",
+    "src": "resources/js/components/admin/billing/BillingCheckoutComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/admin/billing/BillingComponent.vue": {
+    "file": "assets/BillingComponent-BBhsxcDa.js",
+    "name": "BillingComponent",
+    "src": "resources/js/components/admin/billing/BillingComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/admin/billing/BillingOverviewComponent.vue": {
+    "file": "assets/BillingOverviewComponent-CsUey5yv.js",
+    "name": "BillingOverviewComponent",
+    "src": "resources/js/components/admin/billing/BillingOverviewComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "resources/js/components/admin/restaurants/RestaurantCreateComponent.vue": {
+    "file": "assets/RestaurantCreateComponent-YLeI6xix.js",
+    "name": "RestaurantCreateComponent",
+    "src": "resources/js/components/admin/restaurants/RestaurantCreateComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/admin/restaurants/RestaurantInvitationsComponent.vue": {
+    "file": "assets/RestaurantInvitationsComponent-CHtqphuo.js",
+    "name": "RestaurantInvitationsComponent",
+    "src": "resources/js/components/admin/restaurants/RestaurantInvitationsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/admin/settings/RestaurantOperationsComponent.vue": {
+    "file": "assets/RestaurantOperationsComponent-WgM9pbr3.js",
+    "name": "RestaurantOperationsComponent",
+    "src": "resources/js/components/admin/settings/RestaurantOperationsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/frontend/auth/WorkspaceEmailVerificationComponent.vue": {
+    "file": "assets/WorkspaceEmailVerificationComponent-C9-8JdIN.js",
+    "name": "WorkspaceEmailVerificationComponent",
+    "src": "resources/js/components/frontend/auth/WorkspaceEmailVerificationComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformAuditComponent.vue": {
+    "file": "assets/PlatformAuditComponent-C3wC_YWE.js",
+    "name": "PlatformAuditComponent",
+    "src": "resources/js/components/platform/PlatformAuditComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformListComponent-CVT3tVi6.js",
+      "_labels-7L5ii_4_.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformCheckoutsComponent.vue": {
+    "file": "assets/PlatformCheckoutsComponent-BYoCfUTt.js",
+    "name": "PlatformCheckoutsComponent",
+    "src": "resources/js/components/platform/PlatformCheckoutsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformListComponent-CVT3tVi6.js",
+      "_labels-7L5ii_4_.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformComponent.vue": {
+    "file": "assets/PlatformComponent-C16pJcnf.js",
+    "name": "PlatformComponent",
+    "src": "resources/js/components/platform/PlatformComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformMfaComponent-BDIWfq0L.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformEventsComponent.vue": {
+    "file": "assets/PlatformEventsComponent-Bo8wYONg.js",
+    "name": "PlatformEventsComponent",
+    "src": "resources/js/components/platform/PlatformEventsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformActionComponent-BLsLxbqO.js",
+      "_PlatformListComponent-CVT3tVi6.js",
+      "_labels-7L5ii_4_.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformOverviewComponent.vue": {
+    "file": "assets/PlatformOverviewComponent-DSby35w1.js",
+    "name": "PlatformOverviewComponent",
+    "src": "resources/js/components/platform/PlatformOverviewComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_labels-7L5ii_4_.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformPaymentsComponent.vue": {
+    "file": "assets/PlatformPaymentsComponent-Mt0lUTN5.js",
+    "name": "PlatformPaymentsComponent",
+    "src": "resources/js/components/platform/PlatformPaymentsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformListComponent-CVT3tVi6.js",
+      "_labels-7L5ii_4_.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformPlansComponent.vue": {
+    "file": "assets/PlatformPlansComponent-B_eAOQmW.js",
+    "name": "PlatformPlansComponent",
+    "src": "resources/js/components/platform/PlatformPlansComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_DialogComponent-BMbWauYM.js",
+      "_PlatformActionComponent-BLsLxbqO.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformRestaurantComponent.vue": {
+    "file": "assets/PlatformRestaurantComponent-Bp0JpCHT.js",
+    "name": "PlatformRestaurantComponent",
+    "src": "resources/js/components/platform/PlatformRestaurantComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformActionComponent-BLsLxbqO.js",
+      "_labels-7L5ii_4_.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformRestaurantsComponent.vue": {
+    "file": "assets/PlatformRestaurantsComponent-BxVglYpZ.js",
+    "name": "PlatformRestaurantsComponent",
+    "src": "resources/js/components/platform/PlatformRestaurantsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformListComponent-CVT3tVi6.js",
+      "_labels-7L5ii_4_.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformSecurityComponent.vue": {
+    "file": "assets/PlatformSecurityComponent-B56biqhb.js",
+    "name": "PlatformSecurityComponent",
+    "src": "resources/js/components/platform/PlatformSecurityComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_PlatformActionComponent-BLsLxbqO.js",
+      "_PlatformMfaComponent-BDIWfq0L.js",
+      "resources/js/app.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformSettingsComponent.vue": {
+    "file": "assets/PlatformSettingsComponent-C17mO2Ww.js",
+    "name": "PlatformSettingsComponent",
+    "src": "resources/js/components/platform/PlatformSettingsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformStaffComponent.vue": {
+    "file": "assets/PlatformStaffComponent-DsMB65jR.js",
+    "name": "PlatformStaffComponent",
+    "src": "resources/js/components/platform/PlatformStaffComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformActionComponent-BLsLxbqO.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformSubscriptionsComponent.vue": {
+    "file": "assets/PlatformSubscriptionsComponent-_-3W9T1R.js",
+    "name": "PlatformSubscriptionsComponent",
+    "src": "resources/js/components/platform/PlatformSubscriptionsComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformListComponent-CVT3tVi6.js",
+      "_labels-7L5ii_4_.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformUserComponent.vue": {
+    "file": "assets/PlatformUserComponent-hJDiw7GJ.js",
+    "name": "PlatformUserComponent",
+    "src": "resources/js/components/platform/PlatformUserComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "resources/js/app.js",
+      "_PlatformActionComponent-BLsLxbqO.js",
+      "_DialogComponent-BMbWauYM.js"
+    ]
+  },
+  "resources/js/components/platform/PlatformUsersComponent.vue": {
+    "file": "assets/PlatformUsersComponent-b5Y4acny.js",
+    "name": "PlatformUsersComponent",
+    "src": "resources/js/components/platform/PlatformUsersComponent.vue",
+    "isDynamicEntry": true,
+    "imports": [
+      "_PlatformListComponent-CVT3tVi6.js",
+      "resources/js/app.js"
+    ]
+  }
+}
