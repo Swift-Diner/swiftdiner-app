@@ -60,6 +60,6 @@ class StaffController extends PlatformController
     {
         $this->directory->resetMfa($staff, $this->reason($request));
 
-        return response()->json(['message' => 'Authenticator reset. They will set it up again at their next sign-in.']);
+        return response()->json(['message' => 'Two-step sign-in is off for them, and they were signed out everywhere.']);
     }
 }

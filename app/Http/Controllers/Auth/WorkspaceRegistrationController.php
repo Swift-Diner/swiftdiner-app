@@ -7,49 +7,19 @@ use App\Enums\Status;
 use App\Http\Controllers\Controller;
 use App\Models\User;
 use App\Services\AccountEmailService;
-use Illuminate\Database\UniqueConstraintViolationException;
+use App\Services\WorkspaceAccountService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
-use Illuminate\Validation\ValidationException;
 use Throwable;
 
 class WorkspaceRegistrationController extends Controller
 {
-    public function register(Request $request): JsonResponse
+    public function register(Request $request, WorkspaceAccountService $accounts): JsonResponse
     {
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:190'],
-            'email' => ['required', 'email', 'max:254'],
-            'password' => ['required', 'string', 'min:8', 'max:72', 'confirmed'],
-        ]);
-        $email = Str::lower($data['email']);
-        $duplicate = fn () => ValidationException::withMessages(['email' => 'An account already uses this email address. Sign in to continue.']);
-
-        try {
-            DB::transaction(function () use ($email, $data, $duplicate) {
-                if (User::withTrashed()->whereRaw('LOWER(email) = ?', [$email])->exists()) {
-                    throw $duplicate();
-                }
-
-                $user = new User([
-                    'name' => $data['name'],
-                    'username' => Str::slug($data['name']).'-'.Str::lower(Str::random(8)),
-                    'email' => $email,
-                    'password' => Hash::make($data['password']),
-                    'is_guest' => Ask::NO,
-                    'status' => Status::ACTIVE,
-                ]);
-                $user->workspace_registered = true;
-                $user->save();
-                DB::table('workspace_email_addresses')->insert(['email' => $email, 'user_id' => $user->id]);
-            });
-        } catch (UniqueConstraintViolationException) {
-            throw $duplicate();
-        }
+        $rules = WorkspaceAccountService::RULES;
+        $data = $request->validate(['password' => [...$rules['password'], 'confirmed']] + $rules);
+        $accounts->create($data['name'], $data['email'], $data['password']);
 
         return response()->json(['message' => 'Account created. Sign in to verify your email.'], 201);
     }
