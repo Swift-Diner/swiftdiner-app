@@ -76,7 +76,7 @@ class LanguageService
                 }
             }
 
-            $language = Language::create($request->validated());
+            $language = Language::create($request->safe()->except('image'));
             if ($request->image) {
                 $language->addMediaFromRequest('image')->toMediaCollection('language');
             }
@@ -94,7 +94,7 @@ class LanguageService
     public function update(LanguageRequest $request, Language $language): Language
     {
         try {
-            $language->update($request->validated());
+            $language->update($request->safe()->except('image'));
             if ($request->image) {
                 $language->clearMediaCollection('language');
                 $language->addMediaFromRequest('image')->toMediaCollection('language');
@@ -113,7 +113,7 @@ class LanguageService
     {
         try {
             if (Settings::group('site')->get("site_default_language") != $language->id) {
-                if (!env('DEMO') && $language->id !== 1) {
+                if (!env('DEMO') && $language->id !== 1 && preg_match('/\A[a-zA-Z0-9_-]+\z/', $language->code)) {
                     AppLibrary::deleteDir(base_path("lang/{$language->code}"));
                     if (file_exists(base_path("resources/js/languages/{$language->code}.json"))) {
                         unlink(base_path("resources/js/languages/{$language->code}.json"));
@@ -149,6 +149,9 @@ class LanguageService
     public function fileList(Language $language): \Vanilla\Support\Collection|\IlluminateAgnostic\Str\Support\Collection|\IlluminateAgnostic\Collection\Support\Collection|\IlluminateAgnostic\StrAgnostic\Str\Support\Collection|\IlluminateAgnostic\ArrAgnostic\Arr\Support\Collection|\Illuminate\Support\Collection|\IlluminateAgnostic\Arr\Support\Collection
     {
         try {
+            if (!preg_match('/\A[a-zA-Z0-9_-]+\z/', $language->code)) {
+                return collect();
+            }
             $i     = 0;
             $array = [];
 
@@ -164,7 +167,7 @@ class LanguageService
                 $files = scandir(base_path("lang/{$language->code}"));
                 if (count($files) > 2) {
                     foreach ($files as $file) {
-                        if ($file != '.' && $file != '..') {
+                        if (preg_match('/\A[a-zA-Z0-9_-]+\.php\z/', $file)) {
                             $array[$i] = (object)[
                                 'path' => base_path("lang/{$language->code}/{$file}"),
                                 'name' => $file
@@ -182,44 +185,56 @@ class LanguageService
     }
 
 
-    public function fileText(LanguageFileTextGetRequest $request)
+    public function fileText(LanguageFileTextGetRequest $request): array
     {
-        if (file_exists($request->path)) {
-            $explodeName = explode('.', $request->name);
-            if ($explodeName > 0) {
-                if ($explodeName[1] == 'json') {
-                    include($request->path);
-                } else {
-                    return include($request->path);
-                }
+        return $this->readTranslation($this->translationPath($request->path, $request->name));
+    }
+
+    public function fileTextStore(Request $request): void
+    {
+        $input = $request->validate([
+            'x_language_file_name' => ['required', 'string'],
+            'x_language_file_path' => ['required', 'string'],
+        ]);
+        $path = $this->translationPath($input['x_language_file_path'], $input['x_language_file_name']);
+        $content = $this->readTranslation($path);
+        $changes = $request->except(array_keys($input));
+        array_walk_recursive($content, function (&$value) use ($changes) {
+            if (is_string($value) && is_string($replacement = $changes[str_replace(' ', '_', $value)] ?? null)) {
+                $value = $replacement;
             }
+        });
+
+        $translation = str_ends_with($path, '.json')
+            ? json_encode($content, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+            : '<?php'."\n\nreturn ".var_export($content, true).";";
+        \Illuminate\Support\Facades\File::replace($path, $translation."\n");
+        if (function_exists('opcache_invalidate') && str_ends_with($path, '.php')) {
+            opcache_invalidate($path, true);
         }
     }
 
-    /**
-     * @throws Exception
-     */
-    public function fileTextStore(Request $request): void
+    private function readTranslation(string $path): array
     {
-        try {
-            $file        = fopen($request->x_language_file_path, "rw");
-            $fileContent = file_get_contents($request->x_language_file_path);
-            foreach ($request->all() as $key => $value) {
-                if ($key != 'x_language_file_path' && $key != 'x_language_file_name') {
-                    $key = str_replace('_', ' ', $key);
-                    if (strpos($fileContent, "'" . $key . "'") !== false) {
-                        $fileContent = str_replace("'" . $key . "'", "\"{$value}\"", $fileContent);
-                    } elseif (strpos($fileContent, "\"{$key}\"") !== false) {
-                        $fileContent = str_replace("\"{$key}\"", "\"{$value}\"", $fileContent);
-                    }
-                }
-            }
+        return str_ends_with($path, '.json') ? json_decode(file_get_contents($path), true, flags: JSON_THROW_ON_ERROR) : require $path;
+    }
 
-            file_put_contents($request->x_language_file_path, $fileContent);
-            fclose($file);
-        } catch (Exception $exception) {
-            Log::info($exception->getMessage());
-            throw new Exception(QueryExceptionLibrary::message($exception), 422);
+    private function translationPath(string $path, string $name): string
+    {
+        $resolved = realpath($path);
+        $js = preg_match('/\A([a-zA-Z0-9_-]+)\.json\z/', $name, $matches)
+            && $resolved === base_path("resources/js/languages/{$name}")
+            && Language::where('code', $matches[1])->exists();
+        if ($js) {
+            return $resolved;
         }
+
+        $code = basename(dirname($path));
+        if ($resolved && preg_match('/\A[a-zA-Z0-9_-]+\.php\z/', $name) && preg_match('/\A[a-zA-Z0-9_-]+\z/', $code)
+            && $resolved === base_path("lang/{$code}/{$name}") && Language::where('code', $code)->exists()) {
+            return $resolved;
+        }
+
+        throw new Exception('Choose a translation file for an installed language.', 422);
     }
 }

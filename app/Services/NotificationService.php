@@ -44,13 +44,16 @@ class NotificationService
             if (!$this->envService->getValue('DEMO')) {
 
                 AppLibrary::fcmDataBind($request);
-                Settings::group('notification')->set($request->validated());
+                Settings::group('notification')->set($request->safe()->except('notification_fcm_json_file') + [
+                    'notification_fcm_json_file' => '',
+                ]);
 
                 if ($request->notification_fcm_json_file) {
                     $newFilename = 'service-account-file' . '.' . $request->file('notification_fcm_json_file')->getClientOriginalExtension();
                     $setting = NotificationSetting::where('key', 'notification_fcm_json_file')->first();
-                    $setting->clearMediaCollection('notification-file');
-                    $setting->addMedia($request->file('notification_fcm_json_file'))->usingFileName($newFilename)->toMediaCollection('notification-file');
+                    $media = $setting->addMedia($request->file('notification_fcm_json_file'))->usingFileName($newFilename)
+                        ->toMediaCollection('notification-file', 'local');
+                    $setting->clearMediaCollectionExcept('notification-file', $media);
                 }
                 return $this->list();
             } else {

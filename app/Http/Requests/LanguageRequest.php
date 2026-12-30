@@ -32,7 +32,8 @@ class LanguageRequest extends FormRequest
                 Rule::unique("languages", "name")->ignore($this->route('language.id'))
             ],
 
-            'code'   => ['required', 'string', 'max:20'],
+            'code'   => ['required', 'string', 'max:20', 'regex:/\A[a-zA-Z0-9_-]+\z/', Rule::unique('languages', 'code')->ignore($this->route('language')?->id)],
+            'image' => ['nullable', 'image', 'max:2048'],
             'display_mode'  => ['required', 'numeric', 'max:24'],
             'status' => ['required', 'numeric', 'max:24'],
         ];

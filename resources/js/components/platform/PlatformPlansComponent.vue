@@ -4,12 +4,12 @@
         <p v-if="!catalogue && !error" class="db-card p-5 text-sm" role="status">Loading…</p>
         <div v-if="catalogue" class="grid grid-cols-1 gap-5">
             <p class="text-sm">Published versions never change. To change a price or limit, draft a new version. New customers get the newest published version, and current subscribers keep theirs until you move them.</p>
-            <section v-for="plan in catalogue.plans" :key="plan.id" class="db-card">
-                <header class="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
-                    <h2 class="flex items-center gap-3 text-lg font-semibold text-heading">{{ plan.name }} <span v-if="plan.retired_at" class="db-badge red">Retired</span></h2>
+            <section v-for="plan in catalogue.plans" :key="plan.id" class="db-card min-w-0">
+                <header class="db-card-header !items-start sm:!items-center">
+                    <h2 class="db-card-title flex flex-wrap items-center gap-3">{{ plan.name }} <span v-if="plan.retired_at" class="db-badge red">Retired</span></h2>
                     <div v-if="!plan.retired_at" class="flex flex-wrap gap-3">
-                        <button v-if="can('draft') && !plan.versions.some(isDraft)" type="button" class="db-btn border border-slate-300 bg-white text-heading" :disabled="busy" @click="draft(plan)">Draft new version</button>
-                        <button v-if="can('publish')" type="button" class="db-btn text-red-700" @click="action = { title: 'Retire plan', danger: true, url: `plans/${plan.id}/retire`, text: `${plan.name} can no longer be bought. Current subscribers keep it.` }">Retire</button>
+                        <button v-if="can('draft') && !plan.versions.some(isDraft)" type="button" class="db-btn-outline primary" :disabled="busy" @click="draft(plan)">Draft new version</button>
+                        <button v-if="can('publish')" type="button" class="db-btn-outline danger" @click="action = { title: 'Retire plan', danger: true, url: `plans/${plan.id}/retire`, text: `${plan.name} can no longer be bought. Current subscribers keep it.` }">Retire</button>
                     </div>
                 </header>
                 <div class="db-table-responsive">
@@ -57,7 +57,7 @@
                 </li>
             </ul>
             <div class="mt-4 flex justify-end gap-3">
-                <button type="button" class="db-btn text-heading" @click="migration = null">Close</button>
+                <button type="button" class="db-btn-outline" @click="migration = null">Close</button>
                 <button v-if="migration.eligible" type="button" class="db-btn bg-primary text-white" @click="approve">Continue</button>
             </div>
         </DialogComponent>

@@ -8,7 +8,6 @@ use App\Tenancy\RestaurantAccess;
 use App\Tenancy\RestaurantContext;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
-use Dipokhalder\Settings\Facades\Settings;
 use App\Libraries\QueryExceptionLibrary;
 
 class DefaultAccessService
@@ -30,7 +29,7 @@ class DefaultAccessService
                     $array[$default->name] = $default->default_id;
                 }
             }
-            $array['branch_id'] ??= Auth::user()?->branch_id ?: Settings::group('site')->get('site_default_branch');
+            $array['branch_id'] ??= Auth::user()?->branch_id ?: app(RestaurantContext::class)->site('site_default_branch');
             return $array;
         } catch (Exception $exception) {
             Log::info($exception->getMessage());

@@ -4,22 +4,15 @@ namespace App\Services;
 
 
 use Exception;
+use App\Models\Restaurant;
 use App\Models\ThemeSetting;
 use App\Http\Requests\ThemeRequest;
 use Illuminate\Support\Facades\Log;
-use Dipokhalder\EnvEditor\EnvEditor;
 use App\Libraries\QueryExceptionLibrary;
 use Dipokhalder\Settings\Facades\Settings;
 
 class ThemeService
 {
-    public $envService;
-
-    public function __construct(EnvEditor $envEditor)
-    {
-        $this->envService = $envEditor;
-    }
-
     /**
      * @throws Exception
      */
@@ -36,30 +29,35 @@ class ThemeService
     /**
      * @throws Exception
      */
-    public function update(ThemeRequest $request)
+    public function update(ThemeRequest $request, ?Restaurant $restaurant = null)
     {
 
         try {
-            Settings::group('theme')->set($request->validated());
-            if ($request->theme_logo) {
-                $setting = ThemeSetting::where('key', 'theme_logo')->first();
-                $setting->clearMediaCollection('theme-logo');
-                $setting->addMediaFromRequest('theme_logo')->toMediaCollection('theme-logo');
+            foreach ($request->safe()->only(['theme_logo', 'theme_favicon_logo', 'theme_footer_logo']) as $field => $file) {
+                if (!$file) {
+                    continue;
+                }
+                $collection = str_replace('_', '-', $field);
+                $this->settings($restaurant)->set($field, '');
+                $images = $restaurant ? ThemeSetting::ownedByRestaurant($restaurant) : ThemeSetting::query();
+                $setting = $images->where('group', 'theme')->where('key', $field)->firstOrFail();
+                $media = $setting->addMedia($file)->toMediaCollection($collection);
+                $setting->clearMediaCollectionExcept($collection, $media);
             }
-            if ($request->theme_favicon_logo) {
-                $setting = ThemeSetting::where('key', 'theme_favicon_logo')->first();
-                $setting->clearMediaCollection('theme-favicon-logo');
-                $setting->addMediaFromRequest('theme_favicon_logo')->toMediaCollection('theme-favicon-logo');
-            }
-            if ($request->theme_footer_logo) {
-                $setting = ThemeSetting::where('key', 'theme_footer_logo')->first();
-                $setting->clearMediaCollection('theme-footer-logo');
-                $setting->addMediaFromRequest('theme_footer_logo')->toMediaCollection('theme-footer-logo');
+            if ($color = $request->validated('theme_primary_color')) {
+                $this->settings($restaurant)->set('theme_primary_color', ThemeSetting::primaryColor($color));
             }
             return $this->list();
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
         }
+    }
+
+    private function settings(?Restaurant $restaurant): \Dipokhalder\Settings\Settings
+    {
+        $settings = Settings::group('theme');
+
+        return $restaurant ? $settings->for($restaurant) : $settings;
     }
 }

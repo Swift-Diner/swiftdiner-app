@@ -1,8 +1,8 @@
 <template>
     <LoadingComponent :props="loading" />
-    <section class="pt-8 pb-16">
-        <div class="container max-w-[360px] py-6 p-4 mb-6 sm:px-6 shadow-xs rounded-2xl bg-white">
-            <h2 class="capitalize mb-6 text-center text-[22px] font-semibold leading-[34px] text-heading">
+    <section class="auth-page">
+        <div class="auth-card mb-6">
+            <h2 class="auth-title">
                 {{ registering ? 'Create an account' : $t('label.welcome_back') }}
             </h2>
             <div v-if="errors.validation"
@@ -17,13 +17,13 @@
                 <div v-if="registering" class="mb-4">
                     <label for="registerName" class="text-sm mb-1 text-heading">Full name</label>
                     <input id="registerName" v-model="name" required autocomplete="name"
-                        class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]">
+                        class="auth-input">
                     <small v-if="errors.name" class="db-field-alert">{{ errors.name[0] }}</small>
                 </div>
                 <div class="mb-4">
                     <label for="formEmail" class="text-sm capitalize mb-1 text-heading">{{ $t('label.email') }}</label>
                     <input type="text" :class="errors.email ? 'invalid' : ''" v-model="form.email"
-                        class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]" id="formEmail">
+                        class="auth-input" id="formEmail">
                     <small class="db-field-alert" v-if="errors.email">{{ errors.email[0] }}</small>
                 </div>
                 <div class="mb-4">
@@ -31,14 +31,14 @@
                         $t('label.password')
                         }}</label>
                     <input autocomplete="off" type="password" :class="errors.password ? 'invalid' : ''"
-                        v-model="form.password" class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]"
+                        v-model="form.password" class="auth-input"
                         id="formPassword">
                     <small class="db-field-alert" v-if="errors.password">{{ errors.password[0] }}</small>
                 </div>
                 <div v-if="registering" class="mb-4">
                     <label for="registerConfirm" class="text-sm mb-1 text-heading">Confirm password</label>
                     <input id="registerConfirm" v-model="confirmation" type="password" required minlength="8" autocomplete="new-password"
-                        class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]">
+                        class="auth-input">
                 </div>
                 <div v-if="!registering" class="flex items-center justify-between mb-6">
                     <div class="db-field-checkbox p-0">
@@ -57,7 +57,7 @@
                     </router-link>
                 </div>
                 <button type="submit"
-                    class="w-full h-12 text-center capitalize font-medium rounded-3xl mb-6 text-white bg-primary">
+                    class="auth-primary mb-6">
                     {{ registering ? 'Create account' : $t('button.login') }}
                 </button>
             </form>
@@ -71,7 +71,7 @@
         </div>
 
         <div v-if="demo === 'true' || demo === 'TRUE' || demo === 'True' || demo === '1' || demo === 1"
-            class="container max-w-[360px] py-6 p-4 sm:px-6 shadow-xs rounded-2xl bg-white">
+            class="auth-card">
             <h2 class="mb-6 text-center text-lg font-medium text-heading">{{ $t('message.for_quick_demo') }}</h2>
             <nav class="grid grid-cols-2 gap-3">
                 <button @click.prevent="setupCredit('admin')"

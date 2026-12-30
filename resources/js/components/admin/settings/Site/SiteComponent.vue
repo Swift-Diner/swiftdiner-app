@@ -6,7 +6,9 @@
             <h3 class="db-card-title">{{ $t('menu.site') }}</h3>
         </div>
         <div class="db-card-body">
-            <form @submit.prevent="save">
+            <p v-if="loadError" class="text-sm text-red-700" role="alert">{{ loadError }}</p>
+            <button v-if="loadError && !ready" type="button" class="db-btn mt-3 bg-primary text-white" @click="loadInfo">Try again</button>
+            <form v-if="ready" @submit.prevent="save">
                 <div class="form-row">
                     <div class="form-col-12 sm:form-col-6">
                         <label for="site_date_format" class="db-field-title required">{{
@@ -50,20 +52,6 @@
                         }}</small>
                     </div>
 
-                    <div class="form-col-12 sm:form-col-6">
-                        <label for="site_default_branch" class="db-field-title required">{{
-                            $t("label.default_branch")
-                        }}</label>
-
-                        <vue-select class="db-field-control f-b-custom-select" id="site_default_branch"
-                            v-bind:class="errors.site_default_branch ? 'invalid' : ''"
-                            v-model="form.site_default_branch" :options="branches" label-by="name" value-by="id"
-                            :closeOnSelect="true" :searchable="true" :clearOnClose="true" placeholder="--"
-                            search-placeholder="--" />
-                        <small class="db-field-alert" v-if="errors.site_default_branch">{{
-                            errors.site_default_branch[0]
-                        }}</small>
-                    </div>
                     <div class="form-col-12 sm:form-col-6">
                         <label for="site_default_language" class="db-field-title required">{{
                             $t("label.default_language")
@@ -366,26 +354,9 @@ export default {
             loading: {
                 isActive: false
             },
-            form: {
-                site_date_format: null,
-                site_time_format: null,
-                site_default_timezone: null,
-                site_default_branch: null,
-                site_default_currency: null,
-                site_default_currency_symbol: null,
-                site_default_language: null,
-                site_language_switch: null,
-                site_app_debug: null,
-                site_currency_position: null,
-                site_email_verification: null,
-                site_phone_verification: null,
-                site_digit_after_decimal_point: null,
-                site_google_map_key: null,
-                site_copyright: null,
-                site_online_payment_gateway: null,
-                site_default_sms_gateway: null,
-                site_food_preparation_time: null,
-            },
+            ready: false,
+            loadError: "",
+            form: {},
             enums: {
                 dateFormatEnum: dateFormatEnum,
                 timeFormatEnum: timeFormatEnum,
@@ -398,9 +369,6 @@ export default {
     computed: {
         timezones: function () {
             return this.$store.getters['timezone/lists'];
-        },
-        branches: function () {
-            return this.$store.getters['branch/lists'];
         },
         currencies: function () {
             return this.$store.getters['currency/lists'];
@@ -419,85 +387,53 @@ export default {
         floatNumber(e) {
             return appService.floatNumber(e);
         },
-        loadInfo: async function () {
+        async loadInfo() {
+            this.loading.isActive = true;
+            this.loadError = "";
+            const active = { order_column: 'id', order_type: 'asc', status: statusEnum.ACTIVE };
             try {
-                this.loading.isActive = true;
-                await this.$store.dispatch("smsGateway/lists", {
-                    status: statusEnum.ACTIVE
-                });
-                this.$store.dispatch('timezone/lists');
-                await this.$store.dispatch('branch/lists', {
-                    order_column: 'id',
-                    order_type: 'asc',
-                    status: statusEnum.ACTIVE
-                });
-                await this.$store.dispatch('currency/lists', {
-                    order_column: 'id',
-                    order_type: 'asc',
-                    status: statusEnum.ACTIVE
-                });
-                await this.$store.dispatch('language/lists', {
-                    order_column: 'id',
-                    order_type: 'asc',
-                    status: statusEnum.ACTIVE
-                });
-
-                this.list();
-
-            } catch (err) {
+                const [response] = await Promise.all([
+                    this.$store.dispatch('site/lists'),
+                    this.$store.dispatch('smsGateway/lists', active),
+                    this.$store.dispatch('timezone/lists', 'platform/settings/timezones'),
+                    this.$store.dispatch('currency/lists', active),
+                    this.$store.dispatch('language/lists', active),
+                ]);
+                this.applySettings(response.data.data);
+                this.ready = true;
+            } catch (error) {
+                this.loadError = error.response?.data?.message || "Site settings could not be loaded.";
+            } finally {
                 this.loading.isActive = false;
             }
         },
-        list: function () {
-            this.loading.isActive = true;
-            this.$store.dispatch('site/lists').then(res => {
-                this.form = {
-                    site_date_format: res.data.data.site_date_format,
-                    site_time_format: res.data.data.site_time_format,
-                    site_default_timezone: res.data.data.site_default_timezone,
-                    site_default_branch: res.data.data.site_default_branch,
-                    site_default_currency: res.data.data.site_default_currency,
-                    site_default_currency_symbol: res.data.data.site_default_currency_symbol,
-                    site_default_language: res.data.data.site_default_language,
-                    site_language_switch: res.data.data.site_language_switch,
-                    site_app_debug: res.data.data.site_app_debug,
-                    site_currency_position: res.data.data.site_currency_position,
-                    site_email_verification: res.data.data.site_email_verification,
-                    site_phone_verification: res.data.data.site_phone_verification,
-                    site_digit_after_decimal_point: res.data.data.site_digit_after_decimal_point,
-                    site_google_map_key: res.data.data.site_google_map_key,
-                    site_copyright: res.data.data.site_copyright,
-                    site_online_payment_gateway: res.data.data.site_online_payment_gateway,
-                    site_default_sms_gateway: res.data.data.site_default_sms_gateway === 0 ? null : res.data.data.site_default_sms_gateway,
-                    site_food_preparation_time: res.data.data.site_food_preparation_time,
-                }
-                this.loading.isActive = false;
-            }).catch((err) => {
-                this.loading.isActive = false;
-            });
-
+        applySettings(settings) {
+            this.form = {
+                ...settings,
+                site_date_format: settings.site_date_format || 'd-m-Y',
+                site_time_format: settings.site_time_format || 'h:i A',
+                site_default_timezone: settings.site_default_timezone || 'UTC',
+                site_default_currency: Number(settings.site_default_currency) || null,
+                site_default_language: Number(settings.site_default_language) || null,
+                site_default_sms_gateway: Number(settings.site_default_sms_gateway) || null,
+                site_google_map_key: settings.site_google_map_key ?? '',
+                site_copyright: settings.site_copyright ?? '',
+            };
         },
-        save: function () {
+        async save() {
+            this.loading.isActive = true;
+            this.errors = {};
+            this.loadError = "";
             try {
-                this.loading.isActive = true;
-                this.$store.dispatch("site/save", this.form).then((res) => {
-                    this.loading.isActive = false;
-                    alertService.successFlip(res.config.method === "put" ?? 0, this.$t("menu.site"));
-                    this.list();
-                    this.$store.dispatch('frontendSetting/lists').then().catch();
-                    this.errors = {};
-                }).catch((err) => {
-                    this.loading.isActive = false;
-                    this.errors = {};
-                    if (err.response && err.response.data && err.response.data.errors) {
-                        this.errors = err.response.data.errors;
-                    } else {
-                        alertService.error(err.response.data.message);
-                    }
-                });
-            } catch (err) {
+                const { data } = await this.$store.dispatch('site/save', this.form);
+                this.applySettings(data.data);
+                alertService.successFlip(1, this.$t('menu.site'));
+                this.$store.dispatch('frontendSetting/lists').catch(() => {});
+            } catch (error) {
+                this.errors = error.response?.data?.errors || {};
+                this.loadError = error.response?.data?.message || "Site settings could not be saved.";
+            } finally {
                 this.loading.isActive = false;
-                alertService.error(err);
             }
         },
     }

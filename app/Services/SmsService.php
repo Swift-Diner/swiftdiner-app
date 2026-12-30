@@ -15,8 +15,7 @@ class SmsService
         $this->gateway = 'twilio';
         $gatewayId     = Settings::group('site')->get('site_default_sms_gateway');
         if ($gatewayId) {
-            $gateway       = SmsGateway::find($gatewayId);
-            $this->gateway = $gateway->slug;
+            $this->gateway = SmsGateway::find($gatewayId)?->slug ?? $this->gateway;
         }
         return $this->gateway;
     }

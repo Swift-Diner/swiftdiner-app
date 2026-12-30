@@ -1,5 +1,5 @@
 <template>
-    <section >
+    <section>
         <div v-if="error" class="db-card p-5" role="alert">
             <p class="text-sm text-red-700">{{ error }}</p>
             <button type="button" class="db-btn mt-4 bg-primary text-white" @click="prepare">Try again</button>
@@ -7,10 +7,12 @@
         <p v-else-if="ready && !restaurantId" class="db-card p-5 text-sm">Select a restaurant from the sidebar to see its billing.</p>
         <p v-else-if="!ready || !summary" class="db-card p-5 text-sm" role="status">Loading billing…</p>
         <router-view v-else-if="summary.is_owner" :summary="summary" />
-        <div v-else class="db-card p-5">
-            <h1 class="text-xl font-semibold text-heading">Plan limits</h1>
-            <p class="mt-1 text-sm">The restaurant owner manages the plan. Ask them if you need more room.</p>
-            <UsageListComponent class="mt-5" :usage="summary.usage" :counts-only="!summary.open" />
+        <div v-else class="db-card">
+            <header class="db-card-header !items-start"><h1 class="db-card-title">Plan limits</h1></header>
+            <div class="db-card-body">
+                <p class="text-sm">The restaurant owner manages the plan. Ask them if you need more room.</p>
+                <UsageListComponent class="mt-5" :usage="summary.usage" :counts-only="!summary.open" />
+            </div>
         </div>
     </section>
 </template>

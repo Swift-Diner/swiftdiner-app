@@ -69,19 +69,12 @@ class FirebaseService
     function getAccessToken()
     {
 
-        $keyFilePath = NotificationSetting::where(['key' => 'notification_fcm_json_file'])->first()->file;
-        $parsed_url = parse_url($keyFilePath);
-
-        if (isset($parsed_url['path'])) {
-            $relative_path = ltrim($parsed_url['path'], '/storage');
-            $this->filePath = storage_path('app/public/' . $relative_path);
-        } else {
-            throw new Exception('No file found in the URL');
-        }
+        $this->filePath = NotificationSetting::where('key', 'notification_fcm_json_file')->first()
+            ?->getFirstMedia('notification-file')?->getPath();
 
         $SCOPES = ['https://www.googleapis.com/auth/cloud-platform'];
 
-        if (!file_exists($this->filePath)) {
+        if (!$this->filePath || !file_exists($this->filePath)) {
             throw new Exception('Service account key file not found');
         }
 

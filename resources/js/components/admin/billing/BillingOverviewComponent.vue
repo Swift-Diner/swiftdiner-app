@@ -1,49 +1,55 @@
 <template>
-    <div class="grid grid-cols-1 gap-5">
-        <header>
-            <h1 class="text-xl font-semibold text-heading">Billing</h1>
+    <div class="grid min-w-0 grid-cols-1 gap-5">
+        <header class="db-breadcrumb !items-start !pt-0 sm:!items-center">
+            <h1 class="db-breadcrumb-title">Billing</h1>
             <p class="text-sm">{{ summary.restaurant_name }}</p>
         </header>
 
         <p v-if="error" class="db-card p-4 text-sm text-red-700" role="alert">{{ error }}</p>
         <p v-if="summary.pending_checkout" class="db-card flex flex-wrap items-center justify-between gap-3 p-4 text-sm" role="status">
             A payment for {{ summary.pending_checkout.plan }} has not been confirmed yet.
-            <router-link class="font-semibold text-blue-800 underline" :to="{ name: 'billing.checkout', params: { reference: summary.pending_checkout.reference } }">Check payment</router-link>
+            <router-link class="font-semibold text-primary underline" :to="{ name: 'billing.checkout', params: { reference: summary.pending_checkout.reference } }">Check payment</router-link>
         </p>
 
-        <section class="db-card p-5" aria-labelledby="billing-plan">
-            <h2 id="billing-plan" class="flex flex-wrap items-center gap-3 text-lg font-semibold text-heading">
-                {{ summary.plan?.name || 'No plan' }}
+        <section class="db-card" aria-labelledby="billing-plan">
+            <header class="db-card-header !flex-row !justify-between">
+                <h2 id="billing-plan" class="db-card-title">{{ summary.plan?.name || 'No plan' }}</h2>
                 <span class="db-badge" :class="status.tone">{{ status.label }}</span>
-            </h2>
-            <p class="mt-2 text-sm">{{ status.text }}</p>
-            <p v-if="summary.subscription?.renewal_being_set_up" class="mt-2 text-sm">Your renewal is being set up. No action is needed.</p>
+            </header>
+            <div class="db-card-body">
+                <p class="text-sm">{{ status.text }}</p>
+                <p v-if="summary.subscription?.renewal_being_set_up" class="mt-2 text-sm">Your renewal is being set up. No action is needed.</p>
 
-            <div v-if="summary.change" class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-heading" role="status">
-                <p>{{ changeText }}</p>
-                <button v-if="summary.change.can_undo" type="button" class="db-btn mt-3 border border-slate-300 bg-white" :disabled="busy" @click="undo">
-                    {{ summary.change.type === 'cancellation' ? 'Keep my plan' : 'Undo this change' }}
-                </button>
-            </div>
+                <div v-if="summary.change" class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-heading" role="status">
+                    <p>{{ changeText }}</p>
+                    <button v-if="summary.change.can_undo" type="button" class="db-btn-outline mt-3" :disabled="busy" @click="undo">
+                        {{ summary.change.type === 'cancellation' ? 'Keep my plan' : 'Undo this change' }}
+                    </button>
+                </div>
 
-            <button v-if="offer" type="button" class="db-btn mt-4 bg-primary text-white" @click="trying = true">Start {{ offer.days }}-day free trial</button>
-            <div v-if="summary.subscription?.can_update_payment" class="mt-4 flex flex-wrap gap-3">
-                <button type="button" class="db-btn border border-slate-300 bg-white text-heading" :disabled="busy" @click="manage">Update payment method</button>
-                <button v-if="!summary.change" type="button" class="db-btn text-red-700" :disabled="busy" @click="cancelling = true">Cancel plan</button>
+                <button v-if="offer" type="button" class="db-btn mt-4 bg-primary text-white" @click="trying = true">Start {{ offer.days }}-day free trial</button>
+                <div v-if="summary.subscription?.can_update_payment" class="mt-4 flex flex-wrap gap-3">
+                    <button type="button" class="db-btn-outline primary" :disabled="busy" @click="manage">Update payment method</button>
+                    <button v-if="!summary.change" type="button" class="db-btn-outline danger" :disabled="busy" @click="cancelling = true">Cancel plan</button>
+                </div>
             </div>
         </section>
 
         <PlanPickerComponent :key="`${summary.state}-${summary.plan?.code}`" :summary="summary" @trial="trying = true" />
 
-        <section class="db-card p-5" aria-labelledby="billing-usage">
-            <h2 id="billing-usage" class="mb-4 text-lg font-semibold text-heading">Usage</h2>
-            <UsageListComponent :usage="summary.usage" :counts-only="['none', 'expired'].includes(summary.state)" />
+        <section class="db-card" aria-labelledby="billing-usage">
+            <header class="db-card-header !items-start">
+                <h2 id="billing-usage" class="db-card-title">Usage</h2>
+            </header>
+            <UsageListComponent class="db-card-body" :usage="summary.usage" :counts-only="['none', 'expired'].includes(summary.state)" />
         </section>
 
-        <section class="db-card p-5" aria-labelledby="billing-invoices">
-            <h2 id="billing-invoices" class="text-lg font-semibold text-heading">Invoices</h2>
-            <p v-if="!summary.invoices.length" class="mt-2 text-sm">Your payments will be listed here.</p>
-            <div v-else class="db-table-responsive mt-3">
+        <section class="db-card min-w-0" aria-labelledby="billing-invoices">
+            <header class="db-card-header !items-start">
+                <h2 id="billing-invoices" class="db-card-title">Invoices</h2>
+            </header>
+            <p v-if="!summary.invoices.length" class="db-card-body text-sm">Your payments will be listed here.</p>
+            <div v-else class="db-table-responsive">
                 <table class="db-table">
                     <thead class="db-table-head">
                         <tr>
@@ -66,21 +72,27 @@
             </div>
         </section>
 
-        <section v-if="summary.contact" class="db-card p-5" aria-labelledby="billing-contact">
-            <h2 id="billing-contact" class="text-lg font-semibold text-heading">Billing contact</h2>
-            <p class="mt-1 text-sm">Reminders and payment problems are sent here.</p>
-            <p v-if="summary.contact.review_required" class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-heading" role="status">
-                This restaurant changed owner. Check that these details and the payment method are yours.
-            </p>
-            <form class="mt-4 grid gap-4 sm:grid-cols-2" @submit.prevent="saveContact">
-                <label class="text-sm text-heading">Name
-                    <input v-model.trim="contact.name" required maxlength="190" autocomplete="name" class="db-field-control mt-1">
-                </label>
-                <label class="text-sm text-heading">Email
-                    <input v-model.trim="contact.email" type="email" required maxlength="254" autocomplete="email" class="db-field-control mt-1">
-                </label>
-                <button type="submit" class="db-btn w-fit bg-primary text-white" :disabled="busy">Save contact</button>
-            </form>
+        <section v-if="summary.contact" class="db-card" aria-labelledby="billing-contact">
+            <header class="db-card-header !items-start">
+                <h2 id="billing-contact" class="db-card-title">Billing contact</h2>
+            </header>
+            <div class="db-card-body">
+                <p class="text-sm">Reminders and payment problems are sent here.</p>
+                <p v-if="summary.contact.review_required" class="mt-3 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-heading" role="status">
+                    This restaurant changed owner. Check that these details and the payment method are yours.
+                </p>
+                <form class="mt-4 grid gap-4 sm:grid-cols-2" @submit.prevent="saveContact">
+                    <label>
+                        <span class="db-field-title required">Name</span>
+                        <input v-model.trim="contact.name" required maxlength="190" autocomplete="name" class="db-field-control">
+                    </label>
+                    <label>
+                        <span class="db-field-title required">Email</span>
+                        <input v-model.trim="contact.email" type="email" required maxlength="254" autocomplete="email" class="db-field-control">
+                    </label>
+                    <button type="submit" class="db-btn w-fit bg-primary text-white" :disabled="busy">Save contact</button>
+                </form>
+            </div>
         </section>
 
         <DialogComponent v-if="trying && offer" title="Start your free trial?" @close="trying = false">
@@ -91,7 +103,7 @@
             <p class="mt-3 text-sm">You can use one free trial, so start it at the restaurant where you want it. Subscribe before it ends to keep the plan.</p>
             <p v-if="error" class="mt-3 text-sm text-red-700" role="alert">{{ error }}</p>
             <div class="mt-4 flex flex-wrap justify-end gap-3">
-                <button type="button" class="db-btn text-heading" @click="trying = false">Not now</button>
+                <button type="button" class="db-btn-outline" @click="trying = false">Not now</button>
                 <button type="button" class="db-btn bg-primary text-white" :disabled="busy" @click="startTrial">Start free trial</button>
             </div>
         </DialogComponent>
@@ -106,7 +118,7 @@
             </label>
             <p v-if="error" class="mt-3 text-sm text-red-700" role="alert">{{ error }}</p>
             <div class="mt-4 flex flex-wrap justify-end gap-3">
-                <button type="button" class="db-btn text-heading" @click="cancelling = false">Keep plan</button>
+                <button type="button" class="db-btn-outline" @click="cancelling = false">Keep plan</button>
                 <button type="button" class="db-btn bg-red-600 text-white" :disabled="busy" @click="cancel">Cancel plan</button>
             </div>
         </DialogComponent>

@@ -7,9 +7,11 @@ use App\Enums\Role;
 use App\Enums\Status;
 use App\Models\Currency;
 use App\Models\Restaurant;
+use App\Models\SmsGateway;
 use App\Models\User;
 use App\Tenancy\RestaurantContext;
 use App\Tenancy\RestaurantTables;
+use App\Tenancy\RestaurantSettings;
 use Dipokhalder\Settings\Facades\Settings;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
@@ -43,7 +45,10 @@ class BackfillRestaurantTenancy extends Command
             return self::FAILURE;
         }
 
-        $counts = collect(RestaurantTables::OWNED)->mapWithKeys(fn ($table) => [$table => DB::table($table)->whereNull('restaurant_id')->count()]);
+        $tables = array_diff(RestaurantTables::OWNED, ['sms_gateways']);
+        $legacyRows = fn ($table) => DB::table($table)->whereNull('restaurant_id')
+            ->when($table === 'gateway_options', fn ($rows) => $rows->where('model_type', '!=', (new SmsGateway())->getMorphClass()));
+        $counts = collect($tables)->mapWithKeys(fn ($table) => [$table => $legacyRows($table)->count()]);
         $this->table(['Table', 'Existing records'], $counts->map(fn ($count, $table) => [$table, $count])->values()->all());
         if (!$this->option('apply')) {
             $this->info('Preview only. Use --apply during the restaurant cutover.');
@@ -60,10 +65,10 @@ class BackfillRestaurantTenancy extends Command
             'owner_id' => $owner->id,
         ];
 
-        $restaurant = DB::transaction(function () use ($attributes, $context, $owner) {
+        $restaurant = DB::transaction(function () use ($attributes, $context, $owner, $tables, $legacyRows) {
             $restaurant = Restaurant::create($attributes);
-            foreach (RestaurantTables::OWNED as $table) {
-                DB::table($table)->whereNull('restaurant_id')->update(['restaurant_id' => $restaurant->id]);
+            foreach ($tables as $table) {
+                $legacyRows($table)->update(['restaurant_id' => $restaurant->id]);
             }
 
             $branchIds = DB::table('branches')->where('restaurant_id', $restaurant->id)->pluck('id');
@@ -91,10 +96,16 @@ class BackfillRestaurantTenancy extends Command
                 });
 
             $settings = DB::table('settings')->whereNull('settingable_type')->whereNull('settingable_id')
-                ->whereNotIn('group', ['license', 'mail']);
+                ->whereNotIn('group', [...RestaurantSettings::PLATFORM_GROUPS, 'mail']);
             $settings->update(['settingable_type' => $restaurant->getMorphClass(), 'settingable_id' => $restaurant->id]);
             $context->restaurant = $restaurant;
             try {
+                $defaultBranch = Settings::group('site')->get('site_default_branch');
+                $preparationTime = Settings::group('site')->get('site_food_preparation_time', 30);
+                Settings::restaurantSite()->set([
+                    'site_default_branch' => $branchIds->contains($defaultBranch) ? $defaultBranch : $branchIds->first(),
+                    'site_food_preparation_time' => $preparationTime,
+                ]);
                 $guest = User::create([
                     'name' => 'Walk-in Customer', 'username' => 'walk-in-'.$restaurant->id,
                     'is_guest' => Ask::YES, 'password' => Hash::make(Str::random(48)),

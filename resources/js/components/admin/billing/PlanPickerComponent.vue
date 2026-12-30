@@ -1,18 +1,18 @@
 <template>
     <section id="plans" ref="section" class="scroll-mt-24" aria-labelledby="billing-plans">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <header class="db-card db-card-header !items-start !justify-start sm:!items-center sm:!justify-between">
             <div>
-                <h2 id="billing-plans" class="text-lg font-semibold text-heading">Plans</h2>
-                <p class="text-sm">Limits cover all branches of {{ summary.restaurant_name }}.</p>
+                <h2 id="billing-plans" class="db-card-title">Plans</h2>
+                <p class="mt-1 text-sm">Limits cover all branches of {{ summary.restaurant_name }}.</p>
             </div>
-            <fieldset v-if="onSale" class="inline-flex rounded-lg border border-slate-300 bg-white p-1">
+            <fieldset v-if="onSale" class="inline-flex rounded-lg border border-gray-200 p-1">
                 <legend class="sr-only">Billing interval</legend>
                 <label v-for="option in intervals" :key="option.value" class="cursor-pointer rounded-md px-4 py-2 text-sm focus-within:outline focus-within:outline-2 focus-within:outline-primary"
                     :class="interval === option.value ? 'bg-primary font-semibold text-white' : 'text-heading'">
                     <input v-model="interval" type="radio" name="interval" :value="option.value" class="sr-only">{{ option.label }}
                 </label>
             </fieldset>
-        </div>
+        </header>
         <p v-if="error" class="db-card mt-4 p-5 text-sm text-red-700" role="alert">{{ error }}</p>
         <p v-else-if="!plans" class="db-card mt-4 p-5 text-sm" role="status">Loading plans…</p>
         <template v-else>
@@ -20,15 +20,15 @@
                 Prices have not been published yet, so you cannot subscribe for now.
                 {{ offer ? 'You can compare the plans and start a free trial.' : 'You can compare what each plan includes.' }}
             </p>
-            <ul class="mt-4 grid grid-cols-1 gap-5 lg:grid-cols-3">
-                <li v-for="plan in plans" :key="plan.code" class="db-card flex flex-col p-5" :class="{ 'outline outline-2 outline-primary': plan.is_current }">
-                    <h3 class="flex items-center justify-between gap-2 text-lg font-semibold text-heading">
+            <ul class="mt-4 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+                <li v-for="plan in plans" :key="plan.code" class="db-card db-card-body flex min-w-0 flex-col" :class="{ 'ring-1 ring-inset ring-primary': plan.is_current }">
+                    <h3 class="db-card-title flex flex-wrap items-center justify-between gap-2">
                         {{ plan.name }} <span v-if="plan.is_current" class="db-badge blue">Your plan</span>
                     </h3>
                     <p v-if="plan.description" class="mt-1 text-sm">{{ plan.description }}</p>
                     <div class="my-4 grid grid-cols-1 gap-3">
                         <div v-for="price in pricesOf(plan)" :key="price.id">
-                            <p class="text-2xl font-semibold text-heading">{{ money(price.amount, price.currency) }}</p>
+                            <p class="text-2xl font-semibold tabular-nums text-heading">{{ money(price.amount, price.currency) }}</p>
                             <p class="text-sm">per {{ price.interval === 'annually' ? 'year' : 'month' }}<template v-if="saving(plan, price)">, {{ saving(plan, price) }}% less than paying monthly</template></p>
                             <p v-if="price.is_current && !renewable" class="mt-3 text-sm font-medium text-heading">You are on this plan.</p>
                             <router-link v-else :to="{ name: 'billing.change', params: { price: price.id } }" class="db-btn mt-3 w-full bg-primary text-center text-white">
@@ -36,7 +36,7 @@
                             </router-link>
                         </div>
                         <p v-if="onSale && !pricesOf(plan).length" class="text-sm">Not available with this billing interval.</p>
-                        <button v-if="offer?.plan_code === plan.code" type="button" class="db-btn w-full border border-primary bg-white text-primary" @click="$emit('trial')">
+                        <button v-if="offer?.plan_code === plan.code" type="button" class="db-btn-outline primary w-full" @click="$emit('trial')">
                             Start {{ offer.days }}-day free trial
                         </button>
                     </div>

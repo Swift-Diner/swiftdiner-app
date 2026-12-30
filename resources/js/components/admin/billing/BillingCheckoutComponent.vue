@@ -1,17 +1,21 @@
 <template>
-    <section class="db-card max-w-xl p-6" aria-live="polite">
-        <h1 class="text-xl font-semibold text-heading">{{ view.title }}</h1>
-        <p class="mt-2 text-sm">{{ view.text }}</p>
-        <dl v-if="checkout" class="mt-4 grid gap-2 text-sm">
-            <div v-for="row in rows" :key="row.label" class="flex justify-between gap-4 border-b border-slate-100 pb-2">
-                <dt>{{ row.label }}</dt><dd class="break-all text-end font-medium text-heading">{{ row.value }}</dd>
+    <section class="db-card max-w-xl" aria-live="polite">
+        <header class="db-card-header !items-start">
+            <h1 class="db-card-title">{{ view.title }}</h1>
+        </header>
+        <div class="db-card-body">
+            <p class="text-sm">{{ view.text }}</p>
+            <dl v-if="checkout" class="mt-4 grid gap-2 text-sm">
+                <div v-for="row in rows" :key="row.label" class="flex justify-between gap-4 border-b border-slate-100 pb-2">
+                    <dt>{{ row.label }}</dt><dd class="break-all text-end font-medium text-heading">{{ row.value }}</dd>
+                </div>
+            </dl>
+            <p v-if="error" class="mt-4 text-sm text-red-700" role="alert">{{ error }}</p>
+            <div class="mt-5 flex flex-wrap gap-3">
+                <button v-if="waiting && !polling" type="button" class="db-btn bg-primary text-white" @click="start">Check again</button>
+                <router-link v-if="view.retry" :to="{ name: 'billing.plans' }" class="db-btn bg-primary text-white">Choose a plan</router-link>
+                <router-link :to="{ name: 'billing' }" class="db-btn-outline">Go to billing</router-link>
             </div>
-        </dl>
-        <p v-if="error" class="mt-4 text-sm text-red-700" role="alert">{{ error }}</p>
-        <div class="mt-5 flex flex-wrap gap-3">
-            <button v-if="waiting && !polling" type="button" class="db-btn bg-primary text-white" @click="start">Check again</button>
-            <router-link v-if="view.retry" :to="{ name: 'billing.plans' }" class="db-btn bg-primary text-white">Choose a plan</router-link>
-            <router-link :to="{ name: 'billing' }" class="db-btn border border-slate-300 bg-white text-heading">Go to billing</router-link>
         </div>
     </section>
 </template>

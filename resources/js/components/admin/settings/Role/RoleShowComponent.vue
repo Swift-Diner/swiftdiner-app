@@ -23,7 +23,7 @@
                             <tr v-for="permission in permissions" :key="permission" class="db-table-body-tr">
                                 <td class="db-table-body-td">
                                     <div class="custom-checkbox">
-                                        <input type="checkbox" class="custom-checkbox-field"
+                                        <input type="checkbox" class="custom-checkbox-field" :disabled="readOnly"
                                             :name="'feature_' + permission.id" :value="permission.id"
                                             :id="'feature_' + permission.id" :checked="permission.access"
                                             @change="enable(permission, 0, $event)">
@@ -36,7 +36,7 @@
                                     class="db-table-body-td text-sm">
                                     <div class="custom-checkbox">
                                         <input type="checkbox" class="custom-checkbox-field" :id="'feature_' + children.id"
-                                            v-bind:disabled="!disabledStatue[children.id]" :value="children.id"
+                                            :disabled="readOnly || !disabledStatue[children.id]" :value="children.id"
                                             :checked="checkedStatue[children.id]" @change="enable(children, 1, $event)">
                                         <i class="fa-solid fa-check custom-checkbox-icon"></i>
                                     </div>
@@ -46,7 +46,7 @@
                         </tbody>
                     </table>
                 </div>
-                <div class="db-card-body">
+                <div v-if="!readOnly" class="db-card-body">
                     <button class="db-btn text-white bg-primary">
                         <i class="lab lab-save"></i>
                         <span>{{ $t("button.save") }}</span>
@@ -58,6 +58,7 @@
 </template>
 <script>
 import LoadingComponent from "../../components/LoadingComponent";
+import roleEnum from "../../../../enums/modules/roleEnum";
 import alertService from "../../../../services/alertService";
 
 export default {
@@ -76,6 +77,10 @@ export default {
         }
     },
     computed: {
+        readOnly() {
+            return Boolean(this.$store.getters.authRestaurantId)
+                && (!this.$store.getters.authRestaurantOwner || Number(this.$route.params.id) === roleEnum.ADMIN);
+        },
         permissions: function () {
             return this.$store.getters['permission/lists'];
         },

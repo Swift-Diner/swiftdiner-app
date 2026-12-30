@@ -6,7 +6,6 @@ use Exception;
 use App\Services\SiteService;
 use App\Http\Requests\SiteRequest;
 use App\Http\Resources\SiteResource;
-use Illuminate\Routing\Controllers\Middleware;
 
 class SiteController extends AdminController
 {
@@ -16,13 +15,6 @@ class SiteController extends AdminController
     {
         parent::__construct();
         $this->siteService = $siteService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['update']),
-        ];
     }
 
     public function index(): SiteResource|\Illuminate\Http\Response|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory

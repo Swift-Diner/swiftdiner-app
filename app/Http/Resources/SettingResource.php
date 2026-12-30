@@ -27,47 +27,49 @@ class SettingResource extends JsonResource
      */
     public function toArray($request): array
     {
+        $restaurant = app(RestaurantContext::class)->restaurant;
+        $platformBranding = ThemeSetting::branding($this->info);
+        $branding = $restaurant ? ThemeSetting::restaurantBranding($restaurant, $platformBranding) : $platformBranding;
+
         return [
-            'restaurant_id'                        => app(RestaurantContext::class)->id(),
+            'restaurant_id'                        => $restaurant?->id,
+            'platform_branding'                    => $platformBranding,
             'ordering_available'                   => $this->orderingAvailable(),
-            'company_name'                         => $this->info['company_name'],
-            'company_email'                        => $this->info['company_email'],
-            'company_phone'                        => $this->info['company_phone'],
-            'company_address'                      => $this->info['company_address'],
-            'company_country_code'                 => $this->info['company_country_code'],
-            'site_default_branch'                  => $this->info['site_default_branch'],
-            'site_default_language'                => $this->info['site_default_language'],
-            'site_copyright'                       => $this->info['site_copyright'],
-            'site_currency_position'               => $this->info['site_currency_position'],
-            'site_digit_after_decimal_point'       => $this->info['site_digit_after_decimal_point'],
-            'site_default_currency_symbol'         => $this->info['site_default_currency_symbol'],
-            'site_phone_verification'              => $this->info['site_phone_verification'],
-            'site_language_switch'                 => $this->info['site_language_switch'],
-            'site_online_payment_gateway'          => $this->info['site_online_payment_gateway'],
-            'site_food_preparation_time'           => $this->info['site_food_preparation_time'],
-            'theme_logo'                           => $this->themeImage('theme_logo')->logo,
-            'theme_footer_logo'                    => $this->themeImage('theme_footer_logo')->footerLogo,
-            'theme_favicon_logo'                   => $this->themeImage('theme_favicon_logo')->faviconLogo,
-            'otp_type'                             => $this->info['otp_type'],
-            'otp_digit_limit'                      => $this->info['otp_digit_limit'],
-            'otp_expire_time'                      => $this->info['otp_expire_time'],
-            'social_media_facebook'                => $this->info['social_media_facebook'],
-            'social_media_instagram'               => $this->info['social_media_instagram'],
-            'social_media_twitter'                 => $this->info['social_media_twitter'],
-            'social_media_youtube'                 => $this->info['social_media_youtube'],
-            'order_setup_takeaway'                 => $this->info['order_setup_takeaway'],
-            'order_setup_delivery'                 => $this->info['order_setup_delivery'],
-            'order_setup_free_delivery_kilometer'  => $this->info['order_setup_free_delivery_kilometer'],
-            'order_setup_basic_delivery_charge'    => $this->info['order_setup_basic_delivery_charge'],
-            'order_setup_charge_per_kilo'          => $this->info['order_setup_charge_per_kilo'],
-            'notification_fcm_api_key'             => $this->info['notification_fcm_api_key'],
-            'notification_fcm_auth_domain'         => $this->info['notification_fcm_auth_domain'],
-            'notification_fcm_project_id'          => $this->info['notification_fcm_project_id'],
-            'notification_fcm_storage_bucket'      => $this->info['notification_fcm_storage_bucket'],
-            'notification_fcm_messaging_sender_id' => $this->info['notification_fcm_messaging_sender_id'],
-            'notification_fcm_app_id'              => $this->info['notification_fcm_app_id'],
-            'notification_fcm_measurement_id'      => $this->info['notification_fcm_measurement_id'],
-            'notification_fcm_public_vapid_key'    => $this->info['notification_fcm_public_vapid_key'],
+            'company_name'                         => $this->info['company_name'] ?? '',
+            'company_email'                        => $this->info['company_email'] ?? '',
+            'company_phone'                        => $this->info['company_phone'] ?? '',
+            'company_address'                      => $this->info['company_address'] ?? '',
+            'company_country_code'                 => $this->info['company_country_code'] ?? '',
+            'site_default_branch'                  => $this->info['site_default_branch'] ?? null,
+            'site_default_language'                => $this->info['site_default_language'] ?? 1,
+            'site_copyright'                       => $this->info['site_copyright'] ?? '',
+            'site_currency_position'               => $this->info['site_currency_position'] ?? 5,
+            'site_digit_after_decimal_point'       => $this->info['site_digit_after_decimal_point'] ?? 2,
+            'site_default_currency_symbol'         => $this->info['site_default_currency_symbol'] ?? '$',
+            'site_phone_verification'              => $this->info['site_phone_verification'] ?? 10,
+            'site_language_switch'                 => $this->info['site_language_switch'] ?? 5,
+            'site_online_payment_gateway'          => $this->info['site_online_payment_gateway'] ?? 10,
+            'site_food_preparation_time'           => $this->info['site_food_preparation_time'] ?? 30,
+            'otp_type'                             => $this->info['otp_type'] ?? '',
+            'otp_digit_limit'                      => $this->info['otp_digit_limit'] ?? '',
+            'otp_expire_time'                      => $this->info['otp_expire_time'] ?? '',
+            'social_media_facebook'                => $this->info['social_media_facebook'] ?? '',
+            'social_media_instagram'               => $this->info['social_media_instagram'] ?? '',
+            'social_media_twitter'                 => $this->info['social_media_twitter'] ?? '',
+            'social_media_youtube'                 => $this->info['social_media_youtube'] ?? '',
+            'order_setup_takeaway'                 => $this->info['order_setup_takeaway'] ?? '',
+            'order_setup_delivery'                 => $this->info['order_setup_delivery'] ?? '',
+            'order_setup_free_delivery_kilometer'  => $this->info['order_setup_free_delivery_kilometer'] ?? '',
+            'order_setup_basic_delivery_charge'    => $this->info['order_setup_basic_delivery_charge'] ?? '',
+            'order_setup_charge_per_kilo'          => $this->info['order_setup_charge_per_kilo'] ?? '',
+            'notification_fcm_api_key'             => $this->info['notification_fcm_api_key'] ?? '',
+            'notification_fcm_auth_domain'         => $this->info['notification_fcm_auth_domain'] ?? '',
+            'notification_fcm_project_id'          => $this->info['notification_fcm_project_id'] ?? '',
+            'notification_fcm_storage_bucket'      => $this->info['notification_fcm_storage_bucket'] ?? '',
+            'notification_fcm_messaging_sender_id' => $this->info['notification_fcm_messaging_sender_id'] ?? '',
+            'notification_fcm_app_id'              => $this->info['notification_fcm_app_id'] ?? '',
+            'notification_fcm_measurement_id'      => $this->info['notification_fcm_measurement_id'] ?? '',
+            'notification_fcm_public_vapid_key'    => $this->info['notification_fcm_public_vapid_key'] ?? '',
             'notification_audio'                   => asset('/audio/notification.mp3'),
             'image_cart'                           => asset('/images/cart/empty-cart.gif'),
             'image_confirm'                        => asset('/images/cart/confirm.gif'),
@@ -89,12 +91,7 @@ class SettingResource extends JsonResource
             'image_four_zero_three_page'           => asset('/images/accessible/403.gif'),
             'item_not_found'                       => asset('/images/item/item-not-found.png'),
             'image_order_not_found'                => asset('/images/default/not-found.png'),
-        ];
-    }
-
-    public function themeImage($key)
-    {
-        return ThemeSetting::where(['key' => $key])->first();
+        ] + $branding;
     }
 
     /** Guests only learn whether they can order, never why. */

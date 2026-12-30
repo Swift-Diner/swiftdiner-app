@@ -3,7 +3,7 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Validation\Rule;
+use App\Tenancy\RestaurantContext;
 
 class MailRequest extends FormRequest
 {
@@ -24,6 +24,13 @@ class MailRequest extends FormRequest
      */
     public function rules() : array
     {
+        if (app(RestaurantContext::class)->id()) {
+            return [
+                'mail_from_name' => ['required', 'string', 'max:190'],
+                'mail_from_email' => ['required', 'email', 'max:190'],
+            ];
+        }
+
         return [
             'mail_host'       => ['required', 'string', 'max:190'],
             'mail_port'       => ['required', 'string', 'max:190'],

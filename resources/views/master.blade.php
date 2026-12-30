@@ -1,5 +1,16 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}"
+    style="--brand: {{ $brandChannels }}"
+    data-theme-logo="{{ $branding['theme_logo'] }}"
+    data-theme-logo-uploaded="{{ $branding['theme_logo_uploaded'] ? '1' : '0' }}"
+    data-theme-favicon-logo="{{ $branding['theme_favicon_logo'] }}"
+    data-theme-footer-logo="{{ $branding['theme_footer_logo'] }}"
+    data-theme-primary-color="{{ $branding['theme_primary_color'] }}"
+    @if ($publicBranding && $diningTableSlug)
+        data-public-branding="{{ json_encode($publicBranding, JSON_THROW_ON_ERROR) }}"
+        data-dining-table-slug="{{ $diningTableSlug }}"
+    @endif
+    data-platform-title="{{ $platformTitle }}" data-site-title="{{ $siteTitle }}">
 
 <head>
     <!-- REQUIRED META TAGS -->
@@ -18,10 +29,10 @@
     <link rel="stylesheet" href="{{ asset('themes/default/css/custom.css') }}">
     <!-- PAGE TITLE -->
 
-    <title>{{ Settings::group('company')->get('company_name', config('app.name')) }}</title>
+    <title>{{ $title }}</title>
 
     <!-- FAV ICON -->
-    <link rel="icon" type="image" href="{{ $favicon }}">
+    <link rel="icon" href="{{ $branding['theme_favicon_logo'] }}">
 
 
     @if (!blank($analytics))

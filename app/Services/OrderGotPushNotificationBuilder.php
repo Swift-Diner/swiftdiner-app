@@ -3,18 +3,16 @@
 namespace App\Services;
 
 
-use App\Enums\Role;
 use App\Enums\SwitchBox;
 use App\Models\FrontendOrder;
 use App\Models\NotificationAlert;
-use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
 class OrderGotPushNotificationBuilder
 {
     public int $orderId;
-    public object $order;
+    public ?FrontendOrder $order;
 
     public function __construct($orderId,)
     {
@@ -25,56 +23,9 @@ class OrderGotPushNotificationBuilder
     public function send(): void
     {
         if (!blank($this->order)) {
-            $fcmWebDeviceTokenAllAdmins         = User::role(Role::ADMIN)->where(['branch_id' => 0])->whereNotNull('web_token')->get();
-            $fcmWebDeviceTokenBranchAdmins      = User::role(Role::ADMIN)->where(['branch_id' => $this->order->branch_id])->whereNotNull('web_token')->get();
-            $fcmWebDeviceTokenBranchManagers    = User::role(Role::BRANCH_MANAGER)->where(['branch_id' => $this->order->branch_id])->whereNotNull('web_token')->get();
-            $fcmMobileDeviceTokenAllAdmins      = User::role(Role::ADMIN)->where(['branch_id' => 0])->whereNotNull('device_token')->get();
-            $fcmMobileDeviceTokenBranchAdmins   = User::role(Role::ADMIN)->where(['branch_id' => $this->order->branch_id])->whereNotNull('device_token')->get();
-            $fcmMobileDeviceTokenBranchManagers = User::role(Role::BRANCH_MANAGER)->where(['branch_id' => $this->order->branch_id])->whereNotNull('device_token')->get();
-
-            $i             = 0;
-            $fcmTokenArray = [];
-            if (!blank($fcmWebDeviceTokenAllAdmins)) {
-                foreach ($fcmWebDeviceTokenAllAdmins as $fcmWebDeviceTokenAllAdmin) {
-                    $fcmTokenArray[$i] = $fcmWebDeviceTokenAllAdmin->web_token;
-                    $i++;
-                }
-            }
-
-            if (!blank($fcmWebDeviceTokenBranchAdmins)) {
-                foreach ($fcmWebDeviceTokenBranchAdmins as $fcmWebDeviceTokenBranchAdmin) {
-                    $fcmTokenArray[$i] = $fcmWebDeviceTokenBranchAdmin->web_token;
-                    $i++;
-                }
-            }
-
-            if (!blank($fcmWebDeviceTokenBranchManagers)) {
-                foreach ($fcmWebDeviceTokenBranchManagers as $fcmWebDeviceTokenBranchManager) {
-                    $fcmTokenArray[$i] = $fcmWebDeviceTokenBranchManager->web_token;
-                    $i++;
-                }
-            }
-
-            if (!blank($fcmMobileDeviceTokenAllAdmins)) {
-                foreach ($fcmMobileDeviceTokenAllAdmins as $fcmMobileDeviceTokenAllAdmin) {
-                    $fcmTokenArray[$i] = $fcmMobileDeviceTokenAllAdmin->device_token;
-                    $i++;
-                }
-            }
-
-            if (!blank($fcmMobileDeviceTokenBranchAdmins)) {
-                foreach ($fcmMobileDeviceTokenBranchAdmins as $fcmMobileDeviceTokenBranchAdmin) {
-                    $fcmTokenArray[$i] = $fcmMobileDeviceTokenBranchAdmin->device_token;
-                    $i++;
-                }
-            }
-
-            if (!blank($fcmMobileDeviceTokenBranchManagers)) {
-                foreach ($fcmMobileDeviceTokenBranchManagers as $fcmMobileDeviceTokenBranchManager) {
-                    $fcmTokenArray[$i] = $fcmMobileDeviceTokenBranchManager->device_token;
-                    $i++;
-                }
-            }
+            $recipients = app(OrderAlertRecipients::class)->forOrder($this->order);
+            $fcmTokenArray = $recipients->pluck('web_token')->merge($recipients->pluck('device_token'))
+                ->filter()->unique()->values()->all();
 
             if (count($fcmTokenArray) > 0) {
                 try {

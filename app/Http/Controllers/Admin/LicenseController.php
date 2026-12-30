@@ -6,7 +6,6 @@ use Exception;
 use App\Services\LicenseService;
 use App\Http\Requests\LicenseRequest;
 use App\Http\Resources\LicenseResource;
-use Illuminate\Routing\Controllers\Middleware;
 
 class LicenseController extends AdminController
 {
@@ -16,13 +15,6 @@ class LicenseController extends AdminController
     {
         parent::__construct();
         $this->licenseService = $licenseService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['update']),
-        ];
     }
 
     public function index(): \Illuminate\Http\Response | LicenseResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory

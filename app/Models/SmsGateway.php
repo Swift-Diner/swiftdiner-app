@@ -2,15 +2,14 @@
 
 namespace App\Models;
 
-use App\Tenancy\BelongsToRestaurant;
-
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 
 class SmsGateway extends Model
 {
-    use BelongsToRestaurant;
-
+    protected static function booted(): void
+    {
+        static::addGlobalScope('platform', fn ($query) => $query->whereNull('sms_gateways.restaurant_id'));
+    }
 
     protected $table = "sms_gateways";
     protected $fillable = ['name', 'slug', 'misc', 'status'];
@@ -25,6 +24,6 @@ class SmsGateway extends Model
 
     public function gatewayOptions(): \Illuminate\Database\Eloquent\Relations\MorphMany
     {
-        return $this->morphMany(GatewayOption::class, 'model');
+        return $this->morphMany(GatewayOption::class, 'model')->withoutGlobalScope('restaurant')->whereNull('restaurant_id');
     }
 }

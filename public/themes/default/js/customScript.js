@@ -6,12 +6,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const subHeader = document.querySelector('.sub-header');
     const dbHeader = document.querySelector('.db-header');
 
-    if (dbMain) {
+    if (dbMain && subHeader && dbHeader) {
         let headerSize = dbMain.offsetWidth;
         if (headerSize < 736) {
-            if (subHeader) {
-                subHeader.style.top = `${dbHeader.scrollHeight}px`;
-            }
+            subHeader.style.top = `${dbHeader.scrollHeight}px`;
 
             dbMain.addEventListener('scroll', () => {
                 let scroll = dbMain.scrollTop;

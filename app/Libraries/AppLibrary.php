@@ -191,7 +191,7 @@ class AppLibrary
         if (Auth::check()) {
             $branch_id = $branch_id ?? null;
             if ($branch_id === null) {
-                $branch_id = Settings::group('site')->get('site_default_branch');
+                $branch_id = app(RestaurantContext::class)->site('site_default_branch');
             } elseif ($branch_id === 0) {
                 if ($branch_id === Auth::user()->branch_id) {
                     $branch_id = 0;
@@ -275,14 +275,11 @@ class AppLibrary
         $cdn = public_path("firebase-cdn.txt");
         $textContent = public_path("firebase-content.txt");
         $file = public_path("firebase-messaging-sw.js");
-        $content = 'let config = {
-        apiKey: "' . $request->notification_fcm_api_key . '",
-        authDomain: "' . $request->notification_fcm_auth_domain . '",
-        projectId: "' . $request->notification_fcm_project_id . '",
-        storageBucket: "' . $request->notification_fcm_storage_bucket . '",
-        messagingSenderId: "' . $request->notification_fcm_messaging_sender_id . '",
-        appId: "' . $request->notification_fcm_app_id . '",
-        measurementId: "' . $request->notification_fcm_measurement_id . '",' . "\n" . ' };' . "\n";
+        $config = [];
+        foreach (['apiKey', 'authDomain', 'projectId', 'storageBucket', 'messagingSenderId', 'appId', 'measurementId'] as $key) {
+            $config[$key] = $request->input('notification_fcm_'.\Illuminate\Support\Str::snake($key));
+        }
+        $content = 'let config = '.json_encode($config, JSON_THROW_ON_ERROR).";\n";
         File::put($file, File::get($cdn) . $content . File::get($textContent));
     }
 

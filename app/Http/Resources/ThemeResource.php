@@ -25,15 +25,6 @@ class ThemeResource extends JsonResource
      */
     public function toArray($request) : array
     {
-        return [
-            "theme_logo"         => $this->themeImage('theme_logo')->logo,
-            "theme_favicon_logo" => $this->themeImage('theme_favicon_logo')->faviconLogo,
-            "theme_footer_logo"  => $this->themeImage('theme_footer_logo')->footerLogo,
-        ];
-    }
-
-    public function themeImage($key)
-    {
-        return ThemeSetting::where(['key' => $key])->first();
+        return ThemeSetting::branding($this->info);
     }
 }

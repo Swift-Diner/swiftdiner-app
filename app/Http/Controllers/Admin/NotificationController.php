@@ -6,7 +6,6 @@ use Exception;
 use App\Services\NotificationService;
 use App\Http\Requests\NotificationRequest;
 use App\Http\Resources\NotificationResource;
-use Illuminate\Routing\Controllers\Middleware;
 
 class NotificationController extends AdminController
 {
@@ -16,13 +15,6 @@ class NotificationController extends AdminController
     {
         parent::__construct();
         $this->notificationService = $notificationService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['update']),
-        ];
     }
 
     public function index(): \Illuminate\Http\Response | NotificationResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory

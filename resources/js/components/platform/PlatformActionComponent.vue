@@ -3,8 +3,8 @@
         <form class="grid gap-4" @submit.prevent="submit">
             <p v-if="action.text" class="text-sm">{{ action.text }}</p>
             <component :is="field.choices ? 'fieldset' : 'label'" v-for="field in action.fields || []" :key="field.name" class="text-sm text-heading">
-                <legend v-if="field.choices">{{ field.label }}</legend>
-                <template v-else>{{ field.label }}</template>
+                <legend v-if="field.choices" class="db-field-title">{{ field.label }}</legend>
+                <span v-else class="db-field-title">{{ field.label }}</span>
                 <span v-if="field.choices" class="mt-1 grid gap-1">
                     <label v-for="choice in field.choices" :key="choice.value" class="flex items-center gap-2">
                         <input v-model="values[field.name]" type="checkbox" :value="choice.value"> {{ choice.label }}
@@ -17,17 +17,17 @@
                     :step="field.step" class="db-field-control mt-1">
                 <span v-if="field.hint" class="mt-1 block text-xs text-paragraph">{{ field.hint }}</span>
             </component>
-            <label v-if="action.reason !== false" class="text-sm text-heading">Reason
+            <label v-if="action.reason !== false" class="text-sm text-heading"><span class="db-field-title required">Reason</span>
                 <textarea v-model.trim="reason" required minlength="5" maxlength="480" class="db-field-control mt-1 !h-24"></textarea>
                 <span class="mt-1 block text-xs text-paragraph">Kept in the audit log.</span>
             </label>
-            <label v-if="needsCode" class="text-sm text-heading">Authenticator code
+            <label v-if="needsCode" class="text-sm text-heading"><span class="db-field-title required">Authenticator code</span>
                 <input ref="code" v-model.trim="code" required maxlength="20" autocomplete="one-time-code" class="db-field-control mt-1">
                 <span class="mt-1 block text-xs text-paragraph">This change needs a new code. A code works once, so wait for the next one if you just used it.</span>
             </label>
             <p v-if="error" class="text-sm text-red-700" role="alert">{{ error }}</p>
             <div class="flex flex-wrap justify-end gap-3">
-                <button type="button" class="db-btn text-heading" @click="$emit('close')">Close</button>
+                <button type="button" class="db-btn-outline" @click="$emit('close')">Close</button>
                 <button type="submit" class="db-btn text-white" :class="action.danger ? 'bg-red-600' : 'bg-primary'" :disabled="busy">{{ action.button || action.title }}</button>
             </div>
         </form>

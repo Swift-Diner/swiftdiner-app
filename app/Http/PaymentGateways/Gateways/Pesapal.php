@@ -8,7 +8,6 @@ use App\Models\Currency;
 use App\Models\PaymentGateway;
 use App\Services\PaymentAbstract;
 use App\Services\PaymentService;
-use Dipokhalder\Settings\Facades\Settings;
 use Exception;
 use GuzzleHttp\Client;
 use Illuminate\Support\Facades\DB;
@@ -69,7 +68,7 @@ class Pesapal extends PaymentAbstract
             $token = $this->getAccessToken();
             if ($token) {
                 $currencyCode = 'KES';
-                $currencyId = Settings::group('site')->get('site_default_currency');
+                $currencyId = app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency');
                 if (! blank($currencyId)) {
                     $currency = Currency::find($currencyId);
                     if ($currency) {

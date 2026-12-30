@@ -3,7 +3,6 @@
 
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Admin\OtpController;
 use App\Http\Controllers\Admin\PosController;
 use App\Http\Controllers\Admin\TaxController;
 use App\Http\Controllers\Admin\ChefController;
@@ -11,20 +10,15 @@ use App\Http\Controllers\Admin\ItemController;
 use App\Http\Controllers\Admin\MailController;
 use App\Http\Controllers\Admin\PageController;
 use App\Http\Controllers\Admin\RoleController;
-use App\Http\Controllers\Admin\SiteController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\Admin\OfferController;
-use App\Http\Controllers\Admin\ThemeController;
 use App\Http\Controllers\Auth\SignupController;
 use App\Http\Controllers\Admin\BranchController;
 use App\Http\Controllers\Admin\WaiterController;
 use App\Http\Controllers\Admin\CompanyController;
-use App\Http\Controllers\Admin\LicenseController;
 use App\Http\Controllers\Admin\AnalyticController;
-use App\Http\Controllers\Admin\CurrencyController;
 use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\EmployeeController;
-use App\Http\Controllers\Admin\LanguageController;
 use App\Http\Controllers\Admin\PosOrderController;
 use App\Http\Controllers\Admin\TimezoneController;
 use App\Http\Controllers\Admin\DashboardController;
@@ -34,7 +28,6 @@ use App\Http\Controllers\Admin\OfferItemController;
 use App\Http\Controllers\Auth\DeactivateController;
 use App\Http\Controllers\Admin\PermissionController;
 use App\Http\Controllers\Admin\SimpleUserController;
-use App\Http\Controllers\Admin\SmsGatewayController;
 use App\Http\Controllers\Auth\GuestSignupController;
 use App\Http\Controllers\Frontend\ProfileController;
 use App\Http\Controllers\Frontend\SettingController;
@@ -49,7 +42,6 @@ use App\Http\Controllers\Admin\TransactionController;
 use App\Http\Controllers\Auth\RefreshTokenController;
 use App\Http\Controllers\Admin\ItemCategoryController;
 use App\Http\Controllers\Admin\MenuTemplateController;
-use App\Http\Controllers\Admin\NotificationController;
 use App\Http\Controllers\Admin\AdministratorController;
 use App\Http\Controllers\Admin\DefaultAccessController;
 use App\Http\Controllers\Admin\ItemAttributeController;
@@ -58,7 +50,6 @@ use App\Http\Controllers\Admin\WaiterAddressController;
 use App\Http\Controllers\Auth\ForgotPasswordController;
 use App\Http\Controllers\Frontend\TokenStoreController;
 use App\Http\Controllers\Admin\MyOrderDetailsController;
-use App\Http\Controllers\Admin\PaymentGatewayController;
 use App\Http\Controllers\Admin\AnalyticSectionController;
 use App\Http\Controllers\Admin\CustomerAddressController;
 use App\Http\Controllers\Admin\EmployeeAddressController;
@@ -190,27 +181,20 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
     });
 
     Route::prefix('setting')->name('setting.')->group(function () {
+        Route::get('/payment-methods', [\App\Http\Controllers\Admin\PaymentGatewayController::class, 'methods']);
+        Route::get('/operations', [\App\Http\Controllers\Admin\RestaurantOperationsController::class, 'show'])->name('operations.show');
+        Route::put('/operations', [\App\Http\Controllers\Admin\RestaurantOperationsController::class, 'update'])->name('operations.update');
+        Route::get('/theme', [\App\Http\Controllers\Admin\RestaurantThemeController::class, 'show'])->name('theme.show');
+        Route::post('/theme', [\App\Http\Controllers\Admin\RestaurantThemeController::class, 'update'])->name('theme.update');
+
         Route::prefix('company')->name('company.')->group(function () {
             Route::get('/', [CompanyController::class, 'index']);
             Route::match(['put', 'patch'], '/', [CompanyController::class, 'update']);
         });
 
-        Route::prefix('site')->name('site.')->group(function () {
-            Route::get('/', [SiteController::class, 'index']);
-            Route::match(['put', 'patch'], '/', [SiteController::class, 'update']);
-        });
-
         Route::prefix('mail')->name('mail.')->group(function () {
             Route::get('/', [MailController::class, 'index']);
             Route::match(['put', 'patch'], '/', [MailController::class, 'update']);
-        });
-
-        Route::prefix('currency')->name('currency.')->group(function () {
-            Route::get('/', [CurrencyController::class, 'index']);
-            Route::get('/show/{currency}', [CurrencyController::class, 'show']);
-            Route::post('/', [CurrencyController::class, 'store']);
-            Route::match(['put', 'patch'], '/{currency}', [CurrencyController::class, 'update']);
-            Route::delete('/{currency}', [CurrencyController::class, 'destroy']);
         });
 
         Route::prefix('tax')->name('tax.')->group(function () {
@@ -269,26 +253,6 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
             Route::delete('/{page}', [PageController::class, 'destroy']);
         });
 
-        Route::prefix('license')->name('license.')->group(function () {
-            Route::get('/', [LicenseController::class, 'index']);
-            Route::match(['put', 'patch'], '/', [LicenseController::class, 'update']);
-        });
-
-        Route::prefix('theme')->name('theme.')->group(function () {
-            Route::get('/', [ThemeController::class, 'index']);
-            Route::post('/', [ThemeController::class, 'update']);
-        });
-
-        Route::prefix('sms-gateway')->name('sms-gateway.')->group(function () {
-            Route::get('/', [SmsGatewayController::class, 'index']);
-            Route::match(['put', 'patch'], '/', [SmsGatewayController::class, 'update']);
-        });
-
-        Route::prefix('payment-gateway')->name('payment-gateway.')->group(function () {
-            Route::get('/', [PaymentGatewayController::class, 'index']);
-            Route::match(['put', 'patch'], '/', [PaymentGatewayController::class, 'update']);
-        });
-
         Route::prefix('analytic')->name('analytic.')->group(function () {
             Route::get('/', [AnalyticController::class, 'index']);
             Route::get('/show/{analytic}', [AnalyticController::class, 'show']);
@@ -308,11 +272,6 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
             Route::delete('/{analytic}/{analyticSection}', [AnalyticSectionController::class, 'destroy']);
         });
 
-        Route::prefix('otp')->name('otp.')->group(function () {
-            Route::get('/', [OtpController::class, 'index']);
-            Route::match(['put', 'patch'], '/', [OtpController::class, 'update']);
-        });
-
         Route::prefix('role')->name('role.')->group(function () {
             Route::get('/', [RoleController::class, 'index']);
             Route::post('/', [RoleController::class, 'store']);
@@ -327,27 +286,11 @@ Route::prefix('admin')->name('admin.')->middleware(['installed', 'apiKey', 'auth
         });
 
 
-        Route::prefix('language')->name('language.')->group(function () {
-            Route::get('/', [LanguageController::class, 'index']);
-            Route::post('/', [LanguageController::class, 'store']);
-            Route::get('/show/{language}', [LanguageController::class, 'show']);
-            Route::match(['post', 'put', 'patch'], '/update/{language}', [LanguageController::class, 'update']);
-            Route::delete('/{language}', [LanguageController::class, 'destroy']);
-
-            Route::get('/file-list/{language:code}', [LanguageController::class, 'fileList']);
-            Route::post('/file-text', [LanguageController::class, 'fileText']);
-            Route::post('/file-text/store', [LanguageController::class, 'fileTextStore']);
-        });
-
         Route::prefix('notification-alert')->name('notification-alert.')->group(function () {
             Route::get('/', [NotificationAlertController::class, 'index']);
             Route::match(['put', 'patch'], '/', [NotificationAlertController::class, 'update']);
         });
 
-        Route::prefix('notification')->name('notification.')->group(function () {
-            Route::get('/', [NotificationController::class, 'index']);
-            Route::post('/', [NotificationController::class, 'update']);
-        });
     });
 
     Route::prefix('customer')->name('customer.')->group(function () {

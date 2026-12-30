@@ -1,15 +1,15 @@
 <template>
     <LoadingComponent :props="loading" />
-    <section class="pt-8 pb-16">
-        <div class="container max-w-[360px] py-6 p-4 sm:px-6 shadow-xs rounded-2xl bg-white">
-            <h2 class="capitalize mb-6 text-center text-[22px] font-semibold leading-[34px] text-heading">
+    <section class="auth-page">
+        <div class="auth-card">
+            <h2 class="auth-title">
                 {{ $t('label.verify_email') }}</h2>
             <form @submit.prevent="verifyCode">
                 <label class="text-sm mb-1 first-letter:uppercase text-heading">{{
                     $t('message.enter_the_code_sent_to')
                     }} <span class="font-medium">{{ resetInfo.email }}</span></label>
                 <input :class="errors.code ? 'invalid' : ''" v-model="form.code" type="number"
-                    class="w-full h-12 rounded-lg border px-4 border-[#D9DBE9]">
+                    class="auth-input">
                 <small class="db-field-alert" v-if="errors.code">{{ errors.code[0] }}</small>
                 <br>
                 <button @click.prevent="resendCode" type="button"
@@ -17,7 +17,7 @@
                     {{ $t('button.resend_code') }}
                 </button>
                 <button type="submit"
-                    class="w-full h-12 text-center capitalize font-medium rounded-3xl text-white bg-primary">
+                    class="auth-primary">
                     {{ $t('button.continue') }}
                 </button>
             </form>

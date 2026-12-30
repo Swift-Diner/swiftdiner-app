@@ -9,10 +9,12 @@ use App\Http\Requests\PaymentRequest;
 use App\Models\GatewayOption;
 use App\Models\Order;
 use App\Models\PaymentGateway;
+use App\Models\Platform\PlatformStaff;
 use App\Models\Restaurant;
 use App\Models\User;
 use App\Platform\PlatformActor;
 use App\Platform\RestaurantAdministration;
+use App\Platform\PlatformRole;
 use App\Services\PaymentManagerService;
 use Illuminate\Testing\TestResponse;
 
@@ -43,6 +45,7 @@ class DinerPaymentTest extends BillingTestCase
 
     public function test_a_gateway_needs_the_plan_and_an_approval(): void
     {
+        $this->putJson('/api/admin/setting/payment-gateway', [], ['X-Restaurant-Id' => $this->restaurant->id])->assertNotFound();
         $this->onPlan($this->restaurant, 'starter');
         $this->enable()->assertForbidden()->assertJson(['code' => 'feature_unavailable', 'key' => 'online_diner_payments']);
         $this->approve();
@@ -109,7 +112,12 @@ class DinerPaymentTest extends BillingTestCase
 
     private function enable(int $status = Activity::ENABLE): TestResponse
     {
-        return $this->putJson('/api/admin/setting/payment-gateway', [
+        $operator = $this->user(\Illuminate\Support\Str::uuid().'@example.test');
+        PlatformStaff::create(['user_id' => $operator->id, 'role' => PlatformRole::Administrator]);
+        $this->app['auth']->forgetGuards();
+
+        return $this->withToken($operator->createToken('settings')->plainTextToken)
+            ->putJson("/api/platform/restaurants/{$this->restaurant->id}/settings/payment-gateway", [
             'payment_type' => 'paystack', 'paystack_public_key' => 'pk', 'paystack_secret_key' => 'sk', 'paystack_payment_url' => 'https://api.example.test',
             'paystack_mode' => '5', 'paystack_status' => $status,
         ], ['X-Restaurant-Id' => $this->restaurant->id]);

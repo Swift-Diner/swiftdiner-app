@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Admin;
 use Exception;
 use Illuminate\Http\Request;
 use App\Libraries\AppLibrary;
+use App\Enums\Role as Roles;
+use App\Tenancy\RestaurantContext;
 use Illuminate\Http\JsonResponse;
 use App\Http\Requests\RoleRequest;
 use Spatie\Permission\Models\Role;
@@ -37,14 +39,7 @@ class PermissionController extends AdminController
     public function index(Role $role)
     {
         try {
-            $permissions     = Permission::get();
-            $rolePermissions = Permission::join(
-                "role_has_permissions",
-                "role_has_permissions.permission_id",
-                "=",
-                "permissions.id"
-            )->where("role_has_permissions.role_id", $role->id)->get()->pluck('name', 'id');
-            $permissions     = AppLibrary::permissionWithAccess($permissions, $rolePermissions);
+            $permissions = $this->permissionService->permission($role, app(RestaurantContext::class)->id());
             $permissions     = AppLibrary::numericToAssociativeArrayBuilder($permissions->toArray());
             return new JsonResponse(['data' => $permissions], 201);
         } catch (Exception $exception) {
@@ -54,6 +49,8 @@ class PermissionController extends AdminController
 
     public function update(PermissionRequest $request, Role $role)
     {
+        abort_if(app(RestaurantContext::class)->id() && (int) $role->id === Roles::ADMIN, 403);
+
         try {
             return new RoleResource($this->permissionService->update($request, $role));
         } catch (Exception $exception) {

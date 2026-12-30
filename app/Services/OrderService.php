@@ -208,7 +208,7 @@ class OrderService
                         'user_id'          => Auth::user()->id,
                         'status'           => OrderStatus::PENDING,
                         'order_datetime'   => date('Y-m-d H:i:s'),
-                        'preparation_time' => Settings::group('site')->get('site_food_preparation_time')
+                        'preparation_time' => app(\App\Tenancy\RestaurantContext::class)->site('site_food_preparation_time')
                     ]
                 );
 
@@ -347,7 +347,7 @@ class OrderService
                 $this->order->order_serial_no = date('dmy') . $this->order->id;
                 $this->order->total_tax       = $totalTax;
                 $currentTime = Carbon::now();
-                $endTime = $currentTime->copy()->addMinutes((int) Settings::group('site')->get('site_food_preparation_time'));
+                $endTime = $currentTime->copy()->addMinutes((int) app(\App\Tenancy\RestaurantContext::class)->site('site_food_preparation_time'));
                 $start = $currentTime->format('H:i');
                 $end = $endTime->format('H:i');
                 $this->order->delivery_time   = "$start - $end";
@@ -381,7 +381,7 @@ class OrderService
                         'user_id'          => $customer->id,
                         'status'           => OrderStatus::PENDING,
                         'order_datetime'   => date('Y-m-d H:i:s'),
-                        'preparation_time' => Settings::group('site')->get('site_food_preparation_time')
+                        'preparation_time' => app(\App\Tenancy\RestaurantContext::class)->site('site_food_preparation_time')
                     ]
                 );
 
@@ -429,7 +429,7 @@ class OrderService
                 $this->order->order_serial_no = date('dmy') . $this->order->id;
                 $this->order->total_tax       = $totalTax;
                 $currentTime = Carbon::now();
-                $endTime = $currentTime->copy()->addMinutes((int) Settings::group('site')->get('site_food_preparation_time'));
+                $endTime = $currentTime->copy()->addMinutes((int) app(\App\Tenancy\RestaurantContext::class)->site('site_food_preparation_time'));
                 $start = $currentTime->format('H:i');
                 $end = $endTime->format('H:i');
                 $this->order->delivery_time   = "$start - $end";

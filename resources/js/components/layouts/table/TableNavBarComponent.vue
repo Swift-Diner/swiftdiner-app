@@ -6,7 +6,8 @@
             <div class="w-full flex items-center justify-between gap-3 xl:gap-8 lg:justify-start lg:w-fit">
                 <router-link :to="{ name: 'table.menu.table', params: { slug: this.$route.params.slug } }"
                     class="flex-shrink-0">
-                    <img class="w-28 sm:w-40" :src="setting.theme_logo" alt="logo">
+                    <img class="max-h-12 w-28 object-contain ltr:object-left rtl:object-right sm:w-40" :src="branding.theme_logo"
+                        :alt="setting.company_name || 'Restaurant logo'">
                 </router-link>
 
                 <!-- This code for mobile device -->
@@ -112,6 +113,9 @@ export default {
     computed: {
         setting: function () {
             return this.$store.getters['frontendSetting/lists'];
+        },
+        branding() {
+            return this.$store.getters['frontendSetting/branding'](`table:${this.$route.params.slug}`);
         },
         language: function () {
             return this.$store.getters['frontendLanguage/show'];

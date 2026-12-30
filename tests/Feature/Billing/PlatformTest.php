@@ -61,7 +61,7 @@ class PlatformTest extends PaystackTestCase
 
         foreach ($routes as $route) {
             $method = $route->methods()[0];
-            $path = '/'.preg_replace('/\{\w+\}/', (string) $this->restaurant->id, $route->uri());
+            $path = '/'.preg_replace('/\{[^}]+\}/', (string) $this->restaurant->id, $route->uri());
             foreach ([$this->owner, $admin] as $user) {
                 $this->signIn($user)->json($method, $path, self::REASON, ['X-Restaurant-Id' => $this->restaurant->id])->assertForbidden()->assertJsonMissingPath('code');
             }

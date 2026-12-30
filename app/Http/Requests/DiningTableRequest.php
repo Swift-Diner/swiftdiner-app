@@ -4,7 +4,7 @@ namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use App\Models\DiningTable;
+use App\Enums\Status;
 
 class DiningTableRequest extends FormRequest
 {
@@ -30,13 +30,10 @@ class DiningTableRequest extends FormRequest
                 'required',
                 'string',
                 'max:90',
-                // ->where(function ($query) {
-                //     return $query->where('branch_id', $this->input('branch_id'));
-                // })
                 Rule::unique('dining_tables', 'name')->ignore($this->route('diningTable')?->id),
             ],
             'size'      => ['required', 'numeric'],
-            'branch_id' => ['required', 'integer', 'exists:branches,id'],
+            'branch_id' => ['required', 'integer', Rule::exists('branches', 'id')->where('status', Status::ACTIVE)->whereNull('archived_at')],
             'status'    => ['required', 'numeric', 'max:24'],
         ];
     }

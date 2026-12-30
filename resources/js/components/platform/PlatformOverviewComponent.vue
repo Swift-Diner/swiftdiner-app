@@ -3,32 +3,32 @@
     <p v-else-if="!data" class="text-sm" role="status">Loading…</p>
     <div v-else class="grid grid-cols-1 gap-5 xl:grid-cols-3">
         <dl class="grid grid-cols-1 gap-5 sm:grid-cols-2 xl:col-span-3 xl:grid-cols-4">
-            <div class="db-card p-5">
+            <div class="db-card db-card-body">
                 <dt class="text-sm">Recurring revenue per month</dt>
-                <dd v-if="!data.recurring_revenue.length" class="platform-figure">None yet</dd>
-                <dd v-for="entry in data.recurring_revenue" :key="entry.currency" class="platform-figure">{{ money(entry.monthly_amount, entry.currency) }}</dd>
+                <dd v-if="!data.recurring_revenue.length" class="mt-1 text-2xl font-semibold tabular-nums text-heading">None yet</dd>
+                <dd v-for="entry in data.recurring_revenue" :key="entry.currency" class="mt-1 text-2xl font-semibold tabular-nums text-heading">{{ money(entry.monthly_amount, entry.currency) }}</dd>
                 <dd class="mt-1 text-xs">SwiftDinner fees only. Yearly plans are spread over 12 months.</dd>
             </div>
-            <div v-for="figure in figures" :key="figure.label" class="db-card p-5">
+            <div v-for="figure in figures" :key="figure.label" class="db-card db-card-body">
                 <dt class="text-sm">{{ figure.label }}</dt>
-                <dd class="platform-figure">{{ number(figure.value) }}</dd>
+                <dd class="mt-1 text-2xl font-semibold tabular-nums text-heading">{{ number(figure.value) }}</dd>
                 <dd class="mt-1 text-xs"><router-link :to="figure.to" class="text-primary underline">{{ figure.link }}</router-link></dd>
             </div>
         </dl>
 
-        <section class="db-card xl:col-span-2">
-            <h2 class="platform-heading">Needs attention</h2>
-            <p v-if="!attention.length" class="px-5 pb-5 text-sm">Nothing right now.</p>
+        <section class="db-card min-w-0 xl:col-span-2">
+            <header class="db-card-header !items-start"><h2 class="db-card-title">Needs attention</h2></header>
+            <p v-if="!attention.length" class="db-card-body text-sm">Nothing right now.</p>
             <ul v-else class="divide-y divide-slate-200">
                 <li v-for="item in attention" :key="item.label" class="flex items-center justify-between gap-4 px-5 py-3 text-sm">
-                    <span class="flex items-center gap-3 text-heading"><b class="platform-count">{{ number(item.value) }}</b>{{ item.label }}</span>
+                    <span class="flex items-center gap-3 text-heading"><b class="db-badge red tabular-nums">{{ number(item.value) }}</b>{{ item.label }}</span>
                     <router-link v-if="item.to" :to="item.to" class="flex-shrink-0 text-primary underline">Review</router-link>
                 </li>
             </ul>
         </section>
 
-        <section class="db-card">
-            <h2 class="platform-heading">Next 7 days</h2>
+        <section class="db-card min-w-0">
+            <header class="db-card-header !items-start"><h2 class="db-card-title">Next 7 days</h2></header>
             <ul class="divide-y divide-slate-200">
                 <li v-for="item in upcoming" :key="item.label">
                     <router-link :to="item.to" class="flex items-center justify-between gap-4 px-5 py-3 text-sm text-heading hover:bg-primary/5">
@@ -38,9 +38,9 @@
             </ul>
         </section>
 
-        <section class="db-card xl:col-span-2">
-            <h2 class="platform-heading">Newest restaurants</h2>
-            <p v-if="!data.newest.length" class="px-5 pb-5 text-sm">No restaurants have signed up yet.</p>
+        <section class="db-card min-w-0 xl:col-span-2">
+            <header class="db-card-header !items-start"><h2 class="db-card-title">Newest restaurants</h2></header>
+            <p v-if="!data.newest.length" class="db-card-body text-sm">No restaurants have signed up yet.</p>
             <div v-else class="db-table-responsive">
                 <table class="db-table">
                     <thead class="db-table-head"><tr><th v-for="column in ['Restaurant', 'Owner', 'Plan', 'Status', 'Joined']" :key="column" scope="col" class="db-table-head-th">{{ column }}</th></tr></thead>
@@ -57,8 +57,8 @@
             </div>
         </section>
 
-        <section class="db-card">
-            <h2 class="platform-heading">Restaurants by plan</h2>
+        <section class="db-card min-w-0">
+            <header class="db-card-header !items-start"><h2 class="db-card-title">Restaurants by plan</h2></header>
             <div class="db-table-responsive">
                 <table class="db-table">
                     <thead class="db-table-head"><tr><th v-for="column in ['Plan', 'Paid', 'Trial', 'Assigned']" :key="column" scope="col" class="db-table-head-th">{{ column }}</th></tr></thead>
@@ -75,7 +75,7 @@
         </section>
 
         <section class="db-card p-5 xl:col-span-3">
-            <h2 class="text-base font-semibold text-heading">Rollout</h2>
+            <h2 class="db-card-title">Rollout</h2>
             <dl class="mt-3 grid gap-4 text-sm sm:grid-cols-2 lg:grid-cols-4">
                 <div v-for="fact in rollout" :key="fact.label"><dt>{{ fact.label }}</dt><dd class="mt-0.5 font-semibold text-heading">{{ fact.value }}</dd></div>
             </dl>

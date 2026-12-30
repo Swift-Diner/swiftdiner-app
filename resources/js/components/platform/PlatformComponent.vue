@@ -7,20 +7,19 @@
         <router-view v-if="allowed" />
         <p v-else class="db-card p-5 text-sm" role="alert">Your role does not include this page.</p>
     </PlatformLayoutComponent>
-    <main v-else class="platform grid min-h-screen place-items-center p-4">
-        <div v-if="error" class="db-card w-full max-w-lg p-6" role="alert">
-            <h1 class="text-lg font-semibold text-heading">Platform admin did not open</h1>
-            <p class="mt-2 text-sm">{{ error }}</p>
-            <div class="mt-4 flex flex-wrap gap-3">
-                <button type="button" class="db-btn bg-primary text-white" @click="load">Try again</button>
-                <router-link :to="{ name: 'admin.dashboard' }" class="db-btn text-heading">Restaurant dashboard</router-link>
+    <main v-else class="auth-page">
+        <section v-if="error" class="auth-card text-center" aria-labelledby="platform-sign-in-error">
+            <h1 id="platform-sign-in-error" class="auth-title">Platform admin did not open</h1>
+            <p class="text-sm text-red-700" role="alert">{{ error }}</p>
+            <div class="mt-5 grid justify-items-center gap-3">
+                <button type="button" class="auth-primary" @click="load">Try again</button>
+                <router-link :to="{ name: 'admin.dashboard' }" class="auth-link">Restaurant dashboard</router-link>
             </div>
-        </div>
-        <p v-else-if="!session" class="text-sm" role="status">Loading…</p>
-        <div v-else class="w-full max-w-lg">
-            <PlatformMfaComponent enrolled @verified="load" />
-            <PlatformSignOutComponent class="mt-4 text-sm text-primary underline" />
-        </div>
+        </section>
+        <p v-else-if="!session" class="auth-card text-center text-sm" role="status">Loading…</p>
+        <PlatformMfaComponent v-else enrolled standalone @verified="load">
+            <div class="mt-4 text-center"><PlatformSignOutComponent class="auth-link" /></div>
+        </PlatformMfaComponent>
     </main>
 </template>
 

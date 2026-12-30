@@ -6,7 +6,6 @@ use Exception;
 use App\Services\ThemeService;
 use App\Http\Requests\ThemeRequest;
 use App\Http\Resources\ThemeResource;
-use Illuminate\Routing\Controllers\Middleware;
 
 class ThemeController extends AdminController
 {
@@ -16,13 +15,6 @@ class ThemeController extends AdminController
     {
         parent::__construct();
         $this->themeService = $themeService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['update']),
-        ];
     }
 
     public function index()

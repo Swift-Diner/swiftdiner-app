@@ -8,17 +8,26 @@ use App\Models\Analytic;
 use App\Models\ThemeSetting;
 use App\Http\Controllers\Controller;
 use App\Tenancy\RestaurantContext;
+use Dipokhalder\Settings\Facades\Settings;
+use Illuminate\Http\Request;
 
 class RootController extends Controller
 {
 
-    public function index(): \Illuminate\Contracts\View\Factory | \Illuminate\Contracts\View\View | \Illuminate\Contracts\Foundation\Application
+    public function index(Request $request): \Illuminate\Contracts\View\Factory | \Illuminate\Contracts\View\View | \Illuminate\Contracts\Foundation\Application
     {
-        $analytics = app(RestaurantContext::class)->id()
+        $context = app(RestaurantContext::class);
+        $analytics = $context->id()
             ? collect()
             : Analytic::with('analyticSections')->where(['status' => Status::ACTIVE])->get();
-        $themeFavicon = ThemeSetting::where(['key' => 'theme_favicon_logo'])->first();
-        $favIcon = $themeFavicon?->faviconLogo ?? asset('favicon.ico');
-        return view('master', ['analytics' => $analytics, 'favicon' => $favIcon]);
+        $branding = ThemeSetting::branding(Settings::group('theme')->all());
+        $publicBranding = $context->tableId ? ThemeSetting::restaurantBranding($context->restaurant, $branding) : null;
+        $diningTableSlug = $publicBranding ? $request->segment(2) : null;
+        $brandChannels = implode(' ', sscanf(($publicBranding ?? $branding)['theme_primary_color'], '#%2x%2x%2x'));
+        $siteTitle = Settings::group('company')->get('company_name', config('app.name'));
+        $platformTitle = config('billing.platform.name').' | Platform Admin';
+        $title = $request->is('platform', 'platform/*') ? $platformTitle : $siteTitle;
+
+        return view('master', compact('analytics', 'branding', 'publicBranding', 'diningTableSlug', 'brandChannels', 'siteTitle', 'platformTitle', 'title'));
     }
 }

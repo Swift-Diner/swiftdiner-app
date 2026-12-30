@@ -12,7 +12,6 @@ use Exception;
 use App\Services\PaymentService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Dipokhalder\Settings\Facades\Settings;
 
 class Sslcommerz extends PaymentAbstract
 {
@@ -30,7 +29,7 @@ class Sslcommerz extends PaymentAbstract
     {
         try {
             $currencyCode = 'USD';
-            $currencyId   = Settings::group('site')->get('site_default_currency');
+            $currencyId   = app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency');
             if (!blank($currencyId)) {
                 $currency = Currency::find($currencyId);
                 if ($currency) {

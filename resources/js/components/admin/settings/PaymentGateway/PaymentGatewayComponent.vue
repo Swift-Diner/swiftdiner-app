@@ -1,6 +1,11 @@
 <template>
     <LoadingComponent :props="loading" />
     <div id="payment" class="db-tab-div active">
+        <p class="mb-4 text-sm" v-if="restaurantId">
+            These gateways use this restaurant’s credentials. Online diner payments still require plan access and approval.
+        </p>
+        <p v-if="error" role="alert" class="mb-4 text-sm text-red-700">{{ error }}</p>
+        <p v-else-if="!loading.isActive && !paymentGateways.length" class="text-sm">No gateways are configured.</p>
         <div class="grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 mb-5">
             <button @click="selectActive(index)"
                 class="db-tab-sub-btn w-full flex items-center gap-3 h-10 px-4 rounded-lg transition bg-white hover:text-primary hover:bg-primary/5"
@@ -78,24 +83,21 @@
 
 <script>
 import LoadingComponent from "../../components/LoadingComponent";
-import appService from "../../../../services/appService";
+import axios from "axios";
 import alertService from "../../../../services/alertService";
 import inputTypeEnum from "../../../../enums/modules/inputTypeEnum";
 
 export default {
     name: "PaymentGatewayComponent",
     components: { LoadingComponent },
+    props: { restaurantId: Number },
     data() {
         return {
             loading: {
                 isActive: false,
             },
-            search: {
-                paginate: 0,
-                order_column: "id",
-                order_type: "asc",
-                excepts: "1|2"
-            },
+            paymentGateways: [],
+            error: "",
             selectIndex: 0,
             enums: {
                 inputTypeEnum: inputTypeEnum
@@ -105,44 +107,53 @@ export default {
         };
     },
     computed: {
-        paymentGateways: function () {
-            return this.$store.getters["paymentGateway/lists"];
+        path() {
+            return this.restaurantId
+                ? `platform/restaurants/${this.restaurantId}/settings/payment-gateway`
+                : "platform/settings/payment-gateway";
+        },
+    },
+    watch: {
+        path() {
+            this.paymentGateways = [];
+            this.selectIndex = 0;
+            this.load();
         },
     },
     mounted() {
-        try {
-            this.loading.isActive = true;
-            this.$store.dispatch("paymentGateway/lists", this.search).then((res) => {
-                this.loading.isActive = false;
-            }).catch((err) => {
-                this.loading.isActive = false;
-            });
-        } catch (err) {
-            this.loading.isActive = false;
-            alertService.error(err);
-        }
+        this.load();
     },
     methods: {
-        save: function (index) {
+        async load() {
+            const path = this.path;
+            this.loading.isActive = true;
+            this.error = "";
             try {
-                let form = document.getElementById("formElem" + index);
-                let formDataObj = {};
-                [...form.elements].filter((el) => el.tagName !== 'BUTTON').forEach((item) => {
-                    formDataObj[item.name] = item.value;
-                });
-
-                this.loading.isActive = true;
-                this.$store.dispatch("paymentGateway/save", { form: formDataObj, search: this.search }).then((res) => {
-                    this.loading.isActive = false;
-                    alertService.successFlip(res.config.method === "put" ?? 0, this.$t("menu.payment_gateway"));
-                    this.errors = {};
-                }).catch((err) => {
-                    this.loading.isActive = false;
-                    this.errors = err.response.data.errors;
-                });
+                const { data } = await axios.get(path);
+                if (path === this.path) this.paymentGateways = data.data;
             } catch (err) {
-                this.loading.isActive = false;
-                alertService.error(err);
+                if (path === this.path) this.error = err.response?.data?.message || "Gateways could not be loaded.";
+            } finally {
+                if (path === this.path) this.loading.isActive = false;
+            }
+        },
+        async save(index) {
+            const path = this.path;
+            const form = document.getElementById("formElem" + index);
+            this.loading.isActive = true;
+            this.errors = {};
+            this.error = "";
+            try {
+                const { data } = await axios.put(path, Object.fromEntries(new FormData(form)));
+                if (path !== this.path) return;
+                this.paymentGateways[index] = data.data;
+                alertService.successFlip(1, this.$t("menu.payment_gateway"));
+            } catch (err) {
+                if (path !== this.path) return;
+                this.errors = err.response?.data?.errors || {};
+                this.error = err.response?.data?.message || "The gateway could not be saved.";
+            } finally {
+                if (path === this.path) this.loading.isActive = false;
             }
         },
         selectActive: function (index) {

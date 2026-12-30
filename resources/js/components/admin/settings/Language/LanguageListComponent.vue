@@ -46,7 +46,7 @@
                         </td>
                         <td class="db-table-body-td">
                             <div class="flex justify-start items-center sm:items-start sm:justify-start gap-1.5">
-                                <SmViewComponent :link="'admin.settings.language.show'" :id="language.id" />
+                                <SmViewComponent :link="'platform.settings.language.show'" :id="language.id" />
                                 <SmModalEditComponent @click="edit(language)" />
                                 <SmDeleteComponent @click="destroy(language.id)"
                                     v-if="site_default_language != language.id && language.id !== 1" />

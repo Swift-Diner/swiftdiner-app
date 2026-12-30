@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Tenancy\RestaurantContext;
+use App\Services\PermissionService;
 use Closure;
 use Spatie\Permission\Middleware\PermissionMiddleware;
 
@@ -15,7 +16,8 @@ class RestaurantPermission extends PermissionMiddleware
             return parent::handle($request, $next, $permission, $guard);
         }
 
-        abort_unless($membership->isOwner() || $membership->role->hasAnyPermission(explode('|', $permission)), 403);
+        abort_unless($membership->isOwner() || app(PermissionService::class)->granted($membership->role, $membership->restaurant_id)
+            ->intersect(explode('|', $permission))->isNotEmpty(), 403);
 
         return $next($request);
     }

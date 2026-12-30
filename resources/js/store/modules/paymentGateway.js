@@ -35,26 +35,16 @@ export const paymentGateway = {
     actions: {
         lists: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = "admin/setting/payment-gateway";
+                let url = "admin/setting/payment-methods";
                 if (payload) {
                     url = url + appService.requestHandler(payload);
                 }
                 axios.get(url).then((res) => {
-                    if (typeof payload.vuex === "undefined" || payload.vuex === true) {
+                    if (payload?.vuex !== false) {
                         context.commit("lists", res.data.data);
                         context.commit("page", res.data.meta);
                         context.commit("pagination", res.data);
                     }
-                    resolve(res);
-                }).catch((err) => {
-                    reject(err);
-                });
-            });
-        },
-        save: function (context, payload) {
-            return new Promise((resolve, reject) => {
-                axios.put(`/admin/setting/payment-gateway`, payload.form).then((res) => {
-                    context.dispatch("lists", payload.search).then().catch();
                     resolve(res);
                 }).catch((err) => {
                     reject(err);

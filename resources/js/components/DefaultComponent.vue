@@ -39,6 +39,7 @@ import displayModeEnum from "../enums/modules/displayModeEnum";
 import env from "../config/env";
 import appService from "../services/appService";
 import { routes } from "../router";
+import { settingsScope } from "../config/settingsScope";
 
 export default {
     name: "DefaultComponent",
@@ -65,6 +66,12 @@ export default {
         },
         restaurantId() {
             return this.$store.getters.authRestaurantId;
+        },
+        settingsScope() {
+            return settingsScope(this.$route, this.restaurantId);
+        },
+        branding() {
+            return this.$store.getters['frontendSetting/branding'](this.settingsScope);
         },
     },
     async beforeMount() {
@@ -97,6 +104,21 @@ export default {
         }
     },
     watch: {
+        settingsScope() {
+            this.$store.dispatch('frontendSetting/lists').catch(() => {});
+        },
+        branding(setting) {
+            const color = setting.theme_primary_color;
+            if (/^#[0-9a-f]{6}$/i.test(color)) {
+                const channels = color.slice(1).match(/.{2}/g).map(channel => parseInt(channel, 16));
+                document.documentElement.style.setProperty('--brand', channels.join(' '));
+            }
+
+            const favicon = document.querySelector('link[rel="icon"]');
+            if (favicon && setting.theme_favicon_logo && favicon.href !== setting.theme_favicon_logo) {
+                favicon.href = setting.theme_favicon_logo;
+            }
+        },
         restaurantId: {
             immediate: true,
             handler() {
@@ -106,6 +128,8 @@ export default {
             },
         },
         $route(e) {
+            const { platformTitle, siteTitle } = document.documentElement.dataset;
+            document.title = e.meta.layout === "platform" ? platformTitle : siteTitle;
             if (e.meta.isFrontend === true) {
                 this.theme = "frontend";
             } else if (e.meta.layout === "platform") {

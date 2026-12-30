@@ -16,7 +16,7 @@ export const license = {
         lists: function (context) {
             return new Promise((resolve, reject) => {
                 axios
-                    .get("admin/setting/license")
+                    .get("platform/settings/license")
                     .then((res) => {
                         context.commit("lists", res.data.data);
                         resolve(res);
@@ -29,7 +29,7 @@ export const license = {
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios
-                    .put(`/admin/setting/license`, payload)
+                    .put(`/platform/settings/license`, payload)
                     .then((res) => {
                         context.commit("lists", payload);
                         resolve(res);

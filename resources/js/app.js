@@ -15,6 +15,7 @@ import VueSimpleAlert from "vue3-simple-alert";
 import VueNextSelect from 'vue-next-select';
 import 'vue-next-select/dist/index.css';
 import ENV from './config/env';
+import { settingsScope } from './config/settingsScope';
 import 'sweetalert2/dist/sweetalert2.min.css';
 
 /* Start tooltip alert code */
@@ -48,15 +49,19 @@ axios.interceptors.request.use(
             config.headers['Authorization'] = `Bearer ${token}`;
         }
         config.headers['x-localization'] = store.getters['globalState/lists']?.language_code || 'en';
-        const diningTable = router.currentRoute.value.meta.isTable
-            ? router.currentRoute.value.params.slug : null;
-        if (diningTable && /^(frontend|table)\//.test(config.url.replace(/^\//, ''))) {
+        const route = router.currentRoute.value;
+        const url = config.url.replace(/^\//, '');
+        const restaurant = store.getters.authRestaurantId;
+        if (/^frontend\/setting(?:\?|$)/.test(url)) {
+            config.settingsScope = settingsScope(route, restaurant);
+        }
+        const diningTable = route.meta.isTable ? route.params.slug : null;
+        if (diningTable && /^(frontend|table)\//.test(url)) {
             config.headers['X-Dining-Table'] = diningTable;
         } else {
-            const billing = /^restaurants\/(\d+)\/billing/.exec(config.url.replace(/^\//, ''));
+            const billing = /^restaurants\/(\d+)\/billing/.exec(url);
             if (billing) config.restaurantContext = Number(billing[1]);
-            const restaurant = store.getters.authRestaurantId;
-            if (restaurant && /^(admin|frontend)\//.test(config.url.replace(/^\//, ''))) {
+            if (restaurant && config.settingsScope !== 'platform' && /^(admin|frontend)\//.test(url)) {
                 config.headers['X-Restaurant-Id'] = restaurant;
                 config.restaurantContext = restaurant;
             }
@@ -68,6 +73,9 @@ axios.interceptors.request.use(
 axios.interceptors.response.use(response => {
     if (response.config.restaurantContext && response.config.restaurantContext !== store.getters.authRestaurantId) {
         throw new axios.CanceledError('The selected restaurant changed.');
+    }
+    if (response.config.settingsScope && response.config.settingsScope !== settingsScope(router.currentRoute.value, store.getters.authRestaurantId)) {
+        throw new axios.CanceledError('The settings context changed.');
     }
     return response;
 }, async error => {

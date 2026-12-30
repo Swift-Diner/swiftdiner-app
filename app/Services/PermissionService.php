@@ -4,8 +4,12 @@ namespace App\Services;
 
 use Exception;
 use App\Libraries\AppLibrary;
+use App\Enums\Role as Roles;
+use App\Tenancy\RestaurantContext;
 use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Collection;
 use App\Http\Requests\PermissionRequest;
 use App\Libraries\QueryExceptionLibrary;
 use Spatie\Permission\Models\Permission;
@@ -16,21 +20,27 @@ class PermissionService
     /**
      * @throws Exception
      */
-    public function permission(Role $role) : object
+    public function permission(Role $role, ?int $restaurantId = null) : object
     {
         try {
             $permissions     = Permission::get();
-            $rolePermissions = Permission::join(
-                "role_has_permissions",
-                "role_has_permissions.permission_id",
-                "=",
-                "permissions.id"
-            )->where("role_has_permissions.role_id", $role->id)->get()->pluck('name', 'id');
+            $rolePermissions = $this->granted($role, $restaurantId);
             return AppLibrary::permissionWithAccess($permissions, $rolePermissions);
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);
         }
+    }
+
+    public function granted(Role $role, ?int $restaurantId): Collection
+    {
+        $override = $restaurantId && (int) $role->id !== Roles::ADMIN
+            ? DB::table('restaurant_role_permissions')->where(['restaurant_id' => $restaurantId, 'role_id' => $role->id])->value('permission_ids')
+            : null;
+
+        return $override === null
+            ? $role->permissions()->pluck('permissions.name', 'permissions.id')
+            : Permission::whereIn('id', json_decode($override, true))->pluck('name', 'id');
     }
 
     /**
@@ -39,7 +49,18 @@ class PermissionService
     public function update(PermissionRequest $request, Role $role) : Role
     {
         try {
-            return $role->syncPermissions(Permission::whereIn('id', $request->get('permissions'))->get());
+            $permissions = Permission::whereIn('id', $request->input('permissions', []) ?? [])->get();
+            if ($restaurant = app(RestaurantContext::class)->id()) {
+                DB::table('restaurant_role_permissions')->upsert([
+                    'restaurant_id' => $restaurant,
+                    'role_id' => $role->id,
+                    'permission_ids' => json_encode($permissions->modelKeys()),
+                ], ['restaurant_id', 'role_id'], ['permission_ids']);
+
+                return $role;
+            }
+
+            return $role->syncPermissions($permissions);
         } catch (Exception $exception) {
             Log::info($exception->getMessage());
             throw new Exception(QueryExceptionLibrary::message($exception), 422);

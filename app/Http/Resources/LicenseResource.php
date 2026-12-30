@@ -25,7 +25,7 @@ class LicenseResource extends JsonResource
     public function toArray($request) : array
     {
         return [
-            "license_key" => $this->info['license_key']
+            "license_key" => $this->info['license_key'] ?? ''
         ];
     }
 

@@ -10,6 +10,11 @@ class Restaurant extends Model
 {
     protected $fillable = ['name', 'slug', 'timezone', 'currency_id', 'owner_id'];
 
+    public function currency(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Currency::class);
+    }
+
     public function memberships(): HasMany
     {
         return $this->hasMany(RestaurantMembership::class);

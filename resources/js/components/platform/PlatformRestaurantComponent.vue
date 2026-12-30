@@ -4,7 +4,7 @@
         <p v-else-if="!restaurant" class="db-card p-5 text-sm" role="status">Loading…</p>
         <div v-else class="grid grid-cols-1 gap-5">
             <section class="db-card p-5">
-                <h2 class="flex flex-wrap items-center gap-3 text-lg font-semibold text-heading">
+                <h2 class="db-card-title flex flex-wrap items-center gap-3">
                     {{ restaurant.name }}
                     <span class="db-badge" :class="restaurant.suspended || ['grace', 'expired', 'none'].includes(restaurant.state) ? 'red' : 'green'">{{ stateLabel(restaurant) }}</span>
                     <span v-if="!restaurant.enforced" class="db-badge yellow">Limits reported only</span>
@@ -22,13 +22,15 @@
                         <dd><router-link class="text-primary underline" :to="{ name: 'platform.user', params: { id: restaurant.owner_id } }">{{ restaurant.owner_email }}</router-link></dd>
                     </div>
                 </dl>
-                <div v-if="actions.length" class="mt-5 flex flex-wrap gap-3">
-                    <button v-for="entry in actions" :key="entry.title" type="button" class="db-btn border border-slate-300 bg-white" :class="entry.danger ? 'text-red-700' : 'text-heading'" @click="open(entry)">{{ entry.title }}</button>
+                <div class="mt-5 flex flex-wrap gap-3">
+                    <button v-for="entry in actions" :key="entry.title" type="button" class="db-btn-outline" :class="{ danger: entry.danger }" @click="open(entry)">{{ entry.title }}</button>
+                    <router-link v-if="$store.getters['platform/can']('platform.settings.manage')" class="db-btn-outline primary"
+                        :to="{ name: 'platform.restaurant.paymentGateways', params: { id: restaurant.id } }">Payment gateways</router-link>
                 </div>
             </section>
 
             <section class="db-card p-5">
-                <h2 class="mb-4 text-lg font-semibold text-heading">Usage</h2>
+                <h2 class="db-card-title mb-4">Usage</h2>
                 <UsageListComponent :usage="restaurant.limits" />
                 <p v-if="ordersCounted !== restaurant.orders_on_record" class="mt-4 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-heading">
                     {{ number(restaurant.orders_on_record) }} orders are on record this month, but {{ number(ordersCounted) }} were counted.
@@ -38,9 +40,9 @@
                 </p>
             </section>
 
-            <section v-for="table in tables" :key="table.title" class="db-card">
-                <h2 class="p-5 pb-3 text-lg font-semibold text-heading">{{ table.title }}</h2>
-                <p v-if="!table.rows.length" class="px-5 pb-5 text-sm">None.</p>
+            <section v-for="table in tables" :key="table.title" class="db-card min-w-0">
+                <header class="db-card-header !items-start"><h2 class="db-card-title">{{ table.title }}</h2></header>
+                <p v-if="!table.rows.length" class="db-card-body text-sm">None.</p>
                 <div v-else class="db-table-responsive">
                     <table class="db-table">
                         <thead class="db-table-head">

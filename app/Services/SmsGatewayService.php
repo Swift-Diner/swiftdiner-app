@@ -5,8 +5,7 @@ namespace App\Services;
 
 use Exception;
 use App\Models\SmsGateway;
-use Illuminate\Http\Request;
-use App\Models\GatewayOption;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
@@ -15,7 +14,6 @@ use App\Libraries\QueryExceptionLibrary;
 class SmsGatewayService
 {
 
-    public object $gateway;
     protected array $smsGatewayFilter = [
         'name',
         'slug',
@@ -62,35 +60,18 @@ class SmsGatewayService
         }
     }
 
-    /**
-     * @param Request $request
-     * @return
-     * @throws Exception
-     */
-    public function update($validationRequests): object
+    public function update(string $slug, array $values): SmsGateway
     {
-        try {
-            if (!blank($validationRequests)) {
-                foreach ($validationRequests as $key => $value) {
-                    $option = GatewayOption::where('option', $key)->first();
-                    if (!blank($option)) {
-                        $option->value = $value;
-                        $option->save();
-                    }
-
-                    if (str_contains($key, 'status')) {
-                        $this->gateway = SmsGateway::find($option->model_id);
-                        if (!blank($this->gateway)) {
-                            $this->gateway->status = $value;
-                            $this->gateway->save();
-                        }
-                    }
+        return DB::transaction(function () use ($slug, $values) {
+            $gateway = SmsGateway::where('slug', $slug)->lockForUpdate()->firstOrFail();
+            foreach ($gateway->gatewayOptions()->whereIn('option', array_keys($values))->get() as $option) {
+                $option->update(['value' => $values[$option->option]]);
+                if (str_ends_with($option->option, '_status')) {
+                    $gateway->update(['status' => $values[$option->option]]);
                 }
             }
-            return $this->gateway;
-        } catch (Exception $exception) {
-            Log::info($exception->getMessage());
-            throw new Exception(QueryExceptionLibrary::message($exception), 422);
-        }
+
+            return $gateway->load('gatewayOptions');
+        });
     }
 }

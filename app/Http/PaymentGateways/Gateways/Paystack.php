@@ -11,7 +11,6 @@ use App\Services\PaymentService;
 use App\Services\PaymentAbstract;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Dipokhalder\Settings\Facades\Settings;
 
 class Paystack extends PaymentAbstract
 {
@@ -47,7 +46,7 @@ class Paystack extends PaymentAbstract
     {
         try {
             $currencyCode = 'NGN';
-            $currencyId = Settings::group('site')->get('site_default_currency');
+            $currencyId = app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency');
             if (! blank($currencyId)) {
                 $currency = Currency::find($currencyId);
                 if ($currency) {

@@ -13,10 +13,10 @@ export const theme = {
     },
 
     actions: {
-        lists: function (context) {
+        lists: function (context, restaurant) {
             return new Promise((resolve, reject) => {
                 axios
-                    .get("admin/setting/theme")
+                    .get(restaurant ? "admin/setting/theme" : "platform/settings/theme")
                     .then((res) => {
                         context.commit("lists", res.data.data);
                         resolve(res);
@@ -29,10 +29,14 @@ export const theme = {
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
                 let method = axios.post;
-                let url = "/admin/setting/theme";
+                const url = payload.restaurant ? "admin/setting/theme" : "platform/settings/theme";
                 method(url, payload.form)
                     .then((res) => {
-                        context.commit("lists", payload);
+                        context.commit("lists", res.data.data);
+                        context.commit("frontendSetting/branding", {
+                            data: res.data.data,
+                            restaurantId: res.config.restaurantContext,
+                        }, { root: true });
                         resolve(res);
                     })
                     .catch((err) => {

@@ -48,7 +48,7 @@ class Cashfree extends PaymentAbstract
         try {
 
             $currencyCode = 'INR';
-            $currencyId   = Settings::group('site')->get('site_default_currency');
+            $currencyId   = app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency');
             if (!blank($currencyId)) {
                 $currency = Currency::find($currencyId);
                 if ($currency) {

@@ -37,7 +37,7 @@ class PaymentController extends Controller
         $company         = Settings::group('company')->all();
         $logo            = ThemeSetting::where(['key' => 'theme_logo'])->first();
         $faviconLogo     = ThemeSetting::where(['key' => 'theme_favicon_logo'])->first();
-        $currency        = Currency::findOrFail(Settings::group('site')->get('site_default_currency'));
+        $currency        = Currency::findOrFail(app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency'));
         if ($order?->user?->balance >= $order->total) {
             $credit = true;
         }

@@ -2,7 +2,7 @@
     <div class="backdrop"></div>
     <header class="db-header">
         <router-link class="w-40 flex-shrink-0" :to="{ name: 'admin.dashboard' }" @click="closeFullScreen">
-            <img class="w-full" :src="setting.theme_logo" alt="logo">
+            <img class="w-full" :src="$store.getters['frontendSetting/platformBranding'].theme_logo" alt="logo">
         </router-link>
         <div class="flex items-center justify-end w-full gap-4">
             <div

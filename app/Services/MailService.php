@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Dipokhalder\EnvEditor\EnvEditor;
 use Illuminate\Support\Facades\Artisan;
 use App\Libraries\QueryExceptionLibrary;
+use App\Tenancy\RestaurantContext;
 use Dipokhalder\Settings\Facades\Settings;
 
 class MailService
@@ -39,6 +40,9 @@ class MailService
     {
         try {
             Settings::group('mail')->set($request->validated());
+            if (app(RestaurantContext::class)->id()) {
+                return $this->list();
+            }
             $this->envService->addData([
                 'MAIL_MAILER'       => 'smtp',
                 'MAIL_HOST'         => $request->mail_host,

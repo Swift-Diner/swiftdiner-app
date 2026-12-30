@@ -103,7 +103,7 @@ class GuestSignupController extends Controller
             Auth::guard('web')->loginUsingId($user->id);
             $branchId = Auth::user()->branch_id;
             if (Auth::user()->branch_id == 0) {
-                $branchId = Settings::group('site')->get('site_default_branch');
+                $branchId = app(\App\Tenancy\RestaurantContext::class)->site('site_default_branch');
             }
 
             $this->defaultAccessService->storeOrUpdate(['branch_id' => $branchId]);

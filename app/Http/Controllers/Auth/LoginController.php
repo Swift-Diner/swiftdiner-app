@@ -60,7 +60,7 @@ class LoginController extends Controller
             'legacy_dashboard'  => $legacy,
             'platform_staff'    => PlatformStaff::active()->where('user_id', $user->id)->exists(),
             'restaurant_email_verified' => (bool) $user->restaurant_email_verified_at,
-        ] + $access->dashboard($membership?->role ?? ($legacy ? $user->roles->first() : null)), 201);
+        ] + $access->dashboard($membership?->role ?? ($legacy ? $user->roles->first() : null), $membership?->restaurant_id), 201);
     }
 
     public function logout(Request $request): JsonResponse

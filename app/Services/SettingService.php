@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Tenancy\RestaurantContext;
 use Dipokhalder\Settings\Facades\Settings;
 
 class SettingService
@@ -10,7 +11,7 @@ class SettingService
     {
         $array = [];
         $array = array_merge($array, Settings::group('company')->all());
-        $array = array_merge($array, Settings::group('site')->all());
+        $array = array_merge($array, app(RestaurantContext::class)->siteSettings());
         $array = array_merge($array, Settings::group('theme')->all());
         $array = array_merge($array, Settings::group('otp')->all());
         $array = array_merge($array, Settings::group('social_media')->all());

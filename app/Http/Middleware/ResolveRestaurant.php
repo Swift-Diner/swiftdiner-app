@@ -45,10 +45,9 @@ class ResolveRestaurant
         $name = $request->route()->getName() ?? '';
         $owner = $this->context->membership->isOwner();
         $write = !$request->isMethodSafe();
-        abort_if($request->routeIs('admin.setting.license.*', 'admin.setting.analytic-section.*'), 403);
+        abort_if($request->routeIs('admin.setting.analytic-section.*'), 403);
         abort_if($write && $request->routeIs(
-            'admin.setting.currency.*', 'admin.setting.language.*', 'admin.setting.role.*', 'admin.setting.permission.*',
-            'admin.setting.notification.*', 'admin.setting.analytic.*', 'admin.setting.mail.*', 'admin.setting.sms-gateway.*',
+            'admin.setting.role.*', 'admin.setting.analytic.*',
         ), 403, 'Shared settings require platform access.');
         abort_if($write && !$owner && $request->routeIs('admin.administrator.*'), 403, 'Only the restaurant owner can manage administrators.');
         foreach (['employee' => null, 'customer' => Role::CUSTOMER, 'waiter' => Role::WAITER, 'chef' => Role::CHEF, 'administrator' => Role::ADMIN] as $parameter => $role) {
@@ -58,8 +57,7 @@ class ResolveRestaurant
             }
         }
         abort_if($request->routeIs(
-            'admin.setting.company.*', 'admin.setting.site.*', 'admin.setting.mail.*', 'admin.setting.payment-gateway.*',
-            'admin.setting.sms-gateway.*', 'admin.setting.notification.*', 'admin.setting.analytic.*',
+            'admin.setting.company.*', 'admin.setting.mail.*', 'admin.setting.analytic.*',
         ) && !$owner, 403);
         abort_if($write && !$owner && (str_starts_with($name, 'admin.setting.') || $request->routeIs('admin.dining-table.*')), 403);
 
@@ -92,7 +90,10 @@ class ResolveRestaurant
             $this->context->branchId = (int) $branchId;
         } else {
             $saved = DefaultAccess::where('user_id', $user->id)->where('name', 'branch_id')->value('default_id');
-            $this->context->branchId = (clone $branches)->whereKey($saved)->value('id') ?? $branches->oldest('id')->value('id');
+            $default = $this->context->site('site_default_branch');
+            $this->context->branchId = (clone $branches)->whereKey($saved)->value('id')
+                ?? (clone $branches)->whereKey($default)->value('id')
+                ?? $branches->oldest('id')->value('id');
         }
     }
 

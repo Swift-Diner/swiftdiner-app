@@ -9,7 +9,6 @@ use App\Services\LanguageService;
 use App\Http\Requests\LanguageRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Http\Resources\LanguageResource;
-use Illuminate\Routing\Controllers\Middleware;
 use App\Http\Resources\LanguageFileListResource;
 use App\Http\Requests\LanguageFileTextGetRequest;
 
@@ -21,13 +20,6 @@ class LanguageController extends AdminController
     {
         parent::__construct();
         $this->languageService = $languageService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['store', 'update', 'destroy']),
-        ];
     }
 
     public function index(PaginateRequest $request): \Illuminate\Http\Response|\Illuminate\Http\Resources\Json\AnonymousResourceCollection|\Illuminate\Contracts\Foundation\Application|\Illuminate\Contracts\Routing\ResponseFactory
@@ -89,14 +81,7 @@ class LanguageController extends AdminController
     public function fileText(LanguageFileTextGetRequest $request)
     {
         try {
-            $explodeName = explode('.', $request->name);
-            if ($explodeName > 0) {
-                if ($explodeName[1] == 'json') {
-                    $this->languageService->fileText($request);
-                } else {
-                    return $this->languageService->fileText($request);
-                }
-            }
+            return response()->json($this->languageService->fileText($request));
         } catch (Exception $exception) {
             return response(['status' => false, 'message' => $exception->getMessage()], 422);
         }

@@ -17,6 +17,7 @@ export const sections = [
         page('events', 'events', 'Billing events', 'fa-bolt', 'platform.view', () => import('./PlatformEventsComponent.vue')),
     ] },
     { title: 'Administration', pages: [
+        page('settings', 'settings', 'Settings', 'fa-gear', 'platform.settings.manage'),
         page('staff', 'staff', 'Staff', 'fa-user-shield', 'platform.staff.manage', () => import('./PlatformStaffComponent.vue')),
         page('audit', 'audit', 'Audit log', 'fa-clock-rotate-left', 'platform.audit.view', () => import('./PlatformAuditComponent.vue')),
     ] },

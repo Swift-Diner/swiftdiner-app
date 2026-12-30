@@ -1,29 +1,35 @@
 <template>
-    <aside class="platform-sidebar">
-        <div class="flex items-center justify-between gap-3 px-5 pb-5 pt-6">
-            <router-link :to="{ name: 'platform.overview' }" class="min-w-0">
-                <span class="block truncate text-lg font-semibold leading-6 text-white">{{ session.name }}</span>
-                <span class="block text-xs text-[#9fc0b1]">Platform admin</span>
-            </router-link>
-            <button type="button" class="fa-solid fa-xmark p-2 text-lg text-white lg:hidden" aria-label="Close menu" @click="$emit('close')"></button>
+    <aside class="db-sidebar platform-sidebar">
+        <div class="db-sidebar-header !mb-4">
+            <div class="flex items-center gap-2">
+                <img v-if="icon" :src="icon" class="h-8 w-8 rounded object-contain" alt="">
+                <span class="text-sm font-medium text-heading">Platform admin</span>
+            </div>
+            <button type="button" class="grid h-9 w-9 place-items-center rounded-lg bg-primary/5 text-primary" aria-label="Close menu" @click="$emit('close')">
+                <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+            </button>
         </div>
-        <nav class="flex-auto overflow-y-auto px-3 pb-6 thin-scrolling" aria-label="Platform">
-            <section v-for="group in groups" :key="group.title" class="mt-5 first:mt-0">
-                <h2 v-if="group.title" class="mb-1 px-3 text-xs font-medium text-[#9fc0b1]">{{ group.title }}</h2>
-                <router-link v-for="page in group.pages" :key="page.name" :to="{ name: page.name }" class="platform-link" :class="{ current: isCurrent(page) }"
-                    :aria-current="isCurrent(page) ? 'page' : null">
-                    <i class="fa-solid w-5 text-center text-sm" :class="page.icon" aria-hidden="true"></i>{{ page.title }}
-                </router-link>
+        <nav class="min-h-0 flex-auto overflow-y-auto pb-3 thin-scrolling" aria-label="Platform">
+            <section v-for="group in groups" :key="group.title" class="db-sidebar-nav">
+                <h2 v-if="group.title" class="db-sidebar-nav-title !mb-1">{{ group.title }}</h2>
+                <ul>
+                    <li v-for="page in group.pages" :key="page.name" class="db-sidebar-nav-item" :class="{ active: isCurrent(page) }">
+                        <router-link :to="{ name: page.name }" class="db-sidebar-nav-menu"
+                            :aria-current="isCurrent(page) ? 'page' : null">
+                            <i class="fa-solid w-5 text-center" :class="page.icon" aria-hidden="true"></i>{{ page.title }}
+                        </router-link>
+                    </li>
+                </ul>
             </section>
         </nav>
-        <div class="border-t border-white/10 px-3 py-4">
-            <p class="truncate px-3 text-sm font-medium text-white">{{ $store.getters.authInfo.name }}</p>
-            <p class="mb-2 truncate px-3 text-xs text-[#9fc0b1]">{{ session.role }}</p>
-            <router-link v-if="!$store.getters.authPlatformOnly" :to="{ name: 'admin.dashboard' }" class="platform-link">
-                <i class="fa-solid fa-store w-5 text-center text-sm" aria-hidden="true"></i>My restaurant dashboard
+        <div class="border-t border-gray-200 pt-3">
+            <p class="truncate px-3 text-sm font-medium text-heading">{{ $store.getters.authInfo.name }}</p>
+            <p class="mb-2 truncate px-3 text-xs">{{ session.role }}</p>
+            <router-link v-if="!$store.getters.authPlatformOnly" :to="{ name: 'admin.dashboard' }" class="db-sidebar-nav-menu text-sm">
+                <i class="fa-solid fa-store w-5 text-center" aria-hidden="true"></i>My restaurant dashboard
             </router-link>
-            <PlatformSignOutComponent class="platform-link w-full">
-                <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center text-sm" aria-hidden="true"></i>Sign out
+            <PlatformSignOutComponent class="db-sidebar-nav-menu text-sm">
+                <i class="fa-solid fa-arrow-right-from-bracket w-5 text-center" aria-hidden="true"></i>Sign out
             </PlatformSignOutComponent>
         </div>
     </aside>
@@ -39,6 +45,9 @@ export default {
     props: { session: { type: Object, required: true } },
     emits: ['close'],
     computed: {
+        icon() {
+            return this.$store.getters['frontendSetting/platformBranding'].theme_favicon_logo;
+        },
         groups() {
             const can = this.$store.getters['platform/can'];
             return sections.map(group => ({ ...group, pages: group.pages.filter(page => !page.permission || can(page.permission)) })).filter(group => group.pages.length);
@@ -46,7 +55,7 @@ export default {
     },
     methods: {
         isCurrent(page) {
-            return page.name === this.$route.name || page.name === this.$route.meta.parent?.name;
+            return this.$route.matched.some(route => route.name === page.name) || page.name === this.$route.meta.parent?.name;
         },
     },
 };

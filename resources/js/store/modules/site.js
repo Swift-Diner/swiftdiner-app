@@ -15,7 +15,7 @@ export const site = {
         lists: function (context) {
             return new Promise((resolve, reject) => {
                 axios
-                    .get("admin/setting/site")
+                    .get("platform/settings/site")
                     .then((res) => {
                         context.commit("lists", res.data.data);
                         resolve(res);
@@ -28,7 +28,7 @@ export const site = {
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios
-                    .put(`/admin/setting/site`, payload)
+                    .put(`/platform/settings/site`, payload)
                     .then((res) => {
                         context.commit("lists", payload);
                         resolve(res);

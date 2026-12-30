@@ -1,5 +1,15 @@
 <?php
 
+use App\Http\Controllers\Admin\CurrencyController;
+use App\Http\Controllers\Admin\LanguageController;
+use App\Http\Controllers\Admin\LicenseController;
+use App\Http\Controllers\Admin\NotificationController;
+use App\Http\Controllers\Admin\OtpController;
+use App\Http\Controllers\Admin\PaymentGatewayController;
+use App\Http\Controllers\Admin\SiteController;
+use App\Http\Controllers\Admin\SmsGatewayController;
+use App\Http\Controllers\Admin\ThemeController;
+use App\Http\Controllers\Admin\TimezoneController;
 use App\Http\Controllers\Platform\AuditController;
 use App\Http\Controllers\Platform\BillingDirectoryController;
 use App\Http\Controllers\Platform\EventController;
@@ -11,6 +21,7 @@ use App\Http\Controllers\Platform\StaffController;
 use App\Http\Controllers\Platform\SubscriptionController;
 use App\Http\Controllers\Platform\UserController;
 use App\Platform\PlatformPermission as Can;
+use App\Http\Middleware\AuditPlatformSettings;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -92,3 +103,68 @@ Route::prefix('staff')->controller(StaffController::class)->group(function () us
     Route::post('/{staff}/revoke', 'revoke')->middleware($fresh(Can::ManageStaff));
     Route::post('/{staff}/reset-mfa', 'resetMfa')->middleware($fresh(Can::ManageStaff));
 });
+
+Route::prefix('settings')->name('settings.')->middleware([$can(Can::ManageSettings), 'localization', AuditPlatformSettings::class])->group(function () {
+    Route::get('/timezones', [TimezoneController::class, 'index'])->name('timezones');
+
+    Route::prefix('site')->name('site.')->group(function () {
+        Route::get('/', [SiteController::class, 'index'])->name('index');
+        Route::match(['put', 'patch'], '/', [SiteController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('currency')->name('currency.')->group(function () {
+        Route::get('/', [CurrencyController::class, 'index'])->name('index');
+        Route::get('/show/{currency}', [CurrencyController::class, 'show'])->name('show');
+        Route::post('/', [CurrencyController::class, 'store'])->name('store');
+        Route::match(['put', 'patch'], '/{currency}', [CurrencyController::class, 'update'])->name('update');
+        Route::delete('/{currency}', [CurrencyController::class, 'destroy'])->name('destroy');
+    });
+
+    Route::prefix('license')->name('license.')->group(function () {
+        Route::get('/', [LicenseController::class, 'index'])->name('index');
+        Route::match(['put', 'patch'], '/', [LicenseController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('theme')->name('theme.')->group(function () {
+        Route::get('/', [ThemeController::class, 'index'])->name('index');
+        Route::post('/', [ThemeController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('sms-gateway')->name('sms-gateway.')->group(function () {
+        Route::get('/', [SmsGatewayController::class, 'index'])->name('index');
+        Route::match(['put', 'patch'], '/', [SmsGatewayController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('payment-gateway')->name('payment-gateway.')->group(function () {
+        Route::get('/', [PaymentGatewayController::class, 'index'])->name('index');
+        Route::match(['put', 'patch'], '/', [PaymentGatewayController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('otp')->name('otp.')->group(function () {
+        Route::get('/', [OtpController::class, 'index'])->name('index');
+        Route::match(['put', 'patch'], '/', [OtpController::class, 'update'])->name('update');
+    });
+
+    Route::prefix('language')->name('language.')->group(function () {
+        Route::get('/', [LanguageController::class, 'index'])->name('index');
+        Route::post('/', [LanguageController::class, 'store'])->name('store');
+        Route::get('/show/{language}', [LanguageController::class, 'show'])->name('show');
+        Route::match(['post', 'put', 'patch'], '/update/{language}', [LanguageController::class, 'update'])->name('update');
+        Route::delete('/{language}', [LanguageController::class, 'destroy'])->name('destroy');
+
+        Route::get('/file-list/{language:code}', [LanguageController::class, 'fileList'])->name('file-list');
+        Route::post('/file-text', [LanguageController::class, 'fileText'])->name('file-text');
+        Route::post('/file-text/store', [LanguageController::class, 'fileTextStore'])->name('file-text.store');
+    });
+
+    Route::prefix('notification')->name('notification.')->group(function () {
+        Route::get('/', [NotificationController::class, 'index'])->name('index');
+        Route::post('/', [NotificationController::class, 'update'])->name('update');
+    });
+});
+
+Route::prefix('restaurants/{restaurant}/settings/payment-gateway')->name('settings.restaurant-payment-gateway.')
+    ->middleware([$can(Can::ManageSettings), AuditPlatformSettings::class])->group(function () {
+        Route::get('/', [PaymentGatewayController::class, 'restaurantIndex'])->name('index');
+        Route::match(['put', 'patch'], '/', [PaymentGatewayController::class, 'restaurantUpdate'])->name('update');
+    });

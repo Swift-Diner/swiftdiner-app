@@ -6,7 +6,6 @@ use Exception;
 use App\Services\OtpService;
 use App\Http\Requests\OtpRequest;
 use App\Http\Resources\OtpResource;
-use Illuminate\Routing\Controllers\Middleware;
 
 class OtpController extends AdminController
 {
@@ -16,13 +15,6 @@ class OtpController extends AdminController
     {
         parent::__construct();
         $this->otpService = $otpService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['update']),
-        ];
     }
 
     public function index(): \Illuminate\Http\Response | OtpResource | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory

@@ -23,6 +23,7 @@ enum PlatformPermission: string
     case Reconcile = 'platform.events.reconcile';
     case CorrectUsage = 'platform.usage.correct';
     case ManageStaff = 'platform.staff.manage';
+    case ManageSettings = 'platform.settings.manage';
     case ViewAudit = 'platform.audit.view';
 
     public function label(): string
@@ -46,6 +47,7 @@ enum PlatformPermission: string
             self::Reconcile => 'Retry events and refresh billing state',
             self::CorrectUsage => 'Correct usage counts',
             self::ManageStaff => 'Manage platform staff',
+            self::ManageSettings => 'Manage platform settings and payment gateways',
             self::ViewAudit => 'Search the audit log',
         };
     }

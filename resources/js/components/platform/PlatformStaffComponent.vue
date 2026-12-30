@@ -3,9 +3,9 @@
         <p v-if="error" class="db-card p-5 text-sm text-red-700" role="alert">{{ error }}</p>
         <p v-else-if="!directory" class="db-card p-5 text-sm" role="status">Loading…</p>
         <div v-else class="grid grid-cols-1 gap-5">
-            <section class="db-card">
-                <header class="flex flex-wrap items-center justify-between gap-3 p-5 pb-3">
-                    <h2 class="text-lg font-semibold text-heading">Platform staff</h2>
+            <section class="db-card min-w-0">
+                <header class="db-card-header !items-start sm:!items-center">
+                    <h2 class="db-card-title">Platform staff</h2>
                     <button type="button" class="db-btn bg-primary text-white" @click="edit()">Add staff member</button>
                 </header>
                 <div class="db-table-responsive">
@@ -32,7 +32,7 @@
                 </div>
             </section>
             <section class="db-card p-5">
-                <h2 class="text-lg font-semibold text-heading">What each role can do</h2>
+                <h2 class="db-card-title">What each role can do</h2>
                 <dl class="mt-3 grid gap-4 text-sm lg:grid-cols-3">
                     <div v-for="role in directory.roles" :key="role.key">
                         <dt class="font-semibold text-heading">{{ role.label }}</dt>

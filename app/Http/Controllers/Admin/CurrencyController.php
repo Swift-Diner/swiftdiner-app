@@ -8,7 +8,6 @@ use App\Services\CurrencyService;
 use App\Http\Requests\CurrencyRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Http\Resources\CurrencyResource;
-use Illuminate\Routing\Controllers\Middleware;
 
 class CurrencyController extends AdminController
 {
@@ -18,13 +17,6 @@ class CurrencyController extends AdminController
     {
         parent::__construct();
         $this->currencyService = $currencyService;
-    }
-
-    public static function middleware(): array
-    {
-        return [
-            new Middleware('permission:settings', only: ['store', 'update', 'destroy', 'show']),
-        ];
     }
 
     public function index(PaginateRequest $request): \Illuminate\Http\Response | \Illuminate\Http\Resources\Json\AnonymousResourceCollection | \Illuminate\Contracts\Foundation\Application | \Illuminate\Contracts\Routing\ResponseFactory

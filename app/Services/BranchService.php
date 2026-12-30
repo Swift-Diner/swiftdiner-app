@@ -15,7 +15,6 @@ use App\Enums\Status;
 use App\Tenancy\RestaurantContext;
 use Exception;
 use Illuminate\Support\Facades\Log;
-use Dipokhalder\Settings\Facades\Settings;
 use App\Libraries\QueryExceptionLibrary;
 use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
@@ -119,7 +118,7 @@ class BranchService
                 return;
             }
 
-            if (Settings::group('site')->get("site_default_branch") != $branch->id) {
+            if (app(RestaurantContext::class)->site("site_default_branch") != $branch->id) {
                 $branch->delete();
             } else {
                 throw new Exception("Default branch not deletable", 422);

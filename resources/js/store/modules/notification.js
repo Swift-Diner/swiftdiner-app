@@ -16,7 +16,7 @@ export const notification = {
     actions: {
         lists: function (context) {
             return new Promise((resolve, reject) => {
-                axios.get('admin/setting/notification').then((res) => {
+                axios.get('platform/settings/notification').then((res) => {
                     context.commit('lists', res.data.data);
                     resolve(res);
                 }).catch((err) => {
@@ -26,7 +26,7 @@ export const notification = {
         },
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
-                axios.post(`/admin/setting/notification`, payload.form).then(res => {
+                axios.post(`/platform/settings/notification`, payload.form).then(res => {
                     context.commit('lists', payload);
                     resolve(res);
                 }).catch((err) => {

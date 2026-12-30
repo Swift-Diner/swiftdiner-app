@@ -41,7 +41,7 @@ export const language = {
     actions: {
         lists: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = "admin/setting/language";
+                let url = "platform/settings/language";
                 if (payload) {
                     url = url + appService.requestHandler(payload);
                 }
@@ -66,10 +66,10 @@ export const language = {
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
                 let method = axios.post;
-                let url = "/admin/setting/language";
+                let url = "/platform/settings/language";
                 if (this.state["language"].temp.isEditing) {
                     method = axios.post;
-                    url = `/admin/setting/language/update/${this.state["language"].temp.temp_id}`;
+                    url = `/platform/settings/language/update/${this.state["language"].temp.temp_id}`;
                 }
                 method(url, payload.form)
                     .then((res) => {
@@ -88,7 +88,7 @@ export const language = {
         destroy: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios
-                    .delete(`admin/setting/language/${payload.id}`)
+                    .delete(`platform/settings/language/${payload.id}`)
                     .then((res) => {
                         context
                             .dispatch("lists", payload.search)
@@ -103,7 +103,7 @@ export const language = {
         },
         show: function (context, payload) {
             return new Promise((resolve, reject) => {
-                axios.get(`admin/setting/language/show/${payload}`).then((res) => {
+                axios.get(`platform/settings/language/show/${payload}`).then((res) => {
                     context.commit("show", res.data.data);
                     resolve(res);
                 }).catch((err) => {
@@ -113,7 +113,7 @@ export const language = {
         },
         fileList: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = `/admin/setting/language/file-list/${payload}`;
+                let url = `/platform/settings/language/file-list/${payload}`;
                 axios.get(url).then((res) => {
                     context.commit("fileList", res.data.data);
                     resolve(res);
@@ -124,7 +124,7 @@ export const language = {
         },
         fileText: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = `/admin/setting/language/file-text`;
+                let url = `/platform/settings/language/file-text`;
                 axios.post(url, payload).then((res) => {
                     context.commit("fileText", res.data);
                     resolve(res);
@@ -135,7 +135,7 @@ export const language = {
         },
         fileStore: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = `/admin/setting/language/file-text/store`;
+                let url = `/platform/settings/language/file-text/store`;
                 axios.post(url, payload).then((res) => {
                     context.commit("resetFileText");
                     resolve(res);

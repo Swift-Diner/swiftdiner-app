@@ -56,7 +56,7 @@ class Iyzico extends PaymentAbstract
             $company = Settings::group('company')->all();
 
             $currencyCode = IyzipayCurrency::TL;
-            $currencyId   = Settings::group('site')->get('site_default_currency');
+            $currencyId   = app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency');
             if (!blank($currencyId)) {
                 $currency = Currency::find($currencyId);
                 if ($currency) {

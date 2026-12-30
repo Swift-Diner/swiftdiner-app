@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Log;
 use App\Http\Requests\CurrencyRequest;
 use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
-use Dipokhalder\Settings\Facades\Settings;
 
 class CurrencyService
 {
@@ -80,7 +79,7 @@ class CurrencyService
     public function destroy(Currency $currency): void
     {
         try {
-            if (Settings::group('site')->get("site_default_currency") != $currency->id) {
+            if (app(\App\Tenancy\RestaurantContext::class)->site("site_default_currency") != $currency->id) {
                 $currency->delete();
             } else {
                 throw new Exception("Default currency not deletable", 422);

@@ -37,14 +37,14 @@ class RestaurantAccess
             && $user->roles()->whereIn('roles.id', [Roles::ADMIN, Roles::BRANCH_MANAGER, Roles::POS_OPERATOR, Roles::CHEF, Roles::WAITER, Roles::STUFF])->exists();
     }
 
-    public function dashboard(?Role $role): array
+    public function dashboard(?Role $role, ?int $restaurantId = null): array
     {
         if (!$role) {
             return ['menu' => [], 'permission' => (object) [], 'defaultPermission' => (object) [], 'defaultMenu' => (object) []];
         }
 
-        $menu = $this->menus->menu($role);
-        $permissions = PermissionResource::collection($this->permissions->permission($role));
+        $menu = $this->menus->menu($role, $restaurantId);
+        $permissions = PermissionResource::collection($this->permissions->permission($role, $restaurantId));
         $defaultPermission = AppLibrary::defaultPermission($permissions);
 
         return [

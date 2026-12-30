@@ -15,8 +15,10 @@ class RestaurantTables
 
     public const REFERENCES = [
         'analytic_sections' => ['analytic_id' => 'analytics'],
+        'capture_payment_notifications' => ['order_id' => 'orders'],
         'dining_tables' => ['branch_id' => 'branches'],
         'items' => ['item_category_id' => 'item_categories', 'tax_id' => 'taxes'],
+        'item_addons' => ['item_id' => 'items', 'addon_item_id' => 'items'],
         'item_variations' => ['item_id' => 'items', 'item_attribute_id' => 'item_attributes'],
         'item_extras' => ['item_id' => 'items'],
         'offer_items' => ['offer_id' => 'offers', 'item_id' => 'items'],

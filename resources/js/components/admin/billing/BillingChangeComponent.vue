@@ -1,13 +1,13 @@
 <template>
     <div>
-        <header class="flex flex-wrap items-center justify-between gap-3">
-            <h1 class="text-xl font-semibold text-heading">{{ quote ? title : 'Review your plan' }}</h1>
-            <router-link :to="{ name: 'billing.plans' }" class="db-btn text-heading">Back to plans</router-link>
+        <header class="db-breadcrumb !items-start !pt-0 sm:!items-center">
+            <h1 class="db-breadcrumb-title">{{ quote ? title : 'Review your plan' }}</h1>
+            <router-link :to="{ name: 'billing.plans' }" class="db-btn-outline">Back to plans</router-link>
         </header>
         <p v-if="error" class="db-card mt-5 p-4 text-sm text-red-700" role="alert">{{ error }}</p>
         <p v-if="!quote && !error" class="db-card mt-5 p-5 text-sm" role="status">Working out the price…</p>
         <div v-if="quote" class="mt-5 grid grid-cols-1 gap-5">
-            <section class="db-card p-5">
+            <section class="db-card db-card-body min-w-0">
                 <dl class="grid gap-x-8 gap-y-3 text-sm sm:grid-cols-2">
                     <div v-for="row in terms" :key="row.label" class="flex justify-between gap-4 border-b border-slate-100 pb-2">
                         <dt>{{ row.label }}</dt><dd class="text-end font-medium text-heading">{{ row.value }}</dd>
@@ -15,8 +15,8 @@
                 </dl>
             </section>
 
-            <section class="db-card p-5" aria-labelledby="change-effects">
-                <h2 id="change-effects" class="text-lg font-semibold text-heading">What changes</h2>
+            <section class="db-card db-card-body min-w-0" aria-labelledby="change-effects">
+                <h2 id="change-effects" class="db-card-title">What changes</h2>
                 <p v-if="overLimit" class="mt-2 rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-heading">
                     You use more than {{ quote.plan }} includes. Nothing is deleted, but you cannot add more of the items marked below until you are under the limit.
                 </p>

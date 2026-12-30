@@ -11,9 +11,9 @@ export const timezone = {
         }
     },
     actions: {
-        lists: function (context) {
+        lists: function (context, payload) {
             return new Promise((resolve, reject) => {
-                axios.get('admin/timezone').then((res) => {
+                axios.get(payload || 'admin/timezone').then((res) => {
                     context.commit('lists', res.data.data);
                     resolve(res);
                 }).catch((err) => {

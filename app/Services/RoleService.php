@@ -9,6 +9,8 @@ use Spatie\Permission\Models\Role;
 use Illuminate\Support\Facades\Log;
 use App\Http\Requests\PaginateRequest;
 use App\Libraries\QueryExceptionLibrary;
+use App\Models\RestaurantMembership;
+use App\Tenancy\RestaurantContext;
 
 class RoleService
 {
@@ -34,7 +36,11 @@ class RoleService
             $orderColumn = $request->get('order_column') ?? 'id';
             $orderType   = $request->get('order_type') ?? 'asc';
 
-            return Role::withCount('users')->where(function ($query) use ($requests) {
+            $restaurant = app(RestaurantContext::class)->id();
+            $roles = $restaurant ? Role::addSelect(['users_count' => RestaurantMembership::selectRaw('count(*)')
+                ->where('restaurant_id', $restaurant)->whereColumn('role_id', 'roles.id')]) : Role::withCount('users');
+
+            return $roles->where(function ($query) use ($requests) {
                 foreach ($requests as $key => $request) {
                     if (in_array($key, $this->roleFilter)) {
                         $query->where($key, 'like', '%' . $request . '%');

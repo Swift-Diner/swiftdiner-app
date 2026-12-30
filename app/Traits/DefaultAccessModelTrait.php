@@ -7,7 +7,6 @@ use App\Models\DefaultAccess;
 use App\Tenancy\RestaurantContext;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
-use Dipokhalder\Settings\Facades\Settings;
 
 
 trait DefaultAccessModelTrait
@@ -23,12 +22,12 @@ trait DefaultAccessModelTrait
             if ($access) {
                 return $access->default_id;
             } elseif (Auth::user()->branch_id == 0) {
-                return Settings::group('site')->get('site_default_branch');
+                return app(RestaurantContext::class)->site('site_default_branch');
             } else {
                 return Auth::user()->branch_id;
             }
         } else {
-            return Settings::group('site')->get('site_default_branch');
+            return app(RestaurantContext::class)->site('site_default_branch');
         }
     }
 
@@ -50,7 +49,7 @@ trait DefaultAccessModelTrait
             if (App::runningInConsole()) {
                 $branchId = $branchId;
             } else {
-                $branchId = Settings::group('site')->get('site_default_branch');
+                $branchId = app(RestaurantContext::class)->site('site_default_branch');
             }
         }
         return $branchId;

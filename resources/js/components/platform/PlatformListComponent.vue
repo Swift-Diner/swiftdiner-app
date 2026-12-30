@@ -1,18 +1,19 @@
 <template>
     <div class="db-card">
-        <form class="flex flex-wrap items-end gap-3 border-b border-slate-200 p-4" role="search" @submit.prevent="apply">
-            <label v-for="filter in filters" :key="filter.name" class="text-sm text-heading">{{ filter.label }}
-                <select v-if="filter.options" v-model="values[filter.name]" class="db-field-control mt-1 min-w-36">
+        <form class="db-card-header !flex-row !items-end !justify-start !gap-3" role="search" @submit.prevent="apply">
+            <label v-for="filter in filters" :key="filter.name" class="w-full min-w-0 sm:w-auto">
+                <span class="db-field-title">{{ filter.label }}</span>
+                <select v-if="filter.options" v-model="values[filter.name]" class="db-field-control sm:min-w-36">
                     <option value="">{{ filter.any || 'Any' }}</option>
                     <option v-for="option in filter.options" :key="option.value" :value="option.value">{{ option.label }}</option>
                 </select>
-                <input v-else v-model.trim="values[filter.name]" :type="filter.type || 'search'" class="db-field-control mt-1">
+                <input v-else v-model.trim="values[filter.name]" :type="filter.type || 'search'" class="db-field-control">
             </label>
             <button type="submit" class="db-btn bg-primary text-white">Search</button>
         </form>
-        <p v-if="error" class="p-4 text-sm text-red-700" role="alert">{{ error }}</p>
-        <p v-else-if="!result" class="p-4 text-sm" role="status">Loading…</p>
-        <p v-else-if="!result.data.length" class="p-4 text-sm" role="status">Nothing matches these filters.</p>
+        <p v-if="error" class="db-card-body text-sm text-red-700" role="alert">{{ error }}</p>
+        <p v-else-if="!result" class="db-card-body text-sm" role="status">Loading…</p>
+        <p v-else-if="!result.data.length" class="db-card-body text-sm" role="status">Nothing matches these filters.</p>
         <template v-else>
             <div class="db-table-responsive">
                 <table class="db-table">
@@ -24,10 +25,10 @@
                     </tbody>
                 </table>
             </div>
-            <nav v-if="result.last_page > 1" class="flex items-center justify-between gap-3 border-t border-slate-200 p-4 text-sm" aria-label="Pages">
-                <button type="button" class="db-btn text-heading disabled:opacity-40" :disabled="result.current_page <= 1" @click="go(result.current_page - 1)">Previous</button>
+            <nav v-if="result.last_page > 1" class="db-card-body flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 text-sm" aria-label="Pages">
+                <button type="button" class="db-btn-outline disabled:opacity-40" :disabled="result.current_page <= 1" @click="go(result.current_page - 1)">Previous</button>
                 <span>Page {{ result.current_page }} of {{ result.last_page }}</span>
-                <button type="button" class="db-btn text-heading disabled:opacity-40" :disabled="result.current_page >= result.last_page" @click="go(result.current_page + 1)">Next</button>
+                <button type="button" class="db-btn-outline disabled:opacity-40" :disabled="result.current_page >= result.last_page" @click="go(result.current_page + 1)">Next</button>
             </nav>
         </template>
     </div>

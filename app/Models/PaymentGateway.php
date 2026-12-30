@@ -28,7 +28,7 @@ class PaymentGateway extends Model implements HasMedia
 
     public function gatewayOptions()
     {
-        return $this->morphMany(GatewayOption::class, 'model');
+        return $this->morphMany(GatewayOption::class, 'model')->withoutGlobalScope('restaurant');
     }
 
     public function getImageAttribute(): string

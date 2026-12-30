@@ -3,7 +3,7 @@
         :class="$route.path.includes('kitchen-display-system') || $route.path.includes('order-status-screen') ? 'hidden' : ''">
         <div class="db-sidebar-header">
             <router-link class="w-24" :to="{ name: 'admin.dashboard' }">
-                <img :src="setting.theme_logo" alt="logo">
+                <img :src="$store.getters['frontendSetting/platformBranding'].theme_logo" alt="logo">
             </router-link>
             <button type="button" aria-label="Close sidebar" @click="handleSidebar" class="fa-solid fa-xmark xmark-btn close-db-menu"></button>
         </div>
@@ -58,9 +58,6 @@ export default {
         }
     },
     computed: {
-        setting: function () {
-            return this.$store.getters['frontendSetting/lists'];
-        },
         menus: function () {
             return this.$store.getters.authMenu;
         },

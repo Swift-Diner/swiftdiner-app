@@ -12,7 +12,6 @@ use App\Services\PaymentAbstract;
 use KingFlamez\Rave\Facades\Rave;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Config;
-use Dipokhalder\Settings\Facades\Settings;
 
 class Flutterwave extends PaymentAbstract
 {
@@ -37,7 +36,7 @@ class Flutterwave extends PaymentAbstract
     {
         try {
             $currencyCode = 'USD';
-            $currencyId   = Settings::group('site')->get('site_default_currency');
+            $currencyId   = app(\App\Tenancy\RestaurantContext::class)->site('site_default_currency');
             if (!blank($currencyId)) {
                 $currency = Currency::find($currencyId);
                 if ($currency) {

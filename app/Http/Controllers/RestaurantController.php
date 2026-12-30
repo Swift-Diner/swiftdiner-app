@@ -14,6 +14,7 @@ use App\Models\Restaurant;
 use App\Models\RestaurantInvitation;
 use App\Models\RestaurantMembership;
 use App\Tenancy\RestaurantAccess;
+use App\Tenancy\RestaurantContext;
 use App\Tenancy\RestaurantProvisioner;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\JsonResponse;
@@ -96,19 +97,20 @@ class RestaurantController extends Controller implements HasMiddleware
         return response()->json(['restaurant_id' => $restaurant->id], 201);
     }
 
-    public function context(Request $request, Restaurant $restaurant, RestaurantAccess $access): JsonResponse
+    public function context(Request $request, Restaurant $restaurant, RestaurantAccess $access, RestaurantContext $context): JsonResponse
     {
         $membership = $this->membership($request, $restaurant);
         $branches = $access->branches($membership)->orderBy('name')->get(['branches.id', 'branches.name']);
+        $defaultBranch = $context->forRestaurant($restaurant, fn () => $context->site('site_default_branch'));
         $request->user()->forceFill(['last_restaurant_id' => $restaurant->id])->save();
 
         return response()->json([
             'restaurant_id' => $restaurant->id,
-            'branch_id' => $branches->first()?->id,
+            'branch_id' => $branches->firstWhere('id', $defaultBranch)?->id ?? $branches->first()?->id,
             'branches' => $branches,
             'is_owner' => $membership->isOwner(),
             'restaurants' => $access->memberships($request->user()),
-        ] + $access->dashboard($membership->role));
+        ] + $access->dashboard($membership->role, $restaurant->id));
     }
 
     public function team(Request $request, Restaurant $restaurant): JsonResponse

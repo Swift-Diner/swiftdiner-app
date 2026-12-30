@@ -1,6 +1,5 @@
 import SettingsComponent from "../../components/admin/settings/SettingsComponent";
 import CompanyComponent from "../../components/admin/settings/Company/CompanyComponent";
-import SiteComponent from "../../components/admin/settings/Site/SiteComponent";
 import ItemCategoryListComponent from "../../components/admin/settings/ItemCategory/ItemCateogryListComponent";
 import ItemCategoryComponent from "../../components/admin/settings/ItemCategory/ItemCategoryComponent";
 import ItemCategoryShowComponent from "../../components/admin/settings/ItemCategory/ItemCategoryShowComponent";
@@ -11,28 +10,17 @@ import BranchListComponent from "../../components/admin/settings/Branch/BranchLi
 import BranchShowComponent from "../../components/admin/settings/Branch/BranchShowComponent";
 import TaxComponent from "../../components/admin/settings/Tax/TaxComponent";
 import TaxListComponent from "../../components/admin/settings/Tax/TaxListComponent";
-import CurrencyComponent from "../../components/admin/settings/Currency/CurrencyComponent";
-import CurrencyListComponent from "../../components/admin/settings/Currency/CurrencyListComponent";
 import MailComponent from "../../components/admin/settings/Mail/MailComponent";
 import PageComponent from "../../components/admin/settings/Page/PageComponent";
 import PageListComponent from "../../components/admin/settings/Page/PageListComponent";
 import PageShowComponent from "../../components/admin/settings/Page/PageShowComponent";
-import OtpComponent from "../../components/admin/settings/Otp/OtpComponent";
-import LicenseComponent from "../../components/admin/settings/License/LicenseComponent";
 import AnalyticComponent from "../../components/admin/settings/analytics/AnalyticComponent";
 import AnalyticListComponent from "../../components/admin/settings/analytics/AnalyticListComponent";
 import AnalyticShowComponent from "../../components/admin/settings/analytics/AnalyticShowComponent";
 import RoleComponent from "../../components/admin/settings/Role/RoleComponent";
 import RoleListComponent from "../../components/admin/settings/Role/RoleListComponent";
 import RoleShowComponent from "../../components/admin/settings/Role/RoleShowComponent";
-import ThemeComponent from "../../components/admin/settings/Theme/ThemeComponent";
-import LanguageComponent from "../../components/admin/settings/Language/LanguageComponent";
-import LanguageListComponent from "../../components/admin/settings/Language/LanguageListComponent";
-import LanguageShowComponent from "../../components/admin/settings/Language/LanguageShowComponent";
-import PaymentGatewayComponent from "../../components/admin/settings/PaymentGateway/PaymentGatewayComponent";
-import SmsGatewayComponent from "../../components/admin/settings/SmsGateway/SmsGatewayComponent";
 import NotificationAlertComponent from "../../components/admin/settings/NotificationAlert/NotificationAlertComponent";
-import NotificationComponent from "../../components/admin/settings/Notification/NotificationComponent";
 
 export default [
     {
@@ -48,6 +36,24 @@ export default [
         },
         children: [
             {
+                path: "theme",
+                name: "admin.settings.theme",
+                component: () => import("../../components/admin/settings/Theme/ThemeComponent.vue"),
+                props: { restaurant: true },
+                meta: {
+                    isFrontend: false,
+                    auth: true,
+                    permissionUrl: "settings",
+                    breadcrumb: "theme",
+                },
+            },
+            {
+                path: "operations",
+                name: "admin.settings.operations",
+                component: () => import("../../components/admin/settings/RestaurantOperationsComponent.vue"),
+                meta: { isFrontend: false, auth: true, permissionUrl: "settings", breadcrumb: "restaurant" },
+            },
+            {
                 path: "company",
                 redirect: { name: "admin.settings.restaurant" },
             },
@@ -60,17 +66,6 @@ export default [
                     auth: true,
                     permissionUrl: "settings",
                     breadcrumb: "restaurant",
-                },
-            },
-            {
-                path: "site",
-                component: SiteComponent,
-                name: "admin.settings.site",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "site",
                 },
             },
             {
@@ -121,17 +116,6 @@ export default [
                 },
             },
             {
-                path: "otp",
-                component: OtpComponent,
-                name: "admin.settings.otp",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "otp",
-                },
-            },
-            {
                 path: "analytics",
                 component: AnalyticComponent,
                 name: "admin.settings.analytic",
@@ -167,42 +151,6 @@ export default [
                         },
                     },
                 ]
-            },
-            {
-                path: "theme",
-                component: ThemeComponent,
-                name: "admin.settings.theme",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "theme",
-                },
-            },
-            {
-                path: "currencies",
-                component: CurrencyComponent,
-                name: "admin.settings.currency",
-                redirect: { name: "admin.settings.currency.list" },
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "currencies",
-                },
-                children: [
-                    {
-                        path: "list",
-                        component: CurrencyListComponent,
-                        name: "admin.settings.currency.list",
-                        meta: {
-                            isFrontend: false,
-                            auth: true,
-                            permissionUrl: "settings",
-                            breadcrumb: "",
-                        },
-                    },
-                ],
             },
             {
                 path: "item-categories",
@@ -363,75 +311,6 @@ export default [
                 ],
             },
             {
-                path: "languages",
-                component: LanguageComponent,
-                name: "admin.settings.language",
-                redirect: { name: "admin.settings.language.list" },
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "languages",
-                },
-                children: [
-                    {
-                        path: "list",
-                        component: LanguageListComponent,
-                        name: "admin.settings.language.list",
-                        meta: {
-                            isFrontend: false,
-                            auth: true,
-                            permissionUrl: "settings",
-                            breadcrumb: "",
-                        },
-                    },
-                    {
-                        path: "show/:id",
-                        component: LanguageShowComponent,
-                        name: "admin.settings.language.show",
-                        meta: {
-                            isFrontend: false,
-                            auth: true,
-                            permissionUrl: "settings",
-                            breadcrumb: "view",
-                        },
-                    },
-                ],
-            },
-            {
-                path: "sms-gateway",
-                component: SmsGatewayComponent,
-                name: "admin.settings.smsGateway",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "sms_gateway",
-                },
-            },
-            {
-                path: "payment-gateway",
-                component: PaymentGatewayComponent,
-                name: "admin.settings.paymentGateway",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "payment_gateway",
-                },
-            },
-            {
-                path: "license",
-                component: LicenseComponent,
-                name: "admin.settings.license",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "license",
-                }
-            },
-            {
                 path: "notification-alert",
                 component: NotificationAlertComponent,
                 name: "admin.settings.notificationAlert",
@@ -441,17 +320,6 @@ export default [
                     permissionUrl: "settings",
                     breadcrumb: "notification_alert",
                 }
-            },
-            {
-                path: "notification",
-                component: NotificationComponent,
-                name: "admin.settings.notification",
-                meta: {
-                    isFrontend: false,
-                    auth: true,
-                    permissionUrl: "settings",
-                    breadcrumb: "notification",
-                },
             },
         ],
     },

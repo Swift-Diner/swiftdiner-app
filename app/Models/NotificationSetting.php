@@ -12,18 +12,11 @@ class NotificationSetting extends Model implements HasMedia
 {
     protected static function booted(): void
     {
-        static::addGlobalScope('restaurant', RestaurantSettings::scope(...));
+        static::addGlobalScope('platform', RestaurantSettings::platformScope(...));
     }
 
     use InteractsWithMedia;
 
     protected $table = "settings";
 
-    public function getFileAttribute(): string
-    {
-        if (!empty($this->getFirstMediaUrl('notification-file'))) {
-            return asset($this->getFirstMediaUrl('notification-file'));
-        }
-        return '';
-    }
 }

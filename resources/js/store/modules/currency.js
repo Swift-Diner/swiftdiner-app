@@ -33,7 +33,7 @@ export const currency = {
     actions: {
         lists: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = "admin/setting/currency";
+                let url = "platform/settings/currency";
                 if (payload) {
                     url = url + appService.requestHandler(payload);
                 }
@@ -58,10 +58,10 @@ export const currency = {
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
                 let method = axios.post;
-                let url = "/admin/setting/currency";
+                let url = "/platform/settings/currency";
                 if (this.state["currency"].temp.isEditing) {
                     method = axios.put;
-                    url = `/admin/setting/currency/${this.state["currency"].temp.temp_id}`;
+                    url = `/platform/settings/currency/${this.state["currency"].temp.temp_id}`;
                 }
                 method(url, payload.form)
                     .then((res) => {
@@ -83,7 +83,7 @@ export const currency = {
         destroy: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios
-                    .delete(`admin/setting/currency/${payload.id}`)
+                    .delete(`platform/settings/currency/${payload.id}`)
                     .then((res) => {
                         context
                             .dispatch("lists", payload.search)

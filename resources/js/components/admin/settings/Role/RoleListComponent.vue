@@ -5,7 +5,7 @@
             <h3 class="db-card-title"> {{ $t('menu.role') }} &amp; {{ $t('label.permissions') }}</h3>
             <div class="db-card-filter">
                 <TableLimitComponent :method="list" :search="props.search" :page="paginationPage" />
-                <RoleCreateComponent :props="props" />
+                <RoleCreateComponent v-if="!$store.getters.authRestaurantId" :props="props" />
             </div>
         </div>
         <ul v-if="roles.length > 0">
@@ -22,8 +22,8 @@
                         <i class="lab lab-key"></i>
                         <span>{{ $t("button.permissions") }}</span>
                     </router-link>
-                    <SmModalEditComponent @click="edit(role)" />
-                    <SmDeleteComponent @click="destroy(role.id)" v-if="!enums.roleEnumArray.includes(role.id)" />
+                    <SmModalEditComponent v-if="!$store.getters.authRestaurantId" @click="edit(role)" />
+                    <SmDeleteComponent @click="destroy(role.id)" v-if="!$store.getters.authRestaurantId && !enums.roleEnumArray.includes(role.id)" />
                 </div>
             </li>
         </ul>

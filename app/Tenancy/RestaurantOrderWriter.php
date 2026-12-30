@@ -13,14 +13,17 @@ use App\Enums\Role;
 use App\Enums\Source;
 use App\Enums\Status;
 use App\Enums\TaxType;
+use App\Events\SendOrderGotMail;
+use App\Events\SendOrderGotPush;
+use App\Events\SendOrderGotSms;
 use App\Libraries\AppLibrary;
 use App\Models\DiningTable;
 use App\Models\Item;
 use App\Models\Order;
 use App\Models\Tax;
 use App\Models\User;
-use Dipokhalder\Settings\Facades\Settings;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
@@ -81,12 +84,13 @@ class RestaurantOrderWriter
             && (float) $request->pos_received_amount < $total, 422, 'The received amount is below the order total.');
 
         return $this->intake->place($submission, $pos, function () use ($request, $pos, $type, $tableId, $branchId, $customerId, $lines, $subtotal, $discount, $total) {
-            $minutes = (int) Settings::group('site')->get('site_food_preparation_time', 30);
+            $minutes = (int) $this->context->site('site_food_preparation_time', 30);
+            $localTime = now($this->context->restaurant->timezone);
             $order = Order::create([
                 'branch_id' => $branchId, 'user_id' => $customerId, 'order_type' => $type,
                 'dining_table_id' => $type === OrderType::DINING_TABLE ? $tableId : null,
                 'order_datetime' => now(), 'preparation_time' => $minutes,
-                'delivery_time' => now()->format('H:i').' - '.now()->addMinutes($minutes)->format('H:i'),
+                'delivery_time' => $localTime->format('H:i').' - '.$localTime->copy()->addMinutes($minutes)->format('H:i'),
                 'is_advance_order' => Ask::NO, 'subtotal' => $subtotal, 'discount' => $discount,
                 'total_tax' => array_sum(array_column($lines, 'tax_amount')), 'total' => $total,
                 'delivery_charge' => 0, 'source' => $pos ? Source::POS : Source::WEB,
@@ -102,6 +106,15 @@ class RestaurantOrderWriter
                 'guest_receipt_token' => $pos ? null : Str::random(48),
             ])->save();
             $order->orderItems()->createMany($lines);
+            if (!$pos) {
+                $restaurant = $this->context->restaurant;
+                DB::afterCommit(fn () => $this->context->forRestaurant($restaurant, function () use ($order) {
+                    $event = ['order_id' => $order->id];
+                    SendOrderGotMail::dispatch($event);
+                    SendOrderGotSms::dispatch($event);
+                    SendOrderGotPush::dispatch($event);
+                }));
+            }
 
             return $order;
         });

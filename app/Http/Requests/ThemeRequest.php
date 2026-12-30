@@ -26,7 +26,8 @@ class ThemeRequest extends FormRequest
         return [
             'theme_logo'         => ['nullable', 'file', 'mimes:jpg,jpeg,png'],
             'theme_favicon_logo' => ['nullable', 'file', 'mimes:jpg,jpeg,png'],
-            'theme_footer_logo'  => ['nullable', 'file', 'mimes:jpg,jpeg,png']
+            'theme_footer_logo'  => ['nullable', 'file', 'mimes:jpg,jpeg,png'],
+            'theme_primary_color' => ['sometimes', 'required', 'string', 'regex:/\A#[0-9a-f]{6}\z/i'],
         ];
     }
 }

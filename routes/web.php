@@ -47,4 +47,4 @@ Route::prefix('payment')->name('payment.')->middleware(['installed'])->group(fun
 });
 
 Route::any('/{any}', [RootController::class, 'index'])
-    ->middleware(['installed', \App\Http\Middleware\ResolveRestaurant::class.':public'])->where(['any' => '.*']);
+    ->middleware(['installed', \App\Http\Middleware\ResolveRestaurant::class.':public'])->where('any', '(?!api(?:/|$)).*');

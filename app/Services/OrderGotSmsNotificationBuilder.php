@@ -3,18 +3,16 @@
 namespace App\Services;
 
 
-use App\Enums\Role;
 use App\Enums\SwitchBox;
 use App\Models\FrontendOrder;
 use App\Models\NotificationAlert;
-use App\Models\User;
 use Exception;
 use Illuminate\Support\Facades\Log;
 
 class OrderGotSmsNotificationBuilder
 {
     public int $orderId;
-    public object $order;
+    public ?FrontendOrder $order;
 
     public function __construct($orderId)
     {
@@ -25,41 +23,10 @@ class OrderGotSmsNotificationBuilder
     public function send()
     {
         if (!blank($this->order)) {
-            $smsAllAdmins = User::role(Role::ADMIN)->where(['branch_id' => 0])->whereNotNull('phone')->get();
-            $smsBranchAdmins = User::role(Role::ADMIN)->where(['branch_id' => $this->order->branch_id])->whereNotNull('phone')->get();
-            $smsBranchManagers = User::role(Role::BRANCH_MANAGER)->where(['branch_id' => $this->order->branch_id])->whereNotNull('phone')->get();
-
-            $i = 0;
-            $smsArrays = [];
-            if (!blank($smsAllAdmins)) {
-                foreach ($smsAllAdmins as $smsAllAdmin) {
-                    $smsArrays[$i] = [
-                        'code' => $smsAllAdmin->country_code,
-                        'phone' => $smsAllAdmin->phone,
-                    ];
-                    $i++;
-                }
-            }
-
-            if (!blank($smsBranchAdmins)) {
-                foreach ($smsBranchAdmins as $smsBranchAdmin) {
-                    $smsArrays[$i] = [
-                        'code' => $smsBranchAdmin->country_code,
-                        'phone' => $smsBranchAdmin->phone,
-                    ];
-                    $i++;
-                }
-            }
-
-            if (!blank($smsBranchManagers)) {
-                foreach ($smsBranchManagers as $smsBranchManager) {
-                    $smsArrays[$i] = [
-                        'code' => $smsBranchManager->country_code,
-                        'phone' => $smsBranchManager->phone,
-                    ];
-                    $i++;
-                }
-            }
+            $recipients = app(OrderAlertRecipients::class)->forOrder($this->order);
+            $smsArrays = $recipients->filter(fn ($user) => $user->phone)->map(fn ($user) => [
+                'code' => $user->country_code, 'phone' => $user->phone,
+            ])->all();
 
             if (count($smsArrays) > 0) {
                 try {

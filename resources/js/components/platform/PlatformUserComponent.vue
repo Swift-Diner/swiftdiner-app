@@ -4,7 +4,7 @@
         <p v-else-if="!user" class="db-card p-5 text-sm" role="status">Loading…</p>
         <div v-else class="grid grid-cols-1 gap-5">
             <section class="db-card p-5">
-                <h2 class="flex flex-wrap items-center gap-3 text-lg font-semibold text-heading">
+                <h2 class="db-card-title flex flex-wrap items-center gap-3">
                     {{ user.name }} <span v-if="user.suspended" class="db-badge red">Suspended</span><span v-if="user.platform_staff" class="db-badge blue">Platform staff</span>
                 </h2>
                 <dl class="mt-3 grid gap-2 text-sm sm:grid-cols-2">
@@ -13,11 +13,11 @@
                     <div><dt>Signed-in devices</dt><dd class="font-medium text-heading">{{ user.sessions }}</dd></div>
                 </dl>
                 <div class="mt-4 flex flex-wrap gap-3">
-                    <button v-for="entry in actions" :key="entry.title" type="button" class="db-btn border border-slate-300 bg-white" :class="entry.danger ? 'text-red-700' : 'text-heading'" @click="action = entry">{{ entry.title }}</button>
+                    <button v-for="entry in actions" :key="entry.title" type="button" class="db-btn-outline" :class="{ danger: entry.danger }" @click="action = entry">{{ entry.title }}</button>
                 </div>
             </section>
             <section class="db-card p-5">
-                <h2 class="text-lg font-semibold text-heading">Restaurants</h2>
+                <h2 class="db-card-title">Restaurants</h2>
                 <p v-if="!user.restaurants.length" class="mt-2 text-sm">This account does not belong to a restaurant.</p>
                 <ul v-else class="mt-2 divide-y divide-slate-200 text-sm">
                     <li v-for="restaurant in user.restaurants" :key="restaurant.id" class="flex justify-between gap-3 py-2">

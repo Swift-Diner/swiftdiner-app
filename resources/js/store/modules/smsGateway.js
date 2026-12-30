@@ -35,7 +35,7 @@ export const smsGateway = {
     actions: {
         lists: function (context, payload) {
             return new Promise((resolve, reject) => {
-                let url = "admin/setting/sms-gateway";
+                let url = "platform/settings/sms-gateway";
                 if (payload) {
                     url = url + appService.requestHandler(payload);
                 }
@@ -53,7 +53,7 @@ export const smsGateway = {
         },
         save: function (context, payload) {
             return new Promise((resolve, reject) => {
-                axios.put(`/admin/setting/sms-gateway`, payload.form).then((res) => {
+                axios.put(`/platform/settings/sms-gateway`, payload.form).then((res) => {
                     context.dispatch("lists", payload.search).then().catch();
                     resolve(res);
                 }).catch((err) => {

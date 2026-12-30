@@ -41,8 +41,8 @@ class NotificationRequest extends FormRequest
     {
         $validator->after(function ($validator) {
             if (empty(request('notification_fcm_json_file'))) {
-                $notification = NotificationSetting::where(['key' => 'notification_fcm_json_file'])->first()->file;
-                if (empty($notification)) {
+                $notification = NotificationSetting::where('key', 'notification_fcm_json_file')->first();
+                if (!$notification?->hasMedia('notification-file')) {
                     $validator->errors()->add('notification_fcm_json_file', 'The file field is required');
                 }
             }

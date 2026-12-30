@@ -27,7 +27,6 @@ class SiteRequest extends FormRequest
             'site_date_format'               => ['required', 'string', 'max:190'],
             'site_time_format'               => ['required', 'string', 'max:190'],
             'site_default_timezone'          => ['required', 'timezone'],
-            'site_default_branch'            => ['required', 'integer', 'exists:branches,id'],
             'site_default_currency'          => ['required', 'integer', 'exists:currencies,id'],
             'site_currency_position'         => ['required', 'numeric'],
             'site_digit_after_decimal_point' => ['required', 'numeric', 'max:6'],
@@ -40,8 +39,8 @@ class SiteRequest extends FormRequest
             'site_google_map_key'            => ['nullable', 'string', 'max:190'],
             'site_copyright'                 => ['nullable', 'string', 'max:190'],
             'site_online_payment_gateway'    => ['required', 'numeric'],
-            'site_default_sms_gateway'       => ['nullable', 'numeric'],
-            'site_food_preparation_time'     => ['required', 'numeric']
+            'site_default_sms_gateway'       => ['nullable', 'integer'],
+            'site_food_preparation_time'     => ['required', 'integer', 'min:1', 'max:1440'],
         ];
     }
 }

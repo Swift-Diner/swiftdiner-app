@@ -8,7 +8,7 @@
         <div class="db-card-body">
             <form @submit.prevent="save">
                 <div class="form-row">
-                    <div class="form-col-12 sm:form-col-6">
+                    <div v-if="!tenant" class="form-col-12 sm:form-col-6">
                         <label for="mail_host" class="db-field-title required">{{ $t("label.mail_host") }}</label>
                         <input v-model="form.mail_host" v-bind:class="errors.mail_host ? 'invalid' : ''" type="text"
                             id="mail_host" class="db-field-control" />
@@ -17,7 +17,7 @@
                         }}</small>
                     </div>
 
-                    <div class="form-col-12 sm:form-col-6">
+                    <div v-if="!tenant" class="form-col-12 sm:form-col-6">
                         <label for="mail_port" class="db-field-title required">{{ $t("label.mail_port") }}</label>
                         <input v-model="form.mail_port" v-bind:class="errors.mail_port ? 'invalid' : ''" type="text"
                             id="mail_port" class="db-field-control" />
@@ -26,7 +26,7 @@
                         }}</small>
                     </div>
 
-                    <div class="form-col-12 sm:form-col-6">
+                    <div v-if="!tenant" class="form-col-12 sm:form-col-6">
                         <label for="mail_username" class="db-field-title required">{{
                             $t("label.mail_username")
                         }}</label>
@@ -35,7 +35,7 @@
                         <small class="db-field-alert" v-if="errors.mail_username">{{ errors.mail_username[0] }}</small>
                     </div>
 
-                    <div class="form-col-12 sm:form-col-6">
+                    <div v-if="!tenant" class="form-col-12 sm:form-col-6">
                         <label for="mail_password" class="db-field-title">{{
                             $t("label.mail_password")
                         }}</label>
@@ -46,7 +46,7 @@
 
                     <div class="form-col-12 sm:form-col-6">
                         <label for="mail_from_name" class="db-field-title required">{{
-                            $t("label.mail_from_name")
+                            tenant ? "Reply-to name" : $t("label.mail_from_name")
                         }}</label>
                         <input v-model="form.mail_from_name" v-bind:class="
                             errors.mail_from_name ? 'invalid' : ''
@@ -58,7 +58,7 @@
 
                     <div class="form-col-12 sm:form-col-6">
                         <label for="mail_from_email" class="db-field-title required">{{
-                            $t("label.mail_from_email")
+                            tenant ? "Reply-to email" : $t("label.mail_from_email")
                         }}</label>
                         <input v-model="form.mail_from_email" v-bind:class="
                             errors.mail_from_email ? 'invalid' : ''
@@ -68,7 +68,7 @@
                         }}</small>
                     </div>
 
-                    <div class="form-col-12 sm:form-col-6">
+                    <div v-if="!tenant" class="form-col-12 sm:form-col-6">
                         <label class="db-field-title required" for="active">{{
                             $t("label.mail_encryption")
                         }}</label>
@@ -141,6 +141,11 @@ export default {
             },
             errors: {},
         };
+    },
+    computed: {
+        tenant() {
+            return Boolean(this.$store.getters.authRestaurantId);
+        },
     },
     mounted() {
         try {

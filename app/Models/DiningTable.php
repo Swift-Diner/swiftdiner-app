@@ -37,6 +37,11 @@ class DiningTable extends Model
         return $this->belongsTo(Branch::class);
     }
 
+    public function restaurant(): \Illuminate\Database\Eloquent\Relations\BelongsTo
+    {
+        return $this->belongsTo(Restaurant::class);
+    }
+
     public function getQrAttribute(): ?string
     {
         if (!empty($this->qr_code)) {

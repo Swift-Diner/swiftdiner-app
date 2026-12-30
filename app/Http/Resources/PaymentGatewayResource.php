@@ -22,7 +22,7 @@ class PaymentGatewayResource extends JsonResource
             'name'    => $this->name,
             'slug'    => $this->slug,
             'status'  => $this->status,
-            'options' => $this->gatewayOptions ? GatewayOptionsResource::collection($this->gatewayOptions) : []
+            'options' => $this->whenLoaded('gatewayOptions', fn () => GatewayOptionsResource::collection($this->gatewayOptions)),
         ];
     }
 
