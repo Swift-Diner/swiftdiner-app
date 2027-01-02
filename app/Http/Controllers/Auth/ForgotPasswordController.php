@@ -57,7 +57,8 @@ class ForgotPasswordController extends Controller
             }
 
             $user = $users->first();
-            $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60)])->save();
+            // Resetting proves who owns the address, so a Google account connected before then has to prove it again.
+            $user->forceFill(['password' => Hash::make($data['password']), 'remember_token' => Str::random(60), 'google_id' => null])->save();
             $user->tokens()->delete();
             DB::table('password_resets')->where('email', $email)->delete();
         });

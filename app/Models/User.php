@@ -88,6 +88,7 @@ class User extends Authenticatable implements HasMedia
     protected $hidden = [
         'password',
         'remember_token',
+        'google_id',
     ];
 
 
@@ -132,6 +133,7 @@ class User extends Authenticatable implements HasMedia
         static::updating(function ($user) {
             if ($user->isDirty('email')) {
                 $user->restaurant_email_verified_at = null;
+                $user->google_id = null;
             }
 
             if ($user->id === 1 && !$user->workspace_registered && !$user->created_for_restaurant_id) {

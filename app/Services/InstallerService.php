@@ -29,11 +29,12 @@ class InstallerService
         if ($connection) {
             $envService = new EnvEditor();
             $envService->addData([
-                'DB_HOST'     => $request->database_host,
-                'DB_PORT'     => $request->database_port,
-                'DB_DATABASE' => $request->database_name,
-                'DB_USERNAME' => $request->database_username,
-                'DB_PASSWORD' => $request->database_password,
+                'DB_CONNECTION' => 'mysql',
+                'DB_HOST'       => $request->database_host,
+                'DB_PORT'       => $request->database_port,
+                'DB_DATABASE'   => $request->database_name,
+                'DB_USERNAME'   => $request->database_username,
+                'DB_PASSWORD'   => $request->database_password,
             ]);
 
             Artisan::call('config:cache');

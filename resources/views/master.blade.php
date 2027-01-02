@@ -10,7 +10,8 @@
         data-public-branding="{{ json_encode($publicBranding, JSON_THROW_ON_ERROR) }}"
         data-dining-table-slug="{{ $diningTableSlug }}"
     @endif
-    data-platform-title="{{ $platformTitle }}" data-site-title="{{ $siteTitle }}">
+    data-platform-title="{{ $platformTitle }}" data-site-title="{{ $siteTitle }}"
+    data-google-sign-in="{{ $googleSignIn ? '1' : '0' }}">
 
 <head>
     <!-- REQUIRED META TAGS -->

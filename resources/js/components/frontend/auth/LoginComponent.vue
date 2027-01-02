@@ -1,193 +1,156 @@
 <template>
-    <LoadingComponent :props="loading" />
-    <section class="auth-page">
-        <div class="auth-card mb-6">
-            <h2 class="auth-title">
-                {{ registering ? 'Create an account' : $t('label.welcome_back') }}
-            </h2>
-            <div v-if="errors.validation"
-                class="bg-red-100 border border-red-400 text-red-700 px-3 py-3 mb-5 rounded relative flex items-start gap-2"
-                role="alert">
-                <span class="block sm:inline text-sm flex-auto">{{ errors.validation }}</span>
-                <button type="button" @click="close" class="leading-none">
-                    <i class="lab lab-close-circle-line"></i>
-                </button>
-            </div>
-            <form @submit.prevent="login">
-                <div v-if="registering" class="mb-4">
-                    <label for="registerName" class="text-sm mb-1 text-heading">Full name</label>
-                    <input id="registerName" v-model="name" required autocomplete="name"
-                        class="auth-input">
-                    <small v-if="errors.name" class="db-field-alert">{{ errors.name[0] }}</small>
-                </div>
-                <div class="mb-4">
-                    <label for="formEmail" class="text-sm capitalize mb-1 text-heading">{{ $t('label.email') }}</label>
-                    <input type="text" :class="errors.email ? 'invalid' : ''" v-model="form.email"
-                        class="auth-input" id="formEmail">
-                    <small class="db-field-alert" v-if="errors.email">{{ errors.email[0] }}</small>
-                </div>
-                <div class="mb-4">
-                    <label for="formPassword" class="text-sm capitalize mb-1 text-heading">{{
-                        $t('label.password')
-                        }}</label>
-                    <input autocomplete="off" type="password" :class="errors.password ? 'invalid' : ''"
-                        v-model="form.password" class="auth-input"
-                        id="formPassword">
-                    <small class="db-field-alert" v-if="errors.password">{{ errors.password[0] }}</small>
-                </div>
-                <div v-if="registering" class="mb-4">
-                    <label for="registerConfirm" class="text-sm mb-1 text-heading">Confirm password</label>
-                    <input id="registerConfirm" v-model="confirmation" type="password" required minlength="8" autocomplete="new-password"
-                        class="auth-input">
-                </div>
-                <div v-if="!registering" class="flex items-center justify-between mb-6">
-                    <div class="db-field-checkbox p-0">
-                        <div class="custom-checkbox w-3 h-3">
-                            <input type="checkbox" id="checkbox2" class="custom-checkbox-field">
-                            <i
-                                class="fa-solid fa-check custom-checkbox-icon leading-[9px] text-[9px] rounded-[3px] border-[#6E7191]"></i>
-                        </div>
-                        <label for="checkbox2" class="db-field-label text-xs text-heading">
-                            {{ $t('label.remember_me') }}
-                        </label>
-                    </div>
-                    <router-link :to="{ name: 'auth.forgetPassword' }"
-                        class="capitalize text-xs font-medium transition text-primary">
-                        {{ $t('button.forget_password') }}
+    <AuthLayoutComponent>
+        <div v-if="finishingGoogle" class="py-10 text-center" role="status">
+            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-heading" aria-hidden="true"></i>
+            <p class="mt-4 text-heading">{{ $t('auth.google_finishing') }}</p>
+        </div>
+        <template v-else>
+            <h1 class="auth-title">{{ registering ? $t('auth.create_account') : $t('label.welcome_back') }}</h1>
+            <p class="auth-intro">{{ registering ? $t('auth.create_account_intro') : $t('auth.sign_in_intro') }}</p>
+
+            <p v-if="errors.validation" class="auth-alert" role="alert">{{ errors.validation }}</p>
+
+            <GoogleSignInComponent class="mt-7" />
+
+            <form class="mt-6 grid gap-5" @submit.prevent="submit">
+                <AuthFieldComponent v-if="registering" id="registerName" v-model="name" :label="$t('auth.full_name')"
+                    :error="errors.name" required maxlength="190" autocomplete="name" />
+                <AuthFieldComponent id="formEmail" v-model.trim="form.email" type="email" :label="$t('label.email')"
+                    :error="errors.email" required autocomplete="username" autocapitalize="none" spellcheck="false" />
+                <div>
+                    <AuthFieldComponent id="formPassword" :key="registering ? 'new' : 'current'" v-model="form.password" type="password"
+                        :label="$t('label.password')" :error="errors.password" required :minlength="registering ? 8 : null"
+                        :hint="registering ? $t('auth.password_hint', { count: 8 }) : ''"
+                        :autocomplete="registering ? 'new-password' : 'current-password'" />
+                    <router-link v-if="!registering" :to="{ name: 'auth.forgetPassword' }" class="auth-link mt-2.5">
+                        {{ $t('auth.forgot') }}
                     </router-link>
                 </div>
-                <button type="submit"
-                    class="auth-primary mb-6">
-                    {{ registering ? 'Create account' : $t('button.login') }}
-                </button>
+                <button type="submit" class="auth-primary" :disabled="busy">{{ submitLabel }}</button>
             </form>
-            <p class="text-center text-sm">
-                <router-link class="text-primary underline"
-                    :to="{ name: 'auth.login', query: { ...$route.query, register: registering ? undefined : 1 } }"
-                    @click="close">
-                    {{ registering ? 'Back to sign-in' : 'Create an account' }}
+
+            <p class="mt-6 text-[15px]">
+                {{ registering ? $t('label.already_have_an_account') : $t('auth.new_here') }}
+                <router-link class="auth-link" :to="{ name: 'auth.login', query: otherModeQuery }" @click="errors = {}">
+                    {{ registering ? $t('auth.sign_in') : $t('auth.create_account') }}
                 </router-link>
             </p>
-        </div>
 
-        <div v-if="demo === 'true' || demo === 'TRUE' || demo === 'True' || demo === '1' || demo === 1"
-            class="auth-card">
-            <h2 class="mb-6 text-center text-lg font-medium text-heading">{{ $t('message.for_quick_demo') }}</h2>
-            <nav class="grid grid-cols-2 gap-3">
-                <button @click.prevent="setupCredit('admin')"
-                    class="click-to-prop w-full h-10 leading-10 rounded-lg text-center text-sm capitalize text-white bg-orange-500"
-                    id="adminClick">
-                    {{ $t('label.admin') }}
-                </button>
-                <button @click.prevent="setupCredit('branchManager')"
-                    class="click-to-prop w-full h-10 leading-10 rounded-lg text-center text-sm capitalize text-white bg-sky-600"
-                    id="branchManagerClick">
-                    {{ $t('label.branch_manager') }}
-                </button>
-                <button @click.prevent="setupCredit('posOperator')"
-                    class="click-to-prop w-full h-10 leading-10 rounded-lg text-center text-sm capitalize text-white bg-purple-500"
-                    id="posOperatorClick">
-                    {{ $t('label.pos_operator') }}
-                </button>
-                <button @click.prevent="setupCredit('chef')"
-                    class="click-to-prop w-full h-10 leading-10 rounded-lg text-center text-sm capitalize text-white bg-green-500"
-                    id="chefClick">
-                    {{ $t('label.chef_kitchen') }}
-                </button>
-            </nav>
-        </div>
-    </section>
+            <section v-if="demo" class="mt-8 border-t border-gray-200 pt-6">
+                <h2 class="text-sm font-medium">{{ $t('message.for_quick_demo') }}</h2>
+                <div class="mt-3 grid grid-cols-2 gap-3">
+                    <button v-for="account in demoAccounts" :id="`${account.id}Click`" :key="account.id" type="button"
+                        class="auth-secondary" @click="useDemo(account)">
+                        {{ $t(account.label) }}
+                    </button>
+                </div>
+            </section>
+        </template>
+
+        <template v-if="registering && !finishingGoogle" #aside>
+            <h2 class="auth-aside-title">{{ $t('auth.steps_title') }}</h2>
+            <ol class="auth-steps">
+                <li>{{ $t('auth.step_account') }}</li>
+                <li>{{ $t('auth.step_email') }}</li>
+                <li>{{ $t('auth.step_restaurant') }}</li>
+            </ol>
+        </template>
+    </AuthLayoutComponent>
 </template>
 
 <script>
-import router from "../../../router";
-import LoadingComponent from "../components/LoadingComponent";
-import alertService from "../../../services/alertService";
-import ENV from "../../../config/env";
-import { routes } from "../../../router";
-import appService from "../../../services/appService";
 import axios from "axios";
+import ENV from "../../../config/env";
+import signInService from "../../../services/signInService";
+import AuthFieldComponent from "./AuthFieldComponent.vue";
+import AuthLayoutComponent from "./AuthLayoutComponent.vue";
+import GoogleSignInComponent from "./GoogleSignInComponent.vue";
+
+const googleErrors = ['cancelled', 'expired', 'failed', 'unconfirmed', 'password', 'unavailable'];
 
 export default {
     name: "LoginComponent",
-    components: { LoadingComponent },
+    components: { AuthFieldComponent, AuthLayoutComponent, GoogleSignInComponent },
     data() {
         return {
-            loading: {
-                isActive: false,
-            },
-            form: {
-                email: "",
-                password: ""
-            },
-            name: '',
-            confirmation: '',
+            busy: false,
+            form: { email: "", password: "" },
+            name: "",
             errors: {},
-            permissions: {},
-            firstMenu: null,
-            demo: ENV.DEMO
-        }
+            finishingGoogle: this.$route.query.google === 'done',
+            demo: ['true', '1'].includes(String(ENV.DEMO).toLowerCase()),
+            demoAccounts: [
+                { id: 'admin', label: 'label.admin', email: 'admin@example.com' },
+                { id: 'branchManager', label: 'label.branch_manager', email: 'branchmanager@example.com' },
+                { id: 'posOperator', label: 'label.pos_operator', email: 'posoperator@example.com' },
+                { id: 'chef', label: 'label.chef_kitchen', email: 'chef@example.com' },
+            ],
+        };
     },
     computed: {
         registering() {
             return this.$route.query.register === '1';
         },
-        permission: function () {
-            return this.$store.getters.authPermission;
+        submitLabel() {
+            if (this.registering) return this.$t(this.busy ? 'auth.creating_account' : 'auth.create_account');
+            return this.$t(this.busy ? 'auth.signing_in' : 'auth.sign_in');
+        },
+        /** What the page was asked to do next, without what Google just reported. */
+        purpose() {
+            const { google, googleError, ...query } = this.$route.query;
+            return query;
+        },
+        otherModeQuery() {
+            return { ...this.purpose, register: this.registering ? undefined : '1' };
+        },
+    },
+    async mounted() {
+        const { googleError } = this.$route.query;
+        if (!googleError && !this.finishingGoogle) return;
+
+        // Reloading or going back should not repeat what Google reported.
+        const purpose = this.purpose;
+        await this.$router.replace({ name: 'auth.login', query: purpose });
+        if (this.finishingGoogle) {
+            await this.finishGoogle(purpose);
+        } else {
+            this.errors = { validation: this.$t(`auth.google_${googleErrors.includes(googleError) ? googleError : 'failed'}`) };
         }
     },
     methods: {
-        async login() {
+        async submit() {
+            if (this.busy) return;
             this.errors = {};
-            this.loading.isActive = true;
+            this.busy = true;
             const registered = this.registering;
             try {
                 if (registered) {
                     await axios.post('auth/signup/workspace', {
-                        ...this.form, name: this.name, password_confirmation: this.confirmation
+                        ...this.form, name: this.name, password_confirmation: this.form.password,
                     });
                 }
-                const response = await this.$store.dispatch('login', this.form);
-                await this.$store.dispatch('restoreRestaurant');
-                appService.recursiveRouter(routes, this.permission);
-                alertService.success(response.data.message);
-                const query = this.$route.query.invitation ? { invitation: this.$route.query.invitation } : {};
-                if (this.$route.query.createRestaurant === '1') query.createRestaurant = '1';
-                if (this.$route.query.restaurantInvitations === '1') query.restaurantInvitations = '1';
-                if (registered || this.$route.query.verifyEmail === '1') {
-                    await router.push({ name: 'auth.workspaceEmailVerification', query: registered ? { ...query, send: '1' } : query });
-                } else {
-                    // Only pages that ask to be reopened after sign-in are, so a link cannot send people elsewhere.
-                    const wanted = this.$route.query.next ? router.resolve(String(this.$route.query.next)) : null;
-                    await router.push(wanted?.meta.resume ? wanted.fullPath : { name: 'admin.dashboard', query });
-                }
-            } catch (err) {
-                this.errors = err.response?.data.errors || { validation: err.response?.data.message || 'Please try again.' };
+                const { data } = await this.$store.dispatch('login', this.form);
+                await signInService.open(data, this.$route.query, { confirmEmail: registered });
+            } catch (error) {
+                this.errors = signInService.errors(error);
+                await this.$nextTick();
+                this.$el.querySelector('[aria-invalid="true"]')?.focus();
             } finally {
-                this.loading.isActive = false;
+                this.busy = false;
             }
         },
-        close: function () {
-            this.errors = {}
-        },
-        setupCredit: function (e) {
-            if (e === 'admin') {
-                this.form.email = 'admin@example.com';
-                this.form.password = '123456';
-            } else if (e === 'customer') {
-                this.form.email = 'customer@example.com';
-                this.form.password = '123456';
-            } else if (e === 'branchManager') {
-                this.form.email = 'branchmanager@example.com';
-                this.form.password = '123456';
-            } else if (e === 'posOperator') {
-                this.form.email = 'posoperator@example.com';
-                this.form.password = '123456';
-            } else if (e === 'chef') {
-                this.form.email = 'chef@example.com';
-                this.form.password = '123456';
+        async finishGoogle(purpose) {
+            try {
+                const { data } = await this.$store.dispatch('loginWithGoogle');
+                await signInService.open(data, purpose, { confirmEmail: data.account_created && !data.restaurant_email_verified });
+            } catch (error) {
+                this.finishingGoogle = false;
+                this.errors = { validation: this.$t(error.response?.status === 410 ? 'auth.google_expired' : 'auth.google_failed') };
             }
-        }
-    }
-}
+        },
+        useDemo(account) {
+            this.form = { email: account.email, password: '123456' };
+        },
+    },
+};
 </script>

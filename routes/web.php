@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleSignInController;
 use App\Http\Controllers\Frontend\PaymentController;
 use App\Http\Controllers\Frontend\RootController;
 use App\Http\Controllers\Installer\InstallerController;
@@ -35,6 +36,12 @@ Route::prefix('install')->name('installer.')->middleware(['web'])->group(functio
 
 Route::get('/verify-workspace-email/{user}/{email}', [\App\Http\Controllers\Auth\WorkspaceRegistrationController::class, 'verify'])
     ->whereNumber('user')->name('workspace.email.verify');
+
+Route::prefix('auth/google')->name('auth.google.')->middleware(['installed', 'throttle:60,1,google-sign-in'])->group(function () {
+    Route::get('/redirect', [GoogleSignInController::class, 'redirect'])->name('redirect');
+    Route::get('/callback', [GoogleSignInController::class, 'callback'])->name('callback');
+    Route::post('/complete', [GoogleSignInController::class, 'complete'])->name('complete');
+});
 
 Route::get('/', [RootController::class, 'index'])->middleware(['installed'])->name('home');
 Route::prefix('payment')->name('payment.')->middleware(['installed'])->group(function () {

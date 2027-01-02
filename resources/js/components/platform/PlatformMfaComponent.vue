@@ -1,5 +1,5 @@
 <template>
-    <section :class="standalone ? 'auth-card' : 'db-card db-card-body max-w-lg'">
+    <section :class="{ 'db-card db-card-body max-w-lg': !standalone }">
         <div v-if="recoveryCodes">
             <h2 class="db-card-title">Save your recovery codes</h2>
             <p class="mt-2 text-sm">Each code works once if you lose your phone. They are shown only now, so store them in your password manager.</p>
@@ -28,8 +28,8 @@
                 <p class="mt-2 text-sm">Cannot scan? Enter this key by hand: <code class="break-all text-heading">{{ setup.secret }}</code></p>
             </template>
             <template v-else>
-                <h1 class="auth-title !mb-3">Confirm it is you</h1>
-                <p class="text-center text-sm">Enter the code from your authenticator app, or one of your recovery codes.</p>
+                <h1 class="auth-title">Confirm it is you</h1>
+                <p class="auth-intro">Enter the code from your authenticator app, or one of your recovery codes.</p>
             </template>
             <label class="mt-4 block text-sm text-heading">Code
                 <input ref="first" v-model.trim="code" required maxlength="20" autocomplete="one-time-code"

@@ -7,31 +7,32 @@
         <router-view v-if="allowed" />
         <p v-else class="db-card p-5 text-sm" role="alert">Your role does not include this page.</p>
     </PlatformLayoutComponent>
-    <main v-else class="auth-page">
-        <section v-if="error" class="auth-card text-center" aria-labelledby="platform-sign-in-error">
+    <AuthLayoutComponent v-else :aside="false">
+        <section v-if="error" aria-labelledby="platform-sign-in-error">
             <h1 id="platform-sign-in-error" class="auth-title">Platform admin did not open</h1>
-            <p class="text-sm text-red-700" role="alert">{{ error }}</p>
-            <div class="mt-5 grid justify-items-center gap-3">
+            <p class="auth-alert" role="alert">{{ error }}</p>
+            <div class="mt-7 grid justify-items-start gap-4">
                 <button type="button" class="auth-primary" @click="load">Try again</button>
                 <router-link :to="{ name: 'admin.dashboard' }" class="auth-link">Restaurant dashboard</router-link>
             </div>
         </section>
-        <p v-else-if="!session" class="auth-card text-center text-sm" role="status">Loading…</p>
+        <p v-else-if="!session" role="status">Loading…</p>
         <PlatformMfaComponent v-else enrolled standalone @verified="load">
-            <div class="mt-4 text-center"><PlatformSignOutComponent class="auth-link" /></div>
+            <div class="mt-6"><PlatformSignOutComponent class="auth-link" /></div>
         </PlatformMfaComponent>
-    </main>
+    </AuthLayoutComponent>
 </template>
 
 <script>
 import billingService from '../../services/billingService';
+import AuthLayoutComponent from '../frontend/auth/AuthLayoutComponent.vue';
 import PlatformLayoutComponent from '../layouts/platform/PlatformLayoutComponent.vue';
 import PlatformMfaComponent from './PlatformMfaComponent.vue';
 import PlatformSignOutComponent from './PlatformSignOutComponent.vue';
 
 export default {
     name: 'PlatformComponent',
-    components: { PlatformLayoutComponent, PlatformMfaComponent, PlatformSignOutComponent },
+    components: { AuthLayoutComponent, PlatformLayoutComponent, PlatformMfaComponent, PlatformSignOutComponent },
     data() {
         return { error: '' };
     },

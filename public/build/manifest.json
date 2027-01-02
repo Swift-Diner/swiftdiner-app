@@ -1,28 +1,28 @@
 {
-  "_DialogComponent-BMbWauYM.js": {
-    "file": "assets/DialogComponent-BMbWauYM.js",
+  "_DialogComponent-Bu7LK3Ei.js": {
+    "file": "assets/DialogComponent-Bu7LK3Ei.js",
     "name": "DialogComponent",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_PlatformActionComponent-BLsLxbqO.js": {
-    "file": "assets/PlatformActionComponent-BLsLxbqO.js",
+  "_PlatformActionComponent-DJZKdZp8.js": {
+    "file": "assets/PlatformActionComponent-DJZKdZp8.js",
     "name": "PlatformActionComponent",
     "imports": [
       "resources/js/app.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
-  "_PlatformListComponent-CVT3tVi6.js": {
-    "file": "assets/PlatformListComponent-CVT3tVi6.js",
+  "_PlatformListComponent-C71Y8zj7.js": {
+    "file": "assets/PlatformListComponent-C71Y8zj7.js",
     "name": "PlatformListComponent",
     "imports": [
       "resources/js/app.js"
     ]
   },
-  "_PlatformMfaComponent-BDIWfq0L.js": {
-    "file": "assets/PlatformMfaComponent-BDIWfq0L.js",
+  "_PlatformMfaComponent-DbJZdXIO.js": {
+    "file": "assets/PlatformMfaComponent-DbJZdXIO.js",
     "name": "PlatformMfaComponent",
     "imports": [
       "resources/js/app.js"
@@ -33,12 +33,20 @@
     "name": "labels"
   },
   "resources/css/app.css": {
-    "file": "assets/app-BN-Py2aG.css",
+    "file": "assets/app-oCdBzccY.css",
     "src": "resources/css/app.css",
     "isEntry": true
   },
+  "resources/images/auth/restaurant-brand.webp": {
+    "file": "assets/restaurant-brand-BVZI2_XO.webp",
+    "src": "resources/images/auth/restaurant-brand.webp"
+  },
+  "resources/images/auth/restaurant.webp": {
+    "file": "assets/restaurant-eSSOWAU_.webp",
+    "src": "resources/images/auth/restaurant.webp"
+  },
   "resources/js/app.js": {
-    "file": "assets/app-D7wNtLRa.js",
+    "file": "assets/app-BAUnBmXQ.js",
     "name": "app",
     "src": "resources/js/app.js",
     "isEntry": true,
@@ -69,10 +77,14 @@
     ],
     "css": [
       "assets/app-cDprsbjA.css"
+    ],
+    "assets": [
+      "assets/restaurant-eSSOWAU_.webp",
+      "assets/restaurant-brand-BVZI2_XO.webp"
     ]
   },
   "resources/js/components/admin/billing/BillingChangeComponent.vue": {
-    "file": "assets/BillingChangeComponent-AwwofMaV.js",
+    "file": "assets/BillingChangeComponent-CgaMOvmM.js",
     "name": "BillingChangeComponent",
     "src": "resources/js/components/admin/billing/BillingChangeComponent.vue",
     "isDynamicEntry": true,
@@ -81,7 +93,7 @@
     ]
   },
   "resources/js/components/admin/billing/BillingCheckoutComponent.vue": {
-    "file": "assets/BillingCheckoutComponent-BJ8MAjtd.js",
+    "file": "assets/BillingCheckoutComponent-DZ1pqQmD.js",
     "name": "BillingCheckoutComponent",
     "src": "resources/js/components/admin/billing/BillingCheckoutComponent.vue",
     "isDynamicEntry": true,
@@ -90,7 +102,7 @@
     ]
   },
   "resources/js/components/admin/billing/BillingComponent.vue": {
-    "file": "assets/BillingComponent-BBhsxcDa.js",
+    "file": "assets/BillingComponent-DCWF9pN5.js",
     "name": "BillingComponent",
     "src": "resources/js/components/admin/billing/BillingComponent.vue",
     "isDynamicEntry": true,
@@ -99,17 +111,17 @@
     ]
   },
   "resources/js/components/admin/billing/BillingOverviewComponent.vue": {
-    "file": "assets/BillingOverviewComponent-CsUey5yv.js",
+    "file": "assets/BillingOverviewComponent-BQqxQ-cN.js",
     "name": "BillingOverviewComponent",
     "src": "resources/js/components/admin/billing/BillingOverviewComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
   "resources/js/components/admin/restaurants/RestaurantCreateComponent.vue": {
-    "file": "assets/RestaurantCreateComponent-YLeI6xix.js",
+    "file": "assets/RestaurantCreateComponent-Cew0gbu7.js",
     "name": "RestaurantCreateComponent",
     "src": "resources/js/components/admin/restaurants/RestaurantCreateComponent.vue",
     "isDynamicEntry": true,
@@ -118,7 +130,7 @@
     ]
   },
   "resources/js/components/admin/restaurants/RestaurantInvitationsComponent.vue": {
-    "file": "assets/RestaurantInvitationsComponent-CHtqphuo.js",
+    "file": "assets/RestaurantInvitationsComponent-DMBiyR5J.js",
     "name": "RestaurantInvitationsComponent",
     "src": "resources/js/components/admin/restaurants/RestaurantInvitationsComponent.vue",
     "isDynamicEntry": true,
@@ -127,7 +139,7 @@
     ]
   },
   "resources/js/components/admin/settings/RestaurantOperationsComponent.vue": {
-    "file": "assets/RestaurantOperationsComponent-WgM9pbr3.js",
+    "file": "assets/RestaurantOperationsComponent-B_O6cxai.js",
     "name": "RestaurantOperationsComponent",
     "src": "resources/js/components/admin/settings/RestaurantOperationsComponent.vue",
     "isDynamicEntry": true,
@@ -136,7 +148,7 @@
     ]
   },
   "resources/js/components/frontend/auth/WorkspaceEmailVerificationComponent.vue": {
-    "file": "assets/WorkspaceEmailVerificationComponent-C9-8JdIN.js",
+    "file": "assets/WorkspaceEmailVerificationComponent-C97HEtyd.js",
     "name": "WorkspaceEmailVerificationComponent",
     "src": "resources/js/components/frontend/auth/WorkspaceEmailVerificationComponent.vue",
     "isDynamicEntry": true,
@@ -145,52 +157,52 @@
     ]
   },
   "resources/js/components/platform/PlatformAuditComponent.vue": {
-    "file": "assets/PlatformAuditComponent-C3wC_YWE.js",
+    "file": "assets/PlatformAuditComponent-DT0HT54B.js",
     "name": "PlatformAuditComponent",
     "src": "resources/js/components/platform/PlatformAuditComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "_labels-7L5ii_4_.js"
     ]
   },
   "resources/js/components/platform/PlatformCheckoutsComponent.vue": {
-    "file": "assets/PlatformCheckoutsComponent-BYoCfUTt.js",
+    "file": "assets/PlatformCheckoutsComponent-DZxjYvXi.js",
     "name": "PlatformCheckoutsComponent",
     "src": "resources/js/components/platform/PlatformCheckoutsComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "_labels-7L5ii_4_.js"
     ]
   },
   "resources/js/components/platform/PlatformComponent.vue": {
-    "file": "assets/PlatformComponent-C16pJcnf.js",
+    "file": "assets/PlatformComponent-Dk8_wV9C.js",
     "name": "PlatformComponent",
     "src": "resources/js/components/platform/PlatformComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformMfaComponent-BDIWfq0L.js"
+      "_PlatformMfaComponent-DbJZdXIO.js"
     ]
   },
   "resources/js/components/platform/PlatformEventsComponent.vue": {
-    "file": "assets/PlatformEventsComponent-Bo8wYONg.js",
+    "file": "assets/PlatformEventsComponent-BRQHHE1G.js",
     "name": "PlatformEventsComponent",
     "src": "resources/js/components/platform/PlatformEventsComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformActionComponent-BLsLxbqO.js",
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformActionComponent-DJZKdZp8.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "_labels-7L5ii_4_.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
   "resources/js/components/platform/PlatformOverviewComponent.vue": {
-    "file": "assets/PlatformOverviewComponent-DSby35w1.js",
+    "file": "assets/PlatformOverviewComponent-BspQwVKu.js",
     "name": "PlatformOverviewComponent",
     "src": "resources/js/components/platform/PlatformOverviewComponent.vue",
     "isDynamicEntry": true,
@@ -200,64 +212,64 @@
     ]
   },
   "resources/js/components/platform/PlatformPaymentsComponent.vue": {
-    "file": "assets/PlatformPaymentsComponent-Mt0lUTN5.js",
+    "file": "assets/PlatformPaymentsComponent-DoEouvAx.js",
     "name": "PlatformPaymentsComponent",
     "src": "resources/js/components/platform/PlatformPaymentsComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "_labels-7L5ii_4_.js"
     ]
   },
   "resources/js/components/platform/PlatformPlansComponent.vue": {
-    "file": "assets/PlatformPlansComponent-B_eAOQmW.js",
+    "file": "assets/PlatformPlansComponent-BcmW8S6O.js",
     "name": "PlatformPlansComponent",
     "src": "resources/js/components/platform/PlatformPlansComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_DialogComponent-BMbWauYM.js",
-      "_PlatformActionComponent-BLsLxbqO.js"
+      "_DialogComponent-Bu7LK3Ei.js",
+      "_PlatformActionComponent-DJZKdZp8.js"
     ]
   },
   "resources/js/components/platform/PlatformRestaurantComponent.vue": {
-    "file": "assets/PlatformRestaurantComponent-Bp0JpCHT.js",
+    "file": "assets/PlatformRestaurantComponent-BE3d1ZvO.js",
     "name": "PlatformRestaurantComponent",
     "src": "resources/js/components/platform/PlatformRestaurantComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformActionComponent-BLsLxbqO.js",
+      "_PlatformActionComponent-DJZKdZp8.js",
       "_labels-7L5ii_4_.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
   "resources/js/components/platform/PlatformRestaurantsComponent.vue": {
-    "file": "assets/PlatformRestaurantsComponent-BxVglYpZ.js",
+    "file": "assets/PlatformRestaurantsComponent-DqmsdDxx.js",
     "name": "PlatformRestaurantsComponent",
     "src": "resources/js/components/platform/PlatformRestaurantsComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "_labels-7L5ii_4_.js"
     ]
   },
   "resources/js/components/platform/PlatformSecurityComponent.vue": {
-    "file": "assets/PlatformSecurityComponent-B56biqhb.js",
+    "file": "assets/PlatformSecurityComponent-DsP25Qi6.js",
     "name": "PlatformSecurityComponent",
     "src": "resources/js/components/platform/PlatformSecurityComponent.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_PlatformActionComponent-BLsLxbqO.js",
-      "_PlatformMfaComponent-BDIWfq0L.js",
+      "_PlatformActionComponent-DJZKdZp8.js",
+      "_PlatformMfaComponent-DbJZdXIO.js",
       "resources/js/app.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
   "resources/js/components/platform/PlatformSettingsComponent.vue": {
-    "file": "assets/PlatformSettingsComponent-C17mO2Ww.js",
+    "file": "assets/PlatformSettingsComponent-BNprKhOb.js",
     "name": "PlatformSettingsComponent",
     "src": "resources/js/components/platform/PlatformSettingsComponent.vue",
     "isDynamicEntry": true,
@@ -266,45 +278,45 @@
     ]
   },
   "resources/js/components/platform/PlatformStaffComponent.vue": {
-    "file": "assets/PlatformStaffComponent-DsMB65jR.js",
+    "file": "assets/PlatformStaffComponent-CIySpKgg.js",
     "name": "PlatformStaffComponent",
     "src": "resources/js/components/platform/PlatformStaffComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformActionComponent-BLsLxbqO.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_PlatformActionComponent-DJZKdZp8.js",
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
   "resources/js/components/platform/PlatformSubscriptionsComponent.vue": {
-    "file": "assets/PlatformSubscriptionsComponent-_-3W9T1R.js",
+    "file": "assets/PlatformSubscriptionsComponent-BPY8vaJv.js",
     "name": "PlatformSubscriptionsComponent",
     "src": "resources/js/components/platform/PlatformSubscriptionsComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "_labels-7L5ii_4_.js"
     ]
   },
   "resources/js/components/platform/PlatformUserComponent.vue": {
-    "file": "assets/PlatformUserComponent-hJDiw7GJ.js",
+    "file": "assets/PlatformUserComponent-CEz4Vb79.js",
     "name": "PlatformUserComponent",
     "src": "resources/js/components/platform/PlatformUserComponent.vue",
     "isDynamicEntry": true,
     "imports": [
       "resources/js/app.js",
-      "_PlatformActionComponent-BLsLxbqO.js",
-      "_DialogComponent-BMbWauYM.js"
+      "_PlatformActionComponent-DJZKdZp8.js",
+      "_DialogComponent-Bu7LK3Ei.js"
     ]
   },
   "resources/js/components/platform/PlatformUsersComponent.vue": {
-    "file": "assets/PlatformUsersComponent-b5Y4acny.js",
+    "file": "assets/PlatformUsersComponent-BH6W1ZLP.js",
     "name": "PlatformUsersComponent",
     "src": "resources/js/components/platform/PlatformUsersComponent.vue",
     "isDynamicEntry": true,
     "imports": [
-      "_PlatformListComponent-CVT3tVi6.js",
+      "_PlatformListComponent-C71Y8zj7.js",
       "resources/js/app.js"
     ]
   }

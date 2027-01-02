@@ -1,11 +1,7 @@
 <template>
-    <main class="auth-page">
-        <section class="auth-card text-center text-sm" aria-labelledby="verification-title">
-            <span class="mx-auto mb-3 grid h-11 w-11 place-items-center rounded-xl text-xl"
-                :class="verified ? 'bg-green-50 text-green-700' : 'bg-primary/5 text-primary'" aria-hidden="true">
-                <i :class="verified ? 'fa-solid fa-check' : 'lab lab-mail'"></i>
-            </span>
-            <h1 id="verification-title" class="auth-title !mb-3" aria-live="polite">{{ heading }}</h1>
+    <AuthLayoutComponent>
+        <section class="leading-7" aria-labelledby="verification-title">
+            <h1 id="verification-title" class="auth-title mb-3" aria-live="polite">{{ heading }}</h1>
 
             <p v-if="!signedIn && !invalidLink">Use your SwiftDinner account to check your verification status.</p>
             <p v-else-if="pending === 'status' && !email" role="status">Checking your email verification…</p>
@@ -13,20 +9,20 @@
             <p v-else-if="sent">Open the verification link we sent to <strong class="break-all text-heading">{{ email }}</strong> to continue.</p>
             <p v-else-if="email">Send a verification link to <strong class="break-all text-heading">{{ email }}</strong> to continue.</p>
 
-            <p v-if="invalidLink && !verified" class="mt-3 text-red-700" role="alert">
+            <p v-if="invalidLink && !verified" class="auth-alert" role="alert">
                 This verification link is invalid or expired. {{ signedIn ? 'Request a new email below.' : 'Sign in to request a new email.' }}
             </p>
-            <p v-if="error" class="mt-3 text-red-700" role="alert">{{ error }}</p>
+            <p v-if="error" class="auth-alert" role="alert">{{ error }}</p>
             <p v-if="notice" class="mt-3 text-heading" role="status">{{ notice }}</p>
 
-            <div class="mt-5 grid justify-items-center gap-3">
+            <div class="mt-7 grid justify-items-start gap-4">
                 <router-link v-if="!signedIn" class="auth-primary" :to="signInRoute">Sign in</router-link>
                 <router-link v-else-if="verified" class="auth-primary" :to="continueRoute">{{ continueLabel }}</router-link>
                 <template v-else-if="sent">
                     <button class="auth-primary" type="button" :disabled="busy" @click="checkStatus(true)">
                         {{ pending === 'status' ? 'Checking…' : 'I’ve verified my email' }}
                     </button>
-                    <button class="auth-link disabled:opacity-60" type="button" :disabled="busy" @click="sendEmail">
+                    <button class="auth-link" type="button" :disabled="busy" @click="sendEmail">
                         {{ pending === 'send' ? 'Sending…' : 'Resend verification email' }}
                     </button>
                 </template>
@@ -37,22 +33,24 @@
                     Try again
                 </button>
 
-                <router-link v-if="signedIn && !verified && canReturnToDashboard" class="auth-link disabled:opacity-60" :to="{ name: 'admin.dashboard' }">
+                <router-link v-if="signedIn && !verified && canReturnToDashboard" class="auth-link" :to="{ name: 'admin.dashboard' }">
                     Back to dashboard
                 </router-link>
             </div>
-            <p v-if="sent && !verified" class="mt-4 text-xs">Check your spam folder if the email doesn’t arrive.</p>
-            <button v-if="signedIn" type="button" class="auth-link mt-4 disabled:opacity-60" :disabled="busy" @click="signOut">
+            <p v-if="sent && !verified" class="mt-5 text-sm">Check your spam folder if the email doesn’t arrive.</p>
+            <button v-if="signedIn" type="button" class="auth-link mt-6" :disabled="busy" @click="signOut">
                 Sign out
             </button>
         </section>
-    </main>
+    </AuthLayoutComponent>
 </template>
 
 <script>
 import axios from 'axios';
+import AuthLayoutComponent from './AuthLayoutComponent.vue';
 
 export default {
+    components: { AuthLayoutComponent },
     data() {
         return {
             email: '',

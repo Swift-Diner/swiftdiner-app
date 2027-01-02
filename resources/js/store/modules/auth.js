@@ -77,6 +77,12 @@ export const auth = {
                 });
             });
         },
+        /** Collects the session for a Google sign-in this browser just finished. */
+        async loginWithGoogle({ commit }) {
+            const res = await axios.post(`${window.location.origin}/auth/google/complete`);
+            commit('authLogin', res.data);
+            return res;
+        },
         authcheck: function (context, payload) {
             return new Promise((resolve, reject) => {
                 axios.post('auth/authcheck', payload).then((res) => {

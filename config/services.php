@@ -35,6 +35,13 @@ return [
         ],
     ],
 
+    // Sign in with Google. The button stays hidden until both values are set.
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI') ?: '/auth/google/callback',
+    ],
+
     'paytm-wallet' => [
         'env'              => "",
         'merchant_id'      => "",

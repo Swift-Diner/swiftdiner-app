@@ -1,64 +1,45 @@
 <template>
-    <LoadingComponent :props="loading" />
-    <section class="auth-page">
-        <div class="auth-card">
-            <h2 class="auth-title">{{
-                $t('label.forget_password') }}</h2>
-            <form @submit.prevent="forgetPassword">
-                <label class="text-sm capitalize mb-1 text-heading">{{ $t('label.email') }}</label>
-                <input :class="errors.email ? 'invalid' : ''" v-model="form.email" type="email"
-                    class="auth-input">
-                <small class="db-field-alert" v-if="errors.email">{{ errors.email[0] }}</small>
-                <button type="submit"
-                    class="auth-primary mb-6">
-                    {{ $t('label.next') }}
-                </button>
-                <div class="flex items-center justify-center gap-2">
-                    <span class="text-base text-[#6E7191]">{{ $t('label.already_have_an_account') }}</span>
-                    <router-link class="text-base font-medium text-primary" :to="{ name: 'auth.login' }">
-                        {{ $t('button.login') }}
-                    </router-link>
-                </div>
-            </form>
-        </div>
-    </section>
+    <AuthLayoutComponent>
+        <h1 class="auth-title">{{ $t('auth.forgot_title') }}</h1>
+        <p class="auth-intro">{{ $t('auth.forgot_intro') }}</p>
+        <p v-if="errors.validation" class="auth-alert" role="alert">{{ errors.validation }}</p>
+        <form class="mt-7 grid gap-5" @submit.prevent="sendCode">
+            <AuthFieldComponent id="resetEmail" ref="email" v-model.trim="email" type="email" :label="$t('label.email')"
+                :error="errors.email" required autocomplete="username" autocapitalize="none" spellcheck="false" />
+            <button type="submit" class="auth-primary" :disabled="busy">{{ $t(busy ? 'auth.sending' : 'auth.send_code') }}</button>
+        </form>
+        <router-link class="auth-link mt-6" :to="{ name: 'auth.login' }">{{ $t('auth.back_to_sign_in') }}</router-link>
+    </AuthLayoutComponent>
 </template>
-<script>
 
-import alertService from "../../../services/alertService";
-import LoadingComponent from "../components/LoadingComponent";
+<script>
+import signInService from "../../../services/signInService";
+import AuthFieldComponent from "./AuthFieldComponent.vue";
+import AuthLayoutComponent from "./AuthLayoutComponent.vue";
 
 export default {
     name: "ForgetPasswordComponent",
-    components: { LoadingComponent },
+    components: { AuthFieldComponent, AuthLayoutComponent },
     data() {
-        return {
-            loading: {
-                isActive: false,
-            },
-            form: {
-                email: ""
-            },
-            errors: {}
-        }
+        return { busy: false, email: this.$store.getters.resetInfo.email || "", errors: {} };
+    },
+    mounted() {
+        this.$refs.email.focus();
     },
     methods: {
-        forgetPassword: function () {
+        async sendCode() {
+            if (this.busy) return;
+            this.busy = true;
+            this.errors = {};
             try {
-                this.loading.isActive = true;
-                this.$store.dispatch('forgetPassword', this.form).then((res) => {
-                    this.loading.isActive = false;
-                    alertService.success(res.data.message);
-                    this.$router.push({ name: 'auth.verifyEmail' });
-                }).catch((err) => {
-                    this.loading.isActive = false;
-                    this.errors = err.response.data.errors;
-                })
-            } catch (err) {
-                this.loading.isActive = false;
-                alertService.error(err);
+                await this.$store.dispatch('forgetPassword', { email: this.email });
+                await this.$router.push({ name: 'auth.verifyEmail' });
+            } catch (error) {
+                this.errors = signInService.errors(error);
+            } finally {
+                this.busy = false;
             }
-        }
-    }
-}
+        },
+    },
+};
 </script>
